@@ -4,7 +4,7 @@ Platform-general ambient RNA removal for single-cell and single-nucleus RNA-seq,
 
 The name comes from the glymphatic system, which flushes extracellular waste out of the brain. Glymph does the same for RNA that came from outside the cell.
 
-**Status: version 0.4.0rc2, a release candidate, confirmed on 54 libraries beside CellBender 0.4.0 on 2026-11-19** (`runs/20261118-2355_glymph-040rc2-bench/RUN.md`). On the 12 human + mouse mixtures never used in development it removes 88.6% of the cross-species counts against 83.4% (0.3.2: 85.7%), with a per-cell error of 0.019 against 0.047, and two runs agree within 0.12 points. Cross-species removal by platform, all mixtures of each kind: 10x cell lines 93.7% against 91.5%, xenografts 81.4% against 69.4%, BD Rhapsody 93.0% against 92.6%, Parse 80.2% against 62.3%, a nuclei mixture 79.8% against 32.3%. On mouse kidney with genotype truth the two tools are level (per-cell error 0.090 against 0.097). Median 98 s against 2,135 s per library on one A30. It is a candidate, not a release: its open faults are listed under Known limits. The website and the slides have not been rebuilt for 0.4.0: the site (https://swaruplab.github.io/glymph/) shows 0.3.1, and `docs/` and `reports/Glymph_overview_dark.pptx` describe 0.3.2 against CellBender 0.4.0 (`runs/20261117-1342_glymph-cb040-bench/RUN.md`).
+**Status: version 0.4.0rc2, a release candidate, confirmed on 54 libraries beside CellBender 0.4.0 on 2026-11-19** (`runs/20261118-2355_glymph-040rc2-bench/RUN.md`). On the 12 human + mouse mixtures never used in development it removes 88.6% of the cross-species counts against 83.4% (0.3.2: 85.7%), with a per-cell error of 0.019 against 0.047, and two runs agree within 0.12 points. Cross-species removal by platform, all mixtures of each kind: 10x cell lines 93.7% against 91.5%, xenografts 81.4% against 69.4%, BD Rhapsody 93.0% against 92.6%, Parse 80.2% against 62.3%, a nuclei mixture 79.8% against 32.3%. On mouse kidney with genotype truth the two tools are level (per-cell error 0.090 against 0.097). Median 98 s against 2,135 s per library on one A30. It is a candidate, not a release: its open faults are listed under Known limits, and on brain nuclei it removes too much. The website (https://swaruplab.github.io/glymph/) was rebuilt for 0.4.0rc2 on 2026-12-12 (`code/site/build_site.py`, figures in `reports/site_figures/`). The slides have not been rebuilt for 0.4.0: `reports/Glymph_overview_dark.pptx` and `reports/deck_figures/` describe 0.3.2 against CellBender 0.4.0 (`runs/20261117-1342_glymph-cb040-bench/RUN.md`).
 
 Background and the reasoning behind the design: `reports/Ambient RNA removal beyond CellBender.md`.
 
@@ -16,7 +16,7 @@ A generative model of a droplet cannot tell how much of a cell's RNA is backgrou
 - Real expression lifts a gene above the background level and never below it, so across the library the silent genes are the *lowest* group of "observed over expected background", and they can be found without labels.
 - Fitting each cell's silent-gene counts gives the background amounts directly: how much every partition carries, how much grows with the cell's depth, and how much is chimeric. Each cell's own silent-gene counts then say whether that cell carries more or less than its neighbours, the way reads of another genotype do in a strain mixture.
 
-On the mouse kidney strain mixture (Janssen 2023), where the truth is known from genotypes, this recovered the structure with no labels: whole cells carry a flat amount whatever their depth, and nuclei carry a constant 0.60 empty-partition levels plus 0.44 per unit of relative depth (truth: 0.55 and 0.47).
+On the mouse kidney strain mixture (Janssen 2023), where the truth is known from genotypes, this recovered the structure with no labels: whole cells carry a flat amount whatever their depth, and nuclei carry a constant plus an amount that grows with depth. In one library the truth is 0.55 empty-partition levels plus 0.47 per unit of relative depth; 0.3.0 measured 0.60 and 0.44, and 0.4.0rc2 measures 0.69 and 0.33.
 
 ## What it does differently from CellBender
 
@@ -89,6 +89,10 @@ Known limits:
 - Libraries with very little background give few silent genes to test, and the estimate then varies between runs of the same code; on the cleanest ones a run may find no estimate at all and fall back to the learned values, which removes less.
 - Open faults of 0.4.0rc2, found by its confirmation run: one clean xenograft library gets no silent-gene estimate (64% of cross-species counts removed against CellBender's 78%); on another, 140 of 3,312 cells lose far more than their true background (over all 27 mixtures 144 cells of 164,497, against 9 for 0.3.2 and 4,206 for CellBender 0.4.0); the sublibraries of a Parse bone marrow experiment disagree about sixfold on the background level; about 150 cells of a BD Rhapsody cell-line mixture that carry 5 to 16% of the other species keep it.
 - On kidney tissue with genotype truth Glymph is level with CellBender 0.4.0, not ahead of it by the margin seen on mixtures.
+- Open faults of 0.4.0rc2, found on 2026-12-12 on in-house data that is not public yet (12 lanes of mouse brain nuclei on BD Rhapsody, each lane a pool of male and female mice, so that Xist counts in nuclei of male mice and Y-gene counts in nuclei of female mice are foreign):
+  - **It removes too much on brain nuclei.** It removes 87% and 80% of the foreign Xist and Y-gene counts (medians over the lanes), but in total about 1.4 times the background those genes indicate, and 5 to 9 points too much of the nuclei's own sex-specific counts. The cause is not known yet.
+  - **The automatic cell threshold failed on one of the 12 lanes.** It took a peak of barcodes near 11 counts for the plateau of empty wells and returned most barcodes as cells. `--expected-cells` gave the correct threshold. Look at the rank plot (`--plot`) and the cell count in the report.
+  - **GPU memory.** The output step peaked at 22 to 23 GB on a lane with about 90,000 called nuclei, and one run failed on a 24 GB card; it finished on a card with more memory.
 - No pretraining, no mixed precision, no `torch.compile` yet.
 
 ## Use
@@ -101,7 +105,7 @@ python -m glymph.cli batch --manifest libs.tsv --outdir out --devices cuda:0,cud
 
 Output `.h5ad`: `X` = denoised integer counts for called cells, `layers["raw"]` = the input counts, `obs` columns prefixed `glymph_` (cell probability, removed counts, background fraction, expected ambient and swapped counts; `glymph_doublet_like` for cells left alone because they carry expression of their own on their cluster's silent genes, with `glymph_background_match` and `glymph_silent_share` for every cell that was examined), `obsm["X_glymph"]` = latent, `uns["glymph"]["report_json"]` = the run report, and a `.report.json` beside it with timings, GPU memory, learned `e` and `s`, the swap calibration and the thresholds chosen.
 
-Inputs: 10x `.h5`, MEX folders (Cell Ranger, STARsolo, BD Rhapsody), BD Rhapsody tables (`*_MolsPerCell_Unfiltered.csv`, `*_Expression_Data_Unfiltered.st`), Parse split-pipe DGE folders, `.h5ad`. Platform structure is passed as `obs` columns of an `.h5ad` input: `--unit-key` (which barcodes share a soup) and `--pool-key` (which were amplified together). `--cell-calls` takes the vendor's called barcodes as weak labels; none are needed.
+Inputs: 10x `.h5`, MEX folders (Cell Ranger, STARsolo, BD Rhapsody), BD Rhapsody tables (`*_MolsPerCell_Unfiltered.csv`, `*_Expression_Data_Unfiltered.st`), Parse split-pipe DGE folders, `.h5ad`. Platform structure is passed as `obs` columns of an `.h5ad` input: `--unit-key` (which barcodes share a soup) and `--pool-key` (which were amplified together). `--cell-calls` takes the vendor's called barcodes as weak labels; none are needed. `--expected-cells` sets the cell threshold from the number of cells you expect, for a library where the automatic threshold fails.
 
 Options worth knowing: `--no-calibrate-swap` (skip calibration and the second fit), `--no-cell-multipliers` (one multiplier per pool), `--keep-cell-totals` (output rule that also keeps each cell's background total), `--fpr` (false-positive budget, default 0.003, the value at which same-species removal equals its expected amount on the development mixtures; CellBender's default is 0.01), `--s-max`, `--doublet-match` and `--doublet-share-max` (when a cell with a large excess on silent genes is left alone: profile match below 0.5, or more than 20% of its counts there; `--spare-doublets` leaves every such cell alone), `--calib-embedding latent` (calibration clusters on the latent space, as up to 0.3.2), `--no-swap-contrast`, `--no-calib-cross-check`, `--splice` (use `layers["unspliced"]` of an `.h5ad` input, nuclei).
 
@@ -128,14 +132,14 @@ src/glymph/          the package (io, background, sparse, model, exclusion, mult
 tests/               unit and synthetic tests
 code/benchmark/      download, environment builds, Slurm jobs, metrics, diagnostics (see its README)
 code/dashboard/      builds the tracker file behind the project dashboard
-code/deck/           builds the overview deck and the figures the website shares with it
+code/deck/           builds the overview deck and the benchmark figures (make_deck_figures.py also draws the website's)
 code/site/           writes the website's pages from the benchmark tables
 code/hpc_relay/      reaching HPC3 through an on-campus machine when off the VPN
 config/              library table (datasets.tsv), download manifest, tool table, published reference values
 dashboard/           the dashboard page and its data file
 data/                DATA_LOCATIONS.md (large data lives on HPC3)
 runs/                index.tsv, INDEX.md and one folder per run
-reports/             the literature review
+reports/             the literature review, the deck with its figures (deck_figures/), the website's figures (site_figures/)
 research_notes/      source notes behind the review
 ```
 
