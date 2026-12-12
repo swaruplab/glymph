@@ -24,8 +24,8 @@ Background is not a rare artifact: published estimates are 3 to 35% of a cell's 
 A gene that a cell type does not express should read zero in those cells. Whatever it does read is background. This is the same
 logic as reads of another species in a mixture, or of another genotype in a pooled sample, but it needs no special experiment.
 
-Glymph clusters the cells on the model's own embedding, finds for every cluster the genes whose counts are no more than background
-alone explains, and uses the counts on those genes as the measurement. No labels and no marker lists are involved.
+Glymph clusters the cells on principal components of their counts, finds for every cluster the genes whose counts are no more
+than background alone explains, and uses the counts on those genes as the measurement. No labels and no marker lists are involved.
 
 ## Three amounts, each read off the data
 
@@ -35,8 +35,10 @@ alone explains, and uses the counts on those genes as the measurement. No labels
 | Ambient, with depth | Ambient RNA that grows with the depth of the cell; nuclei carry it |
 | Swapped reads | Proportional to depth, with the average profile of the pool |
 
-In mouse kidney nuclei pooled from three strains, genotypes give the true background of every nucleus: a constant of 0.55
-empty-partition levels plus 0.47 per unit of depth. Glymph measured 0.56 to 0.59 plus 0.47 to 0.54 from silent genes alone.
+In mouse kidney nuclei pooled from three strains, genotypes give the true background of every nucleus. In one library it is a
+constant of 0.55 empty-partition levels plus 0.47 per unit of depth. Glymph 0.4.0rc2 measures 0.69 plus
+0.33 there from silent genes alone: the same shape. Over the five kidney libraries the total it removes is
+1.05 times the true background on average.
 
 ## Then every cell gets its own amount
 
