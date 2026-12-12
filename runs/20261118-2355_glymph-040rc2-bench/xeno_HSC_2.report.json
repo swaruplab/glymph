@@ -1,0 +1,556 @@
+{
+ "version": "0.4.0rc2",
+ "device": "cuda:0",
+ "gpu": "NVIDIA A30",
+ "peak_gpu_mem_gb": 2.168,
+ "timings": {
+  "priors_s": 0.719,
+  "setup_s": 0.209,
+  "train_s": 32.553,
+  "calibrate_s": 22.926,
+  "denoise_s": 0.356,
+  "assemble_s": 0.06,
+  "read_s": 0.604,
+  "write_s": 0.701,
+  "total_s": 58.14
+ },
+ "n_cells": 7844,
+ "e_unit": {
+  "all": 20.000001907348633
+ },
+ "swap_fraction": {
+  "all": 0.0066029662266373634
+ },
+ "ambient_multiplier": {
+  "all": 1.0
+ },
+ "empty_alpha": 4.444950347765994,
+ "swap_calibration": {
+  "applied": false,
+  "per_cell": {},
+  "swap_learned": [
+   0.0066029662266373634
+  ],
+  "swap_estimate": [
+   "none"
+  ],
+  "kappa_estimate": [
+   "none"
+  ],
+  "kappa_used": [
+   1.0
+  ],
+  "swap_used": [
+   0.0066029662266373634
+  ],
+  "n_confident_cells": 1226,
+  "confident_threshold": 748.1178280472201,
+  "pools": {
+   "0": {
+    "n_cells": 1226,
+    "n_clusters": 2,
+    "min_expected_used": 10.0,
+    "ridge": "none",
+    "ridge_histogram": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     7,
+     18,
+     23,
+     10,
+     26,
+     14,
+     19,
+     14,
+     8,
+     11,
+     5,
+     9,
+     5,
+     5,
+     2,
+     0
+    ],
+    "fit_rounds": 1,
+    "seeds_with_signal": 0,
+    "clusters": [
+     {
+      "cluster": 0,
+      "cells": 543,
+      "candidates": 17,
+      "genes": 0
+     },
+     {
+      "cluster": 1,
+      "cells": 683,
+      "candidates": 160,
+      "genes": 0
+     }
+    ],
+    "reason": "no silent-gene signal"
+   }
+  }
+ },
+ "splice_output": "none",
+ "removed_fraction_in_cells": 0.018336421701280907,
+ "priors": {
+  "threshold_method": "plateau",
+  "confident_threshold": 748.1178280472201,
+  "n_confident": 1226,
+  "empty_sd0": 0.19563505319554456,
+  "knee": "none",
+  "rejected_plateau": "none",
+  "bead_cliff": 7.062687723113775,
+  "plateau": {
+   "P": 21.0354,
+   "mu0": 1.323,
+   "sd0": 0.1956,
+   "cliff": 7.0627,
+   "T": 111.9361,
+   "hi": 21.0354,
+   "n_empty": 79652.0,
+   "n_cells": 11790.2154,
+   "dispersion": 1.0483
+  },
+  "cell_threshold": 111.93605692841733,
+  "n_cells_prior": 2192,
+  "empty_level": 21.035411432738545,
+  "empty_max": 21.035411432738545,
+  "n_background_barcodes": 48552,
+  "n_plateau_barcodes": 48552,
+  "n_analyzed": 70498,
+  "n_train_empties": 35249,
+  "n_genes": 32390,
+  "soup_umis_per_unit": {
+   "all": 762365.0
+  },
+  "e_unit_init": {
+   "all": 20.0
+  }
+ },
+ "train": {
+  "epochs_run": 29,
+  "epochs_planned": 46,
+  "steps": 1914,
+  "best_val": 4.510185016880268
+ },
+ "train_calibrated": {
+  "epochs_run": 23,
+  "epochs_planned": 23,
+  "steps": 1518,
+  "best_val": 4.516878134875282
+ },
+ "train_matched": {},
+ "history": [
+  {
+   "epoch": 1,
+   "train": 5.18476,
+   "val": 4.74889,
+   "s": 0.00989
+  },
+  {
+   "epoch": 2,
+   "train": 4.76879,
+   "val": 4.64654,
+   "s": 0.00958
+  },
+  {
+   "epoch": 3,
+   "train": 4.68826,
+   "val": 4.58283,
+   "s": 0.00927
+  },
+  {
+   "epoch": 4,
+   "train": 4.69539,
+   "val": 4.57665,
+   "s": 0.00902
+  },
+  {
+   "epoch": 5,
+   "train": 4.65478,
+   "val": 4.57954,
+   "s": 0.00875
+  },
+  {
+   "epoch": 6,
+   "train": 4.63642,
+   "val": 4.54568,
+   "s": 0.00851
+  },
+  {
+   "epoch": 7,
+   "train": 4.6454,
+   "val": 4.54813,
+   "s": 0.00832
+  },
+  {
+   "epoch": 8,
+   "train": 4.63109,
+   "val": 4.53572,
+   "s": 0.00817
+  },
+  {
+   "epoch": 9,
+   "train": 4.61737,
+   "val": 4.53034,
+   "s": 0.00799
+  },
+  {
+   "epoch": 10,
+   "train": 4.59748,
+   "val": 4.52674,
+   "s": 0.00782
+  },
+  {
+   "epoch": 11,
+   "train": 4.62316,
+   "val": 4.52578,
+   "s": 0.00765
+  },
+  {
+   "epoch": 12,
+   "train": 4.63078,
+   "val": 4.52035,
+   "s": 0.00753
+  },
+  {
+   "epoch": 13,
+   "train": 4.6014,
+   "val": 4.51919,
+   "s": 0.00741
+  },
+  {
+   "epoch": 14,
+   "train": 4.60409,
+   "val": 4.51484,
+   "s": 0.00728
+  },
+  {
+   "epoch": 15,
+   "train": 4.57295,
+   "val": 4.51343,
+   "s": 0.00715
+  },
+  {
+   "epoch": 16,
+   "train": 4.56786,
+   "val": 4.51412,
+   "s": 0.00704
+  },
+  {
+   "epoch": 17,
+   "train": 4.59579,
+   "val": 4.51315,
+   "s": 0.00694
+  },
+  {
+   "epoch": 18,
+   "train": 4.55955,
+   "val": 4.51695,
+   "s": 0.00684
+  },
+  {
+   "epoch": 19,
+   "train": 4.57439,
+   "val": 4.51191,
+   "s": 0.00675
+  },
+  {
+   "epoch": 20,
+   "train": 4.57596,
+   "val": 4.51107,
+   "s": 0.00668
+  },
+  {
+   "epoch": 21,
+   "train": 4.57978,
+   "val": 4.51019,
+   "s": 0.0066
+  },
+  {
+   "epoch": 22,
+   "train": 4.55335,
+   "val": 4.51039,
+   "s": 0.00653
+  },
+  {
+   "epoch": 23,
+   "train": 4.53549,
+   "val": 4.51301,
+   "s": 0.00646
+  },
+  {
+   "epoch": 24,
+   "train": 4.56288,
+   "val": 4.51058,
+   "s": 0.0064
+  },
+  {
+   "epoch": 25,
+   "train": 4.51989,
+   "val": 4.51192,
+   "s": 0.00634
+  },
+  {
+   "epoch": 26,
+   "train": 4.53444,
+   "val": 4.51043,
+   "s": 0.00628
+  },
+  {
+   "epoch": 27,
+   "train": 4.52317,
+   "val": 4.51135,
+   "s": 0.00623
+  },
+  {
+   "epoch": 28,
+   "train": 4.53028,
+   "val": 4.51201,
+   "s": 0.00618
+  },
+  {
+   "epoch": 29,
+   "train": 4.53202,
+   "val": 4.5116,
+   "s": 0.00614
+  }
+ ],
+ "history_calibrated": [
+  {
+   "epoch": 1,
+   "train": 4.59882,
+   "val": 4.51718,
+   "s": 0.0066
+  },
+  {
+   "epoch": 2,
+   "train": 4.55908,
+   "val": 4.52632,
+   "s": 0.0066
+  },
+  {
+   "epoch": 3,
+   "train": 4.5568,
+   "val": 4.51867,
+   "s": 0.0066
+  },
+  {
+   "epoch": 4,
+   "train": 4.58282,
+   "val": 4.52021,
+   "s": 0.0066
+  },
+  {
+   "epoch": 5,
+   "train": 4.5572,
+   "val": 4.52423,
+   "s": 0.0066
+  },
+  {
+   "epoch": 6,
+   "train": 4.55484,
+   "val": 4.52037,
+   "s": 0.0066
+  },
+  {
+   "epoch": 7,
+   "train": 4.55831,
+   "val": 4.51688,
+   "s": 0.0066
+  },
+  {
+   "epoch": 8,
+   "train": 4.54302,
+   "val": 4.51711,
+   "s": 0.0066
+  },
+  {
+   "epoch": 9,
+   "train": 4.5348,
+   "val": 4.51742,
+   "s": 0.0066
+  },
+  {
+   "epoch": 10,
+   "train": 4.51946,
+   "val": 4.51787,
+   "s": 0.0066
+  },
+  {
+   "epoch": 11,
+   "train": 4.54626,
+   "val": 4.51928,
+   "s": 0.0066
+  },
+  {
+   "epoch": 12,
+   "train": 4.5534,
+   "val": 4.51728,
+   "s": 0.0066
+  },
+  {
+   "epoch": 13,
+   "train": 4.52667,
+   "val": 4.51841,
+   "s": 0.0066
+  },
+  {
+   "epoch": 14,
+   "train": 4.52861,
+   "val": 4.51922,
+   "s": 0.0066
+  },
+  {
+   "epoch": 15,
+   "train": 4.49915,
+   "val": 4.52029,
+   "s": 0.0066
+  },
+  {
+   "epoch": 16,
+   "train": 4.49598,
+   "val": 4.51968,
+   "s": 0.0066
+  },
+  {
+   "epoch": 17,
+   "train": 4.5252,
+   "val": 4.52046,
+   "s": 0.0066
+  },
+  {
+   "epoch": 18,
+   "train": 4.49139,
+   "val": 4.52103,
+   "s": 0.0066
+  },
+  {
+   "epoch": 19,
+   "train": 4.50667,
+   "val": 4.52146,
+   "s": 0.0066
+  },
+  {
+   "epoch": 20,
+   "train": 4.50991,
+   "val": 4.52187,
+   "s": 0.0066
+  },
+  {
+   "epoch": 21,
+   "train": 4.51729,
+   "val": 4.52197,
+   "s": 0.0066
+  },
+  {
+   "epoch": 22,
+   "train": 4.49459,
+   "val": 4.52239,
+   "s": 0.0066
+  },
+  {
+   "epoch": 23,
+   "train": 4.47928,
+   "val": 4.5229,
+   "s": 0.0066
+  }
+ ],
+ "config": {
+  "n_hidden": 512,
+  "n_latent": 32,
+  "n_cond": 16,
+  "likelihood": "multinomial",
+  "eps_alpha": 10.0,
+  "eps_alpha_calibrated": 50.0,
+  "eps_alpha_pinned": 2000.0,
+  "learn_ambient_level": false,
+  "s_init": 0.01,
+  "s_max": 0.05,
+  "calibrate_swap": true,
+  "calib_clusters": 20,
+  "cell_multipliers": true,
+  "mask_silent": true,
+  "silent_broad": true,
+  "calib_retry": true,
+  "calib_seeds": 3,
+  "calib_embedding": "pca",
+  "silent_tree": true,
+  "tree_children": 8,
+  "tree_min_cells": 40,
+  "tree_carriers": 0.25,
+  "tree_peel": 0,
+  "splice": false,
+  "splice_silent": true,
+  "splice_output": true,
+  "swap_contrast": true,
+  "calib_cross_check": true,
+  "calib_fixed_candidates": false,
+  "swap_gate": 0.05,
+  "swap_cap": 0.05,
+  "silent_factor_max": 1.0,
+  "superpose": false,
+  "factor_budget": true,
+  "splice_shift": 0.0,
+  "doublet_match": 0.5,
+  "doublet_share_max": 0.2,
+  "cluster_match": 0.0,
+  "spare_doublets": false,
+  "calib_ridge_max": 5.0,
+  "match_posterior_mean": false,
+  "keep_cell_totals": true,
+  "cell_totals_max_entries": 150000000,
+  "calib_quantile": 0.5,
+  "calib_steps_frac": 0.5,
+  "bg_reward": 0.0,
+  "s_freeze_frac": 0.0,
+  "global_lr_mult": 1.0,
+  "batch_size": 1024,
+  "target_steps": 3000,
+  "min_epochs": 20,
+  "max_epochs": 300,
+  "lr": 0.001,
+  "kl_warmup_frac": 0.2,
+  "val_frac": 0.05,
+  "patience": 8,
+  "seed": 0,
+  "low_count": 5.0,
+  "expected_cells": "none",
+  "empty_level": "none",
+  "max_barcodes": 250000,
+  "estimator": "gene",
+  "fpr": 0.003,
+  "fpr_background_cap": -1.0,
+  "swap_start": 0.0002,
+  "silent_wide_level": -1.0,
+  "strength": 1.0,
+  "cell_prob_cutoff": 0.5,
+  "keep_non_cells": false,
+  "device": "cuda:0"
+ },
+ "input": "/dfs7/swaruplab/vswarup/compute/glymph/data/std/xeno_HSC_2.h5ad",
+ "output": "out/glymph/xeno_HSC_2.h5ad"
+}

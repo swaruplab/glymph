@@ -1,8 +1,8 @@
 __pycache__/
 *.pyc
 .DS_Store
-# built website (published from the gh-pages branch)
-site/
+# built website (published from the gh-pages branch); only the folder at the root, not code/site/
+/site/
 # caches and working notes
 reports/.deck_cache/
 research_notes/
@@ -15,3 +15,5 @@ data/kidney_strainmix/
 *.h5
 *.mtx
 *.mtx.gz
+# per-cell score tables are working copies of files that stay on HPC3
+runs/*/metrics/per_cell/
