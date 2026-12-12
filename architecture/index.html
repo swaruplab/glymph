@@ -749,7 +749,7 @@
 </tr>
 <tr>
 <td>4. Measure</td>
-<td>Cluster the embedding, find silent genes, measure the three amounts and a multiplier per cell</td>
+<td>Cluster the cells on principal components of the counts, find silent genes, measure the three amounts and a multiplier per cell</td>
 </tr>
 <tr>
 <td>5. Refit</td>
@@ -761,7 +761,8 @@
 </tr>
 </tbody>
 </table>
-<p>Step 4 is the new part. Everything runs on one GPU, with the library held there as a sparse matrix.</p>
+<p>Step 4 is the new part. Everything runs on one GPU, with the library held there as a sparse matrix. The clusters of step 4 do
+not depend on the trained model, so two runs of the same code measure the same amounts.</p>
 <h2 id="the-model">The model<a class="headerlink" href="#the-model" title="Permanent link">&para;</a></h2>
 <p>A variational autoencoder built from fully connected layers. The encoder maps a barcode's counts to a low-dimensional embedding;
 the decoder turns the embedding into the cell's own expression profile. The expected counts are</p>
@@ -774,7 +775,7 @@ the decoder turns the embedding into the cell's own expression profile. The expe
 background, not the capacity of the network.</p>
 <h2 id="the-output-rule">The output rule<a class="headerlink" href="#the-output-rule" title="Permanent link">&para;</a></h2>
 <p>For every gene, the number of counts to remove is the expected background of that gene summed over cells. They are taken from the
-entries where background is most probable. A false-positive budget (0.4% by default) lets a gene give up a little more than
+entries where background is most probable. A false-positive budget (0.3% by default) lets a gene give up a little more than
 expected, and is the one dial that trades removal against counts kept. The result is an integer matrix in which no entry exceeds
 the raw count.</p>
 <h2 id="three-platforms">Three platforms<a class="headerlink" href="#three-platforms" title="Permanent link">&para;</a></h2>
@@ -799,7 +800,7 @@ the raw count.</p>
 <td>BD Rhapsody</td>
 <td>the cartridge</td>
 <td>the cartridge</td>
-<td>the knee of the depth distribution</td>
+<td>the knee of the depth distribution, or a plateau of empty wells where the data show one</td>
 </tr>
 <tr>
 <td>Parse Evercode</td>
@@ -809,7 +810,8 @@ the raw count.</p>
 </tr>
 </tbody>
 </table>
-<p>Without vendor cell calls, Glymph's cell count on a BD Rhapsody spleen library is 8,061; the vendor pipeline calls 8,061.</p>
+<p>Without vendor cell calls, Glymph's cell count on a BD Rhapsody spleen library is 8,061; the vendor pipeline calls 8,061. The
+automatic threshold can also fail: see the <a href="../faq/">known limits</a>.</p>
 <p class="gl-take"><b>TAKE-HOME</b>A small model is enough once the amount of background is no longer its job.</p>
 
 

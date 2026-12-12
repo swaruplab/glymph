@@ -774,13 +774,16 @@
 pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
 </code></pre></div>
 <p>Requirements: Python 3.10 or newer, PyTorch 2.2 or newer, numpy, scipy, pandas, h5py, anndata. One CUDA GPU is recommended;
-a typical library takes one to four minutes there. Glymph also runs on CPU.</p>
+a typical library takes one to four minutes there. Glymph also runs on CPU. This is version 0.4.0rc2, a release candidate:
+read the <a href="../faq/">known limits</a> first.</p>
 <h2 id="run-one-library">Run one library<a class="headerlink" href="#run-one-library" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glymph<span class="w"> </span>run<span class="w"> </span>--input<span class="w"> </span>raw_feature_bc_matrix.h5<span class="w"> </span>--output<span class="w"> </span>sample.h5ad<span class="w"> </span>--plot<span class="w"> </span>sample.rank.png
 </code></pre></div>
 <p>The input must be the <strong>raw</strong> matrix with every barcode, not the filtered one: Glymph needs the empty partitions.</p>
 <p>Inputs it reads: 10x <code>.h5</code>, MEX folders (Cell Ranger, STARsolo, BD Rhapsody), BD Rhapsody tables, Parse split-pipe folders,
 and <code>.h5ad</code>.</p>
+<p>After a run, look at the rank plot and at the cell count in <code>sample.report.json</code>. If the threshold is wrong, run again with
+<code>--expected-cells</code>.</p>
 <h2 id="run-many-libraries-on-several-gpus">Run many libraries on several GPUs<a class="headerlink" href="#run-many-libraries-on-several-gpus" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glymph<span class="w"> </span>batch<span class="w"> </span>--manifest<span class="w"> </span>libs.tsv<span class="w"> </span>--outdir<span class="w"> </span>out<span class="w"> </span>--devices<span class="w"> </span>cuda:0,cuda:1,cuda:2,cuda:3
 </code></pre></div>
@@ -816,7 +819,11 @@ and <code>.h5ad</code>.</p>
 </tr>
 <tr>
 <td><code>obs["glymph_doublet_like"]</code></td>
-<td>cells that clearly express their cluster's silent genes</td>
+<td>cells left alone because they express their cluster's silent genes themselves (a rare cell type or a doublet)</td>
+</tr>
+<tr>
+<td><code>obs["glymph_background_match"]</code>, <code>obs["glymph_silent_share"]</code></td>
+<td>for every cell that was examined: how closely its counts on those genes follow the background profile, and their share of the cell</td>
 </tr>
 <tr>
 <td><code>obsm["X_glymph"]</code></td>
@@ -840,13 +847,33 @@ and <code>.h5ad</code>.</p>
 <tbody>
 <tr>
 <td><code>--fpr</code></td>
-<td>0.004</td>
+<td>0.003</td>
 <td>False-positive budget: trades removal against counts kept</td>
+</tr>
+<tr>
+<td><code>--expected-cells</code></td>
+<td>none</td>
+<td>The number of cells you expect; sets the cell threshold where the automatic one fails</td>
+</tr>
+<tr>
+<td><code>--cell-calls</code></td>
+<td>none</td>
+<td>A file with the vendor's called barcodes, used as weak labels</td>
+</tr>
+<tr>
+<td><code>--doublet-match</code></td>
+<td>0.5</td>
+<td>A cell with a large excess on its cluster's silent genes is left alone when those counts match the background profile less than this</td>
+</tr>
+<tr>
+<td><code>--doublet-share-max</code></td>
+<td>0.2</td>
+<td>... or when they are more than this share of the cell</td>
 </tr>
 <tr>
 <td><code>--spare-doublets</code></td>
 <td>off</td>
-<td>Do not hold doublet-like cells to their cluster's silent genes</td>
+<td>Leave every such cell alone, whatever its profile</td>
 </tr>
 <tr>
 <td><code>--no-silent-broad</code></td>
@@ -857,6 +884,11 @@ and <code>.h5ad</code>.</p>
 <td><code>--calib-seeds</code></td>
 <td>3</td>
 <td>Clusterings tried for the measurement; the middle estimate is kept</td>
+</tr>
+<tr>
+<td><code>--splice</code></td>
+<td>off</td>
+<td>Nuclei: use <code>layers["unspliced"]</code> of an <code>.h5ad</code> input as a second negative control</td>
 </tr>
 <tr>
 <td><code>--device</code></td>
