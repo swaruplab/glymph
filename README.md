@@ -76,7 +76,7 @@ The diagnostics are in `code/benchmark/diag_*.py`; the dated account is in each 
 5. **The mean background per cell is 1.4 to 1.6 times the median** (kidney truth). One number over-removes for the typical cell, so each cell gets its own multiplier.
 6. **BD Rhapsody and split-pool data have no empty-droplet plateau.** A knee mode, and a test that a candidate plateau is really cell-free.
 7. **A cell placed in the wrong cluster must not be held to that cluster's silent genes** (xenograft skin, 0.3.2). The few human immune cells of a mouse xenograft sat in mouse clusters, every human gene was silent there, and 0.3.1 removed 92 to 99% of their counts. A cell with far more counts on its cluster's silent genes than background explains is now cleaned that way only when those counts follow the measured background profile (`exclusion.background_match`) and are at most a fifth of the cell. Otherwise it carries expression of its own there (a rare cell type, or a doublet): it is left alone, cleaned at the ordinary level, and flagged (`glymph_doublet_like`). The species and genotype truths set the two limits: below them the flagged cells carry at least as much background as is removed, above them two to twenty times less.
-8. **The calibration clusters must be the same in every run** (0.4.0). Clusters built on the model's latent space differ between two runs on a GPU, and on libraries with few testable genes the background level moved with them (1 to 2 points of removal on average, up to 17). Clusters are now built on principal components of the counts; two runs agree within about 0.1 point.
+8. **The calibration clusters must be the same in every run** (0.4.0). Clusters built on the model's latent space differ between two runs on a GPU, and on libraries with few testable genes the background level moved with them (1 to 2 points of removal on average, up to 17). Clusters are now built on principal components of the counts; two runs agree within about 0.1 point when they keep the same set of confident cells on the same kind of device (see the limits below for when they do not).
 9. **Depth-proportional background has two possible profiles, and a sum cannot tell them apart** (0.4.0). Summed over a cell's silent genes, ambient RNA that grows with depth and swapped molecules look alike, and the fit left the swapped fraction at zero: 14 to 28% too little background on three cell-line mixtures. Gene by gene they differ (cells hold more nuclear and mitochondrial RNA than the soup does), so the split is searched: the proportion at which the most candidate genes line up on one level wins (`exclusion._swap_shape`). It is used only where the depth-proportional background is at most 5% of depth; on kidney nuclei the same search over-cleaned by the genotype truth, because related cell types express each other's genes weakly and in the proportions of the average cell.
 10. **What is right on cell-line mixtures can be wrong in tissue** (0.4.0). Three additions gained 2 to 4 points on mixtures, where every cross-species count is background by construction, and failed on kidney with genotype truth or on tissue markers: a first multi-resolution tree that set sub-clusters aside, a per-gene background level shared across clusters (`multires.shared_level`), and a rule that gives a cluster of dirty cells its neighbour's silent genes (`superpose`). All three are in the code, off by default, with the reason in their docstrings. The tree that is on can only protect: a sub-cluster overrules its cluster for a gene that a quarter of its cells carry. Spliced against unspliced molecules for nuclei (`splice.py`, `--splice`, needs `layers["unspliced"]`) is a real signal on average and too weak per gene and cluster to change the kidney scores; it is opt-in.
 11. **A background fit can run away** (0.4.0). The pairs of genes and clusters tested for the level can follow the fit or be settled at the start; under either rule a larger background can make weakly expressed genes count as silent, which pulls the level up further (one BD Rhapsody PBMC library ended at 17% of depth where 3% is right). Both rules are now run, and where they differ by more than half the lower answer is kept (`calib_cross_check`): expression can only add counts to genes taken for silent.
@@ -93,6 +93,8 @@ Known limits:
   - **It removes too much on brain nuclei.** It removes 87% and 80% of the foreign Xist and Y-gene counts (medians over the lanes), but in total about 1.4 times the background those genes indicate, and 5 to 9 points too much of the nuclei's own sex-specific counts. The cause is not known yet.
   - **The automatic cell threshold failed on one of the 12 lanes.** It took a peak of barcodes near 11 counts for the plateau of empty wells and returned most barcodes as cells. `--expected-cells` gave the correct threshold. Look at the rank plot (`--plot`) and the cell count in the report.
   - **GPU memory.** The output step peaked at 22 to 23 GB on a lane with about 90,000 called nuclei, and one run failed on a 24 GB card; it finished on a card with more memory.
+- **Two runs of the same code can differ more than the two benchmark passes showed** (found 2026-12-12, with nine further CUDA runs of one kidney library). With the same code and seed the silent-gene multiplier came out between 0.54 and 0.82 and 38.0 to 41.0% of the counts were removed (removed over true background 0.906 to 0.961). It is 0.69 whenever training leaves the same 17,198 barcodes in the set of confident cells, and another value when one or two barcodes enter or leave that set, because the calibration clusters are then different ones. Another seed moves the multiplier on the mixtures as well (BD library 0.53, 0.63, 0.67; cross-species removal 0.945, 0.918, 0.951). The two benchmark passes agreed because both landed on the same set.
+- **The calibration depends on the device** on some libraries: CUDA computes the embedding behind the calibration clusters in TF32, a CPU and an Apple GPU in full float32 (see "Apple silicon" below).
 - No pretraining, no mixed precision, no `torch.compile` yet.
 
 ## Use
@@ -109,6 +111,52 @@ Inputs: 10x `.h5`, MEX folders (Cell Ranger, STARsolo, BD Rhapsody), BD Rhapsody
 
 Options worth knowing: `--no-calibrate-swap` (skip calibration and the second fit), `--no-cell-multipliers` (one multiplier per pool), `--keep-cell-totals` (output rule that also keeps each cell's background total), `--fpr` (false-positive budget, default 0.003, the value at which same-species removal equals its expected amount on the development mixtures; CellBender's default is 0.01), `--s-max`, `--doublet-match` and `--doublet-share-max` (when a cell with a large excess on silent genes is left alone: profile match below 0.5, or more than 20% of its counts there; `--spare-doublets` leaves every such cell alone), `--calib-embedding latent` (calibration clusters on the latent space, as up to 0.3.2), `--no-swap-contrast`, `--no-calib-cross-check`, `--splice` (use `layers["unspliced"]` of an `.h5ad` input, nuclei).
 
+## Apple silicon
+
+Glymph also runs on the GPU of an Apple silicon Mac, so an NVIDIA card is not required.
+
+```bash
+pip install mlx        # optional, Apple silicon only: the two training phases then run in MLX
+python -m glymph.cli run --input raw_feature_bc_matrix.h5 --output sample.h5ad                         # --device auto takes the Mac's GPU
+python -m glymph.cli run --input raw_feature_bc_matrix.h5 --output sample.h5ad --train-backend torch   # PyTorch only, no MLX
+```
+
+`--device auto` takes a CUDA GPU when there is one, otherwise the Apple GPU (`mps`), otherwise the CPU. On a Mac the work is split like this:
+
+- **Training, both phases:** MLX when the `mlx` package is installed (`--train-backend auto`, the default), otherwise PyTorch's Metal backend. Both routes were built and timed on the same libraries, and MLX is the default because it was the faster one on every library. The MLX loop (`mlx_fit.py`) has the objective of the PyTorch loop (on a test batch the two losses agree to 4 parts in a million and every gradient to a cosine above 0.999999), and the same schedule, gradient clipping, Adam and early stopping. The network stays a PyTorch module: its weights are copied into MLX when a phase starts and back when it ends.
+- **Posterior passes and the output stage:** PyTorch on the GPU in float32. The count sums that decide the output are kept exact as 64-bit integers.
+- **Calibration statistics:** on the CPU, because they need float64 and Metal has none. A Mac's CPU and GPU share their memory, so nothing is transferred.
+
+Seconds for one library, reading and writing included (mean of two passes on a Mac Studio with an M5 Max, 40-core GPU and 128 GB, macOS 27.2, PyTorch 2.14, MLX 0.32; the NVIDIA A30 column is the two passes of the 0.4.0rc2 benchmark):
+
+| library | called cells | NVIDIA A30 | M5 Max, MLX training | M5 Max, PyTorch only | M5 Max, CPU |
+|---|---|---|---|---|---|
+| bd_hgmm_mix2 (BD Rhapsody) | 24,000 | 92 | 94 | 146 | 792 |
+| parse_igvf_BVLA (Parse) | 17,000 | 90 | 93 | 138 | 733 |
+| kidney_nuc2 (10x, nuclei) | 26,000 | 77 | 60 | 85 | 428 |
+| hgmm_10k_v3 (10x) | 17,000 | 206 | 212 | 310 | not run |
+| hgmm_10k_5p_gemx (10x) | 25,000 | 245 | 241 | 350 | not run |
+| hgmm_20k_v31_HT (10x) | 37,000 | 224 | 251 | 336 | not run |
+| parse_bm_hfd (Parse, 8 sublibraries) | 98,000 | 452 | 497 | 668 | not run |
+| all seven | | 1,387 | 1,447 | 2,034 | |
+
+With MLX the M5 Max is 4% slower than the A30 over the seven libraries, 1.4 times faster than PyTorch alone on the same Mac, and 7 to 8 times faster than that Mac's CPU. Its training phases are shorter than the A30's on every library; what remains is the calibration statistics on the CPU (9 to 136 s; on the A30 they took 3 to 43 s on the three libraries where they were timed).
+
+**Are the results the same as on CUDA?** Not bit for bit: the random numbers and the rounding differ. The Apple outputs were therefore scored with the benchmark's scripts beside further CUDA runs of the same libraries (the same seed repeated, and two other seeds; 4 to 9 per library), which show how far two CUDA runs are apart.
+
+- Human and mouse mixtures: the share of cross-species counts removed on Apple was 0.9446 to 0.9451 for the BD library (CUDA 0.9448 to 0.9455 at the same seed, 0.918 and 0.951 at other seeds) and within 0.001 of the CUDA runs at the same seed on the three 10x libraries. The loss of native counts and the per-cell error were equal.
+- Kidney nuclei with genotype truth (17 runs on the Mac's GPU, 11 on CUDA): removed over true background was 0.891 to 0.942 on Apple (median 0.93) and 0.906 to 0.961 on CUDA (median 0.92); the per-cell error was 0.132 to 0.142 against 0.138 to 0.141. This library varies from run to run on every device (see the limits above). Four of the 17 Apple runs called about 28,000 nuclei where every other run called 25,900 to 27,300; those four have the lowest per-cell error of all runs. Eleven CUDA runs are too few to say that CUDA never lands there.
+- No Apple output had a count above the input, a negative count or a non-integer count.
+- On the mixtures and the two Parse libraries an Apple output is as close to a CUDA output, cell by cell, as a second CUDA run with another seed, or closer.
+
+One difference is systematic and comes from CUDA, not from the Mac. On CUDA Glymph lets matrix products run in TF32, which has a 10-bit mantissa; a CPU and the Apple GPU compute them in full float32. The embedding behind the calibration clusters goes through such products. A few cells change cluster, and the silent-gene estimate can move with them: for the third sublibrary of parse_bm_hfd the multiplier is 1.51 on CUDA and 2.15 on the Mac (10.4% of the counts removed over the library, against 11.0 to 12.5% on CUDA at three seeds). Given one trained network, the unchanged 0.4.0rc2 computes the Mac's multipliers on a Linux CPU, and on CUDA once TF32 is switched off. That library has no truth, so which value is the better one is not known. See the limits above.
+
+Limits on Apple silicon:
+- Measured on two Macs only. On a Mac Studio with an **M1 Ultra** (macOS 27.0) the GPU was slower than the CPU: bd_hgmm_mix2 took 791 s on the CPU, 1,620 s with MLX training and 2,116 s with PyTorch on the GPU, with the same result. The cause is not known. On a chip older than the M5, time one library with `--device cpu` and with the default before a large batch.
+- Memory: the process peaked at 11 to 47 GB of the Mac's unified memory with MLX training and at 7 to 47 GB with PyTorch only (peak footprint, CPU and GPU sides together; 47 GB for the library with 98,000 cells). The A30 runs used 4 to 17 GB of GPU memory and 3 to 19 GB of host memory. Both MLX and PyTorch keep freed GPU memory in their own caches, which is why the MLX runs sit higher on the mid-sized libraries.
+- The MLX loop has the multinomial likelihood only, which is the default. Any other likelihood trains with PyTorch.
+- `glymph batch` was not tried on a Mac.
+
 ## Tests
 
 ```bash
@@ -121,6 +169,7 @@ python tests/test_background_match.py   # the profile test that tells a contamin
 python tests/test_multires.py           # reproducible clusters, sub-clusters, the level shared across clusters
 python tests/test_splice.py             # spliced against unspliced molecules as a second negative control
 python tests/test_superpose.py          # a cluster of dirty cells against a true cell type
+python tests/test_apple.py              # Apple silicon: MLX objective against PyTorch's, the output stage and a synthetic library on the Mac's GPU (skipped elsewhere)
 ```
 
 The unit tests cover the integrity of every output rule, the gene budget's totals, the readers, the three prior modes, and the calibration on simulated tissue with 5% doublets (fitted background within 2 to 7% of the truth across the depth range). The simulator follows the model's own assumptions, so the synthetic library shows the code is wired correctly, not that it is accurate. Accuracy is what `code/benchmark/` measures.
@@ -128,7 +177,7 @@ The unit tests cover the integrity of every output rule, the gene budget's total
 ## Layout
 
 ```
-src/glymph/          the package (io, background, sparse, model, exclusion, multires, splice, thinning, api, cli, simulate)
+src/glymph/          the package (io, background, sparse, model, exclusion, multires, splice, thinning, api, mlx_fit, cli, simulate)
 tests/               unit and synthetic tests
 code/benchmark/      download, environment builds, Slurm jobs, metrics, diagnostics (see its README)
 code/dashboard/      builds the tracker file behind the project dashboard

@@ -10,6 +10,9 @@ requires-python = ">=3.10"
 license = {text = "MIT"}
 dependencies = ["numpy", "scipy", "pandas", "h5py", "anndata", "torch>=2.2"]
 
+[project.optional-dependencies]
+apple = ["mlx>=0.32"]  # Apple silicon: the two training phases run in MLX on the Mac's GPU (pip install "glymph[apple]")
+
 [project.scripts]
 glymph = "glymph.cli:main"
 
