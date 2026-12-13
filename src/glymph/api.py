@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import subprocess
 import time
 from dataclasses import asdict, dataclass
 
@@ -20,7 +21,7 @@ import torch
 from ._version import __version__
 from .background import Priors, estimate_priors
 from .model import GlymphNet
-from .sparse import DeviceCSR
+from .sparse import DeviceCSR, f64_device
 from .exclusion import cell_multipliers, silent_budget
 from .thinning import apportion, gene_budget, gene_budget_blocked, gene_cell_budget
 
@@ -109,7 +110,8 @@ class Config:
     strength: float = 1.0
     cell_prob_cutoff: float = 0.5
     keep_non_cells: bool = False
-    device: str = "auto"
+    device: str = "auto"  # auto: a CUDA GPU, else Apple's GPU ("mps"), else the CPU
+    train_backend: str = "auto"  # which library runs the two training phases: "torch", "mlx" (Apple silicon only; mlx_fit.py), or auto: MLX on Apple's GPU when the mlx package is installed, PyTorch everywhere else. Calibration and output are PyTorch either way.
 
 
 def pick_device(name: str = "auto") -> torch.device:
@@ -122,6 +124,60 @@ def pick_device(name: str = "auto") -> torch.device:
     return torch.device("cpu")
 
 
+def pick_train_backend(name: str, device, likelihood: str = "multinomial") -> str:
+    """The library that runs the two training phases: "torch" or "mlx".
+
+    auto chooses MLX on Apple's GPU when the mlx package is installed and the likelihood is one
+    mlx_fit.py has (multinomial). On an M5 Max the first training phase of seven benchmark
+    libraries was 1.65 to 2.0 times shorter with MLX than with PyTorch's Metal backend (the whole
+    run 1.35 to 1.55 times), with the same truth scores. Every other device trains with PyTorch."""
+    if name not in ("auto", "torch", "mlx"):
+        raise ValueError(f"train_backend must be auto, torch or mlx, not {name!r}")
+    if name != "auto":
+        return name
+    if torch.device(device).type != "mps" or likelihood != "multinomial":
+        return "torch"
+    try:
+        import mlx.core  # noqa: F401
+    except ImportError:
+        return "torch"
+    return "mlx"
+
+
+_PEAK_MPS = [0]  # highest Metal allocation seen so far, in bytes (Metal keeps no peak of its own; see _note_memory)
+
+
+def _note_memory(device):
+    """Apple's GPU: remember the highest driver allocation seen. Called once per epoch and per stage."""
+    if device.type == "mps":
+        _PEAK_MPS[0] = max(_PEAK_MPS[0], int(torch.mps.driver_allocated_memory()))
+
+
+def _gpu_name(device) -> str:
+    if device.type == "cuda":
+        return torch.cuda.get_device_name(device)
+    if device.type == "mps":
+        try:
+            chip = subprocess.run(["/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, timeout=5).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            chip = ""
+        return f"{chip or 'Apple silicon'} GPU (Metal)"
+    return str(device)
+
+
+def _mlx_peak_gb() -> float:
+    from .mlx_fit import peak_memory_gb
+
+    return peak_memory_gb()
+
+
+def _free_cache(device):
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+    elif device.type == "mps":
+        torch.mps.empty_cache()
+
+
 class _Timer:
     def __init__(self, device):
         self.device, self.t0, self.marks = device, time.perf_counter(), {}
@@ -129,9 +185,28 @@ class _Timer:
     def mark(self, name):
         if self.device.type == "cuda":
             torch.cuda.synchronize(self.device)
+        elif self.device.type == "mps":
+            torch.mps.synchronize()
+            _note_memory(self.device)
         now = time.perf_counter()
         self.marks[name] = round(now - self.t0, 3)
         self.t0 = now
+
+
+def _clip_grad_norm(params, max_norm: float, device) -> None:
+    """torch.nn.utils.clip_grad_norm_ over all gradients together.
+
+    On Apple's GPU the library call takes about 40 ms per step for this network (it is 2 ms on
+    CUDA), which is more than the forward and backward pass together. There the same rule is
+    applied with one sum of squares per gradient. Every other device keeps the library call."""
+    if device.type != "mps":
+        torch.nn.utils.clip_grad_norm_(params, max_norm)
+        return
+    grads = [q.grad for q in params if q.grad is not None]
+    total = torch.sqrt(sum((g * g).sum() for g in grads))
+    coef = torch.clamp(max_norm / (total + 1e-6), max=1.0)
+    for g in grads:
+        g.mul_(coef)
 
 
 def fit(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Config, log=print, phase: str = "main") -> dict:
@@ -139,6 +214,10 @@ def fit(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Config, 
     (set from the exclusion bound), no KL warm-up, and no early stopping: with s raised the
     decoder has to give the background back, which barely moves the validation objective, so
     a plateau rule stops it after a few epochs with the job half done."""
+    if pick_train_backend(cfg.train_backend, csr.device, model.likelihood) == "mlx":
+        from .mlx_fit import fit_mlx
+
+        return fit_mlx(model, csr, unit, pool, prior_logit, cfg, log, phase)
     calibrated = phase == "calibrated"
     device = csr.device
     n = csr.shape[0]
@@ -198,12 +277,13 @@ def fit(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Config, 
             loss = (-out.elbo.mean() - model.global_logprior() / n) * scale - cfg.bg_reward * model.s().mean()
             opt.zero_grad(set_to_none=True)
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 10.0)
+            _clip_grad_norm(list(model.parameters()), 10.0, device)
             opt.step()
             sched.step()
             step += 1
             run += float(loss.detach())
         tr = run / steps_per_epoch
+        _note_memory(device)
         va = evaluate(val_idx) if n_val else tr
         s_now = float(model.s().detach().mean())
         s_hist.append(s_now)
@@ -249,6 +329,13 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
         x, nz = csr.dense(b)
         post = model.posterior(x, nz, unit[b], pool[b], prior_logit[b], model.lk(b), model.sc(b))
         z[b], prob[b], tot[b] = post.z, post.cell_prob, post.N
+    # The statistics from here on sum counts in float64. Apple's GPU has none (sparse.f64_device), so
+    # there they run on the CPU and only what the model needs afterwards goes back to the GPU (mdev).
+    mdev, device = device, f64_device(device)
+    if device != mdev:
+        _note_memory(mdev)
+        csr, z, prob, tot, unit, pool = csr.on(device), z.to(device), prob.to(device), tot.to(device), unit.to(device), pool.to(device)
+        u = u.to(device) if u is not None else None
     rows = torch.nonzero((prob >= cfg.cell_prob_cutoff) & (tot >= cell_threshold), as_tuple=True)[0]
     if cfg.calib_embedding == "pca" and rows.numel() >= 50:
         from .multires import pca_embedding
@@ -256,8 +343,8 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
         # Clusters from the counts themselves: the latent space differs between two runs on a GPU, and on
         # libraries with few testable genes the estimate moved with it.
         z = pca_embedding(csr, rows, torch.arange(n, device=device), seed=cfg.seed)
-    learned = model.s().detach().clone()
-    e_now, soup_now, chibar_now = model.e().detach(), torch.exp(model.log_soup), torch.exp(model.log_chibar)
+    learned = model.s().detach().clone().to(device)
+    e_now, soup_now, chibar_now = model.e().detach().to(device), torch.exp(model.log_soup).to(device), torch.exp(model.log_chibar).to(device)
     splice = None
     if u is not None and cfg.splice and cfg.silent_tree:
         bg = torch.nonzero(prob < cfg.cell_prob_cutoff, as_tuple=True)[0]
@@ -299,7 +386,7 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
             if cfg.factor_budget:
                 if model.log_phi is None:
                     model.log_phi = torch.zeros_like(model.log_chibar)
-                model.log_phi[p_] = torch.log(phi.to(model.log_chibar.dtype))
+                model.log_phi[p_] = torch.log(phi.to(model.log_chibar.dtype)).to(mdev)
         m, per_cell[str(p_)], exc, mt = cell_multipliers(csr, sel, z[sel], tot[sel], unit[sel], e_now, soup_p, chibar_p, st, called, cluster_test=cfg.cluster_match > 0)
         kappa_cell[sel] = m
         excess[sel] = exc
@@ -322,7 +409,7 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
     sparing = cfg.spare_doublets or cfg.doublet_match > 0 or cfg.doublet_share_max < 1 or cfg.cluster_match > 0
     doublet_like = spared if sparing else excess
     if per_cell:
-        model.cell_log_kappa = torch.log(kappa_cell.clamp_min(1e-3))
+        model.cell_log_kappa = torch.log(kappa_cell.clamp_min(1e-3)).to(mdev)
     # Exclusion constraint (cfg.mask_silent): hand the model each cluster's silent genes.
     if cfg.mask_silent and any(st is not None for st in states):
         rows_, offset = [], 0
@@ -337,7 +424,7 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
             offset += st["mask"].shape[0]
         mask = torch.cat(rows_ + [torch.zeros(1, rows_[0].shape[1], dtype=torch.bool, device=device)]).to(torch.float32)
         cluster[cluster < 0] = offset  # the empty last row
-        model.silent_mask, model.cell_cluster = mask, cluster
+        model.silent_mask, model.cell_cluster = mask.to(mdev), cluster.to(mdev)
         per_cell["masked_cells"] = int((cluster < offset).sum())
         per_cell["silent_excess_cells"] = int(excess.sum())
         per_cell["doublet_like_cells"] = int(spared.sum())
@@ -353,7 +440,7 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
             if st is not None and "splice" in st:
                 for key in prof:
                     prof[key][p_] = st["splice"][key].to(prof[key].dtype)
-        model.splice_prof = prof
+        model.splice_prof = {key: t.to(mdev) for key, t in prof.items()}
     return {"applied": any(v is not None for v in kappa), "per_cell": per_cell,
             "swap_learned": [float(v) for v in learned.cpu()], "swap_estimate": swap, "kappa_estimate": kappa,
             "kappa_used": [float(v) for v in new_k.cpu()], "swap_used": [float(v) for v in model.s().detach().cpu()],
@@ -365,17 +452,18 @@ def posterior_drift(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, c
     """Per pool: summed posterior ambient multiplier of the confident cells over the summed prior mean."""
     device, n = csr.device, csr.shape[0]
     n_pools = model.log_kappa.numel()
-    num = torch.zeros(n_pools, device=device, dtype=torch.float64)
-    den = torch.zeros(n_pools, device=device, dtype=torch.float64)
+    sdev = f64_device(device)  # the CPU on Apple's GPU, which has no float64
+    num = torch.zeros(n_pools, device=sdev, dtype=torch.float64)
+    den = torch.zeros(n_pools, device=sdev, dtype=torch.float64)
     for i in range(0, n, 4096):
         b = torch.arange(i, min(i + 4096, n), device=device)
         x, nz = csr.dense(b)
         post = model.posterior(x, nz, unit[b], pool[b], prior_logit[b], model.lk(b), model.sc(b))
-        ok = ((post.cell_prob >= cfg.cell_prob_cutoff) & (post.N >= cell_threshold)).double()
+        ok = ((post.cell_prob >= cfg.cell_prob_cutoff) & (post.N >= cell_threshold)).to(sdev).double()
         prior = torch.exp(model.lk(b)) if model.cell_log_kappa is not None else torch.exp(model.log_kappa[pool[b]])
-        num.index_add_(0, pool[b], ok * post.eps.double())
-        den.index_add_(0, pool[b], ok * prior.double())
-    return (num / den.clamp_min(1e-9)).clamp(0.5, 1.5).to(torch.float32)
+        num.index_add_(0, pool[b].to(sdev), ok * post.eps.to(sdev).double())
+        den.index_add_(0, pool[b].to(sdev), ok * prior.to(sdev).double())
+    return (num / den.clamp_min(1e-9)).clamp(0.5, 1.5).to(torch.float32).to(device)
 
 
 @torch.no_grad()
@@ -474,13 +562,14 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
                     try:
                         m = gene_budget(g, v, sh, g1 - g0, cfg.strength, cfg.fpr, cap=cap)
                     except torch.OutOfMemoryError:
-                        torch.cuda.empty_cache()
+                        _free_cache(device)
                         m = gene_budget(g.cpu(), v.cpu(), sh.cpu(), g1 - g0, cfg.strength, cfg.fpr, cap=cap).to(device)
                     new_data[idx] = v - m
                     removed.index_add_(0, torch.searchsorted(csr.indptr, idx, right=True) - 1, m)
                     del idx, v, g, sh, m
                 del in_block
         cols["removed"] = torch.where(is_cell, removed, totals)
+    _note_memory(device)
     out = {k: t.cpu().numpy() for k, t in cols.items()}
     dl = getattr(model, "doublet_like", None)
     out["doublet_like"] = dl.cpu().numpy() if dl is not None else np.zeros(n, dtype=bool)
@@ -535,6 +624,12 @@ def remove_background(
         torch.backends.cudnn.allow_tf32 = True
         torch.empty(1, device=device)  # create the CUDA context; the stats call fails without one
         torch.cuda.reset_peak_memory_stats(device)
+    _PEAK_MPS[0] = 0
+    backend = pick_train_backend(cfg.train_backend, device, cfg.likelihood)
+    if backend == "mlx":
+        import mlx.core as mx
+
+        mx.reset_peak_memory()
 
     X = sp.csr_matrix(adata.X)
     unit = adata.obs[unit_key].to_numpy() if unit_key else None
@@ -593,7 +688,9 @@ def remove_background(
     calib = {"applied": False}
     t_cell = float(pri.diagnostics.get("confident_threshold", pri.diagnostics["cell_threshold"]))
     if cfg.calibrate_swap:
+        t_stats = time.perf_counter()
         calib = calibrate_background(model, csr, unit_t, pool_t, prior_t, t_cell, cfg, u=u_t)
+        t_stats = time.perf_counter() - t_stats  # the silent-gene statistics alone; calibrate_s below also holds the second training phase
         fmt = lambda xs: [None if v is None else round(v, 4) for v in xs]  # noqa: E731
         log(f"[glymph] background budget from silent genes: ambient multiplier {fmt(calib['kappa_estimate'])}, "
             f"swapped fraction {fmt(calib['swap_estimate'])} (learned {fmt(calib['swap_learned'])})")
@@ -615,6 +712,8 @@ def remove_background(
             train["matched"] = fit(model, csr, unit_t, pool_t, prior_t, cfg, log, phase="calibrated")
             calib["posterior_over_calibrated_after"] = [float(v) for v in (posterior_drift(model, csr, unit_t, pool_t, prior_t, t_cell, cfg) * drift).cpu()]
     timer.mark("calibrate_s")
+    if cfg.calibrate_swap:
+        timer.marks["calibrate_stats_s"] = round(t_stats, 3)  # part of calibrate_s, not an extra stage
     res = denoise(model, csr, unit_t, pool_t, prior_t, cfg, t_cell, u=u_t)
     timer.mark("denoise_s")
 
@@ -652,8 +751,12 @@ def remove_background(
     report = {
         "version": __version__,
         "device": str(device),
-        "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else str(device),
-        "peak_gpu_mem_gb": round(torch.cuda.max_memory_allocated(device) / 1e9, 3) if device.type == "cuda" else 0.0,
+        "gpu": _gpu_name(device),
+        # CUDA: the allocator's own peak. Apple's GPU: the highest Metal allocation seen at the end of an epoch or a stage
+        # (Metal keeps no peak), so a short spike inside a stage is not in it.
+        "peak_gpu_mem_gb": round(torch.cuda.max_memory_allocated(device) / 1e9, 3) if device.type == "cuda" else round(_PEAK_MPS[0] / 1e9, 3),
+        "train_backend": backend,  # the library that ran the two training phases
+        "peak_mlx_mem_gb": _mlx_peak_gb() if backend == "mlx" else 0.0,  # MLX's own peak, over the two training phases
         "timings": timer.marks,
         "n_cells": int(is_cell.sum()),
         "e_unit": {n: float(v) for n, v in zip(pri.unit_names, model.e().detach().cpu().numpy())},

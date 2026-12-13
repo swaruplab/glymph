@@ -11,6 +11,17 @@ import scipy.sparse as sp
 import torch
 
 
+def f64_device(device) -> torch.device:
+    """Where float64 work runs for a library on `device`: the device itself, or the CPU for Apple's GPU.
+
+    Metal has no float64 (PyTorch's "mps" device refuses the type). The silent-gene statistics need
+    it: they sum up to hundreds of millions of counts and test them against exact Poisson tails.
+    On Apple silicon the CPU shares the GPU's memory, so moving them there costs a copy, not a transfer.
+    """
+    device = torch.device(device)
+    return torch.device("cpu") if device.type == "mps" else device
+
+
 class DeviceCSR:
     def __init__(self, X: sp.csr_matrix, device):
         X = sp.csr_matrix(X)
@@ -24,6 +35,13 @@ class DeviceCSR:
         self.indices = torch.from_numpy(X.indices.astype(np.int32)).to(device)
         self.data = torch.from_numpy(X.data.astype(np.float32)).to(device)
         self.col_nnz = np.bincount(X.indices, minlength=X.shape[1])  # entries per gene, on the host
+
+    def on(self, device):
+        """The same matrix on another device."""
+        new = object.__new__(DeviceCSR)
+        new.shape, new.device, new.col_nnz = self.shape, torch.device(device), self.col_nnz
+        new.indptr, new.indices, new.data = self.indptr.to(device), self.indices.to(device), self.data.to(device)
+        return new
 
     def take(self, rows: torch.Tensor):
         """Nonzero entries of the given rows as (local_row, column, value, position)."""

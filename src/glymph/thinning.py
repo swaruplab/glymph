@@ -27,6 +27,39 @@ from __future__ import annotations
 
 import torch
 
+from .sparse import f64_device
+
+
+def _sum64(n: int, index, w):
+    """Float64 sum of w per index. On Apple's GPU, which has no float64, the sum is made on the CPU."""
+    dev = f64_device(w.device)
+    return torch.zeros(n, device=dev, dtype=torch.float64).index_add(0, index.to(dev), w.to(dev).double())
+
+
+def _count_sum(n: int, index, c):
+    """Sum of the whole counts c per index, exact: float64, or int64 on Apple's GPU."""
+    if c.device.type == "mps":
+        return torch.zeros(n, device=c.device, dtype=torch.int64).index_add(0, index, c.to(torch.int64))
+    return torch.zeros(n, device=c.device, dtype=torch.float64).index_add(0, index, c.double())
+
+
+def _whole(t, device):
+    """A float64 target, ready to compare with _count_sum on `device`.
+
+    On Apple's GPU the sums are int64, and a whole number is above t exactly when it is above floor(t),
+    so the target goes there as floor(t) and every comparison gives the same answer as in float64.
+    """
+    if device.type == "mps":
+        return torch.floor(t).to(torch.int64).to(device)
+    return t
+
+
+def _free(device):
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+    elif device.type == "mps":
+        torch.mps.empty_cache()
+
 
 def apportion(r, v, share, n_rows: int, mode: str = "budget", strength: float = 1.0):
     p = (share * strength).clamp(0.0, 1.0)
@@ -66,11 +99,10 @@ def _allowance(g, v, p, n_genes: int, fpr: float, cap):
     extra = fpr * v * (1.0 - p)
     if cap is None or fpr <= 0:
         return extra
-    z = torch.zeros(n_genes, device=v.device, dtype=torch.float64)
-    bg = z.index_add(0, g, (v * p).double())
-    ex = z.index_add(0, g, extra.double())
+    bg = _sum64(n_genes, g, v * p)
+    ex = _sum64(n_genes, g, extra)
     factor = torch.where(ex > 0, (cap * bg / ex.clamp_min(1e-12)).clamp(max=1.0), torch.ones_like(ex))
-    return extra * factor[g].to(extra.dtype)
+    return extra * factor.to(extra.dtype).to(extra.device)[g]
 
 
 def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0.0, iters: int = 44, cap=None):
@@ -108,19 +140,18 @@ def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0
     """
     p = (share * strength).clamp(1e-6, 1.0 - 1e-6)  # float32-safe: 1 - 1e-9 would round to 1 and give infinite odds
     o = p / (1.0 - p)
-    zeros = torch.zeros(n_genes, device=v.device, dtype=torch.float64)
-    target = torch.round(zeros.index_add(0, g, (v * p + _allowance(g, v, p, n_genes, fpr, cap)).double()))
+    target = _whole(torch.round(_sum64(n_genes, g, v * p + _allowance(g, v, p, n_genes, fpr, cap))), v.device)
     lo = torch.full((n_genes,), -40.0, device=v.device)  # log t: everything removed
     hi = torch.full((n_genes,), 40.0, device=v.device)  # log t: nothing removed
     vp1 = v + 1.0
     for _ in range(iters):
         mid = 0.5 * (lo + hi)
         c = torch.minimum(torch.floor(vp1 * o / (o + torch.exp(mid)[g])), v)
-        over = zeros.index_add(0, g, c.double()) > target
+        over = _count_sum(n_genes, g, c) > target
         lo = torch.where(over, mid, lo)
         hi = torch.where(over, hi, mid)
     c = torch.minimum(torch.floor(vp1 * o / (o + torch.exp(hi)[g])), v)
-    deficit = target - zeros.index_add(0, g, c.double())
+    deficit = target - _count_sum(n_genes, g, c)
     gain = torch.where(c < v, (v - c) / (c + 1.0) * o, torch.full_like(v, -1.0))
     by_gain = torch.argsort(gain, descending=True)
     order = by_gain[torch.argsort(g[by_gain], stable=True)]
@@ -160,7 +191,7 @@ def gene_budget_blocked(g, v, share, n_genes: int, strength: float = 1.0, fpr: f
         try:
             out[idx] = gene_budget(g[idx] - g0, v[idx], share[idx], g1 - g0, strength, fpr, cap=cap)
         except torch.OutOfMemoryError:
-            torch.cuda.empty_cache()
+            _free(v.device)
             out[idx] = gene_budget((g[idx] - g0).cpu(), v[idx].cpu(), share[idx].cpu(), g1 - g0, strength, fpr, cap=cap).to(v.device)
         del idx
     return out
@@ -186,11 +217,9 @@ def gene_cell_budget(g, r, v, share, n_genes: int, n_cells: int, strength: float
     """
     p = (share * strength).clamp(1e-6, 1.0 - 1e-6)
     logit = torch.log(p) - torch.log1p(-p)
-    w = (v * p + _allowance(g, v, p, n_genes, fpr, cap)).double()  # allowance capped per gene, see gene_budget
-    zg = torch.zeros(n_genes, device=v.device, dtype=torch.float64)
-    zc = torch.zeros(n_cells, device=v.device, dtype=torch.float64)
-    target_g = torch.round(zg.index_add(0, g, w))
-    target_c = zc.index_add(0, r, w)
+    w = v * p + _allowance(g, v, p, n_genes, fpr, cap)  # allowance capped per gene, see gene_budget
+    target_g = _whole(torch.round(_sum64(n_genes, g, w)), v.device)
+    target_c = _whole(_sum64(n_cells, r, w), v.device)
     a = torch.zeros(n_cells, device=v.device)
     b = torch.zeros(n_genes, device=v.device)
     vp1 = v + 1.0
@@ -203,7 +232,7 @@ def gene_cell_budget(g, r, v, share, n_genes: int, n_cells: int, strength: float
         hi = torch.full((n_genes,), 40.0, device=v.device)  # nothing removed
         for _ in range(iters):
             mid = 0.5 * (lo + hi)
-            over = zg.index_add(0, g, counts(a, mid).double()) > target_g
+            over = _count_sum(n_genes, g, counts(a, mid)) > target_g
             lo = torch.where(over, mid, lo)
             hi = torch.where(over, hi, mid)
         return hi
@@ -213,7 +242,7 @@ def gene_cell_budget(g, r, v, share, n_genes: int, n_cells: int, strength: float
         hi = torch.full((n_cells,), 40.0, device=v.device)  # everything removed
         for _ in range(iters):
             mid = 0.5 * (lo + hi)
-            over = zc.index_add(0, r, counts(mid, b).double()) > target_c
+            over = _count_sum(n_cells, r, counts(mid, b)) > target_c
             hi = torch.where(over, mid, hi)
             lo = torch.where(over, lo, mid)
         return lo
@@ -223,7 +252,7 @@ def gene_cell_budget(g, r, v, share, n_genes: int, n_cells: int, strength: float
         a = cell_pass().clamp(-8.0, 8.0)  # a cell's factor may tilt the odds, not override them
         b = gene_pass()
     c = counts(a, b)
-    deficit = target_g - zg.index_add(0, g, c.double())
+    deficit = target_g - _count_sum(n_genes, g, c)
     odds = torch.exp((logit + a[r] - b[g]).clamp(-30.0, 30.0))
     gain = torch.where(c < v, (v - c) / (c + 1.0) * odds, torch.full_like(v, -1.0))
     by_gain = torch.argsort(gain, descending=True)
