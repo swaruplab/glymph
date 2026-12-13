@@ -1,0 +1,104 @@
+dataset	tool	n_eval_cells	n_missing	removed_pct	groups_from	n_marker_groups	n_markers	n_above_raw	added_counts	n_negative	n_noninteger	marker_off_pct_before	marker_removed_off	marker_kept_on
+bd_hgmm_mix2	raw	7983	0	0.0	labels	2	100	0	0	0	0	0.27672	0.0	1.0
+bd_hgmm_mix2	cuda	7983	0	1.3996	labels	2	100	0	0	0	0	0.27672	0.14709	0.99375
+bd_hgmm_mix2	cuda_rep2	7983	0	1.398	labels	2	100	0	0	0	0	0.27672	0.14678	0.99374
+bd_hgmm_mix2	apple_cpu	7983	0	1.3989	labels	2	100	0	0	0	0	0.27672	0.14711	0.99376
+bd_hgmm_mix2	apple_mlx	7983	0	1.4019	labels	2	100	0	0	0	0	0.27672	0.14671	0.99375
+bd_hgmm_mix2	apple_mlx_rep2	7983	0	1.4019	labels	2	100	0	0	0	0	0.27672	0.14667	0.99375
+bd_hgmm_mix2	apple_mps	7983	0	1.3993	labels	2	100	0	0	0	0	0.27672	0.14703	0.99375
+bd_hgmm_mix2	apple_mps_rep2	7983	0	1.3995	labels	2	100	0	0	0	0	0.27672	0.14699	0.99375
+bd_hgmm_mix2	cuda_s0	7983	0	1.4001	labels	2	100	0	0	0	0	0.27672	0.14717	0.99374
+bd_hgmm_mix2	cuda_s1	7983	0	1.3561	labels	2	100	0	0	0	0	0.27672	0.15311	0.99389
+bd_hgmm_mix2	cuda_s2	7983	0	1.3934	labels	2	100	0	0	0	0	0.27672	0.15189	0.99404
+bd_hgmm_mix2	cuda_main_s0	7983	0	1.3997	labels	2	100	0	0	0	0	0.27672	0.14702	0.99374
+hgmm_10k_5p_gemx	raw	12591	0	0.0	clusters	4	70	0	0	0	0	0.017513	0.0	1.0
+hgmm_10k_5p_gemx	cuda	12591	0	2.5034	clusters	4	70	0	0	0	0	0.017513	0.12905	0.99807
+hgmm_10k_5p_gemx	cuda_rep2	12591	0	2.5017	clusters	4	70	0	0	0	0	0.017513	0.12936	0.99806
+hgmm_10k_5p_gemx	apple_mlx	12591	0	2.5016	clusters	4	70	0	0	0	0	0.017513	0.12929	0.99808
+hgmm_10k_5p_gemx	apple_mlx_rep2	12591	0	2.5052	clusters	4	70	0	0	0	0	0.017513	0.12977	0.99829
+hgmm_10k_5p_gemx	apple_mps	12591	0	2.5078	clusters	4	70	0	0	0	0	0.017513	0.12968	0.99802
+hgmm_10k_5p_gemx	apple_mps_rep2	12591	0	2.5079	clusters	4	70	0	0	0	0	0.017513	0.12977	0.99815
+hgmm_10k_5p_gemx	cuda_s0	12591	0	2.5016	clusters	4	70	0	0	0	0	0.017513	0.12891	0.99806
+hgmm_10k_5p_gemx	cuda_s1	12591	0	2.453	clusters	4	70	0	0	0	0	0.017513	0.12653	0.99838
+hgmm_10k_5p_gemx	cuda_s2	12591	0	2.4411	clusters	4	70	0	0	0	0	0.017513	0.12528	0.9981
+hgmm_10k_5p_gemx	cuda_main_s0	12591	0	2.5019	clusters	4	70	0	0	0	0	0.017513	0.12903	0.99806
+hgmm_10k_v3	raw	10563	0	0.0	clusters	3	20	0	0	0	0	0.0027255	0.0	1.0
+hgmm_10k_v3	cuda	10563	0	3.1628	clusters	3	20	0	0	0	0	0.0027255	0.12088	0.99677
+hgmm_10k_v3	cuda_rep2	10563	0	3.1622	clusters	3	20	0	0	0	0	0.0027255	0.11966	0.99614
+hgmm_10k_v3	apple_mlx	10563	0	3.1689	clusters	3	20	0	0	0	0	0.0027255	0.12048	0.9961
+hgmm_10k_v3	apple_mlx_rep2	10563	0	3.1678	clusters	3	20	0	0	0	0	0.0027255	0.12088	0.99627
+hgmm_10k_v3	apple_mps	10563	0	3.1667	clusters	3	20	0	0	0	0	0.0027255	0.12156	0.99627
+hgmm_10k_v3	apple_mps_rep2	10563	0	3.1681	clusters	3	20	0	0	0	0	0.0027255	0.12143	0.99654
+hgmm_10k_v3	cuda_s0	10563	0	3.1647	clusters	3	20	0	0	0	0	0.0027255	0.1198	0.99627
+hgmm_10k_v3	cuda_s1	10563	0	3.1688	clusters	3	20	0	0	0	0	0.0027255	0.12088	0.99614
+hgmm_10k_v3	cuda_s2	10563	0	3.196	clusters	3	20	0	0	0	0	0.0027255	0.1217	0.99506
+hgmm_10k_v3	cuda_main_s0	10563	0	3.164	clusters	3	20	0	0	0	0	0.0027255	0.12007	0.99619
+hgmm_20k_v31_HT	raw	16273	0	0.0	clusters	3	40	0	0	0	0	0.011945	0.0	1.0
+hgmm_20k_v31_HT	cuda	16273	0	2.6924	clusters	3	40	0	0	0	0	0.011945	0.051622	0.99977
+hgmm_20k_v31_HT	cuda_rep2	16273	0	2.693	clusters	3	40	0	0	0	0	0.011945	0.052324	0.99973
+hgmm_20k_v31_HT	apple_mlx	16273	0	2.6958	clusters	3	40	0	0	0	0	0.011945	0.052	0.99969
+hgmm_20k_v31_HT	apple_mlx_rep2	16273	0	2.692	clusters	3	40	0	0	0	0	0.011945	0.051568	0.99972
+hgmm_20k_v31_HT	apple_mps	16273	0	2.693	clusters	3	40	0	0	0	0	0.011945	0.051317	0.99971
+hgmm_20k_v31_HT	apple_mps_rep2	16273	0	2.6898	clusters	3	40	0	0	0	0	0.011945	0.051748	0.99973
+hgmm_20k_v31_HT	cuda_s0	16273	0	2.6316	clusters	3	40	0	0	0	0	0.011945	0.050201	0.99988
+hgmm_20k_v31_HT	cuda_s1	16273	0	2.6723	clusters	3	40	0	0	0	0	0.011945	0.048655	0.99989
+hgmm_20k_v31_HT	cuda_s2	16273	0	2.6781	clusters	3	40	0	0	0	0	0.011945	0.050597	0.99989
+hgmm_20k_v31_HT	cuda_main_s0	16273	0	2.6897	clusters	3	40	0	0	0	0	0.011945	0.051227	0.99975
+hgmm_20k_v31_HT	cuda_r1_s0	16273	0	2.6905	clusters	3	40	0	0	0	0	0.011945	0.051425	0.99973
+hgmm_20k_v31_HT	cuda_r2_s0	16273	0	2.6913	clusters	3	40	0	0	0	0	0.011945	0.051407	0.99973
+hgmm_20k_v31_HT	cuda_r3_s0	16273	0	2.6905	clusters	3	40	0	0	0	0	0.011945	0.052324	0.99978
+hgmm_20k_v31_HT	cuda_main_r1_s0	16273	0	2.6916	clusters	3	40	0	0	0	0	0.011945	0.052108	0.99973
+hgmm_20k_v31_HT	cuda_main_r2_s0	16273	0	2.6905	clusters	3	40	0	0	0	0	0.011945	0.051622	0.99974
+kidney_nuc2	raw	59249	0	0.0	clusters	0	0	0	0	0	0			
+kidney_nuc2	cuda	59249	32908	37.967	clusters	0	0	0	0	0	0			
+kidney_nuc2	cuda_rep2	59249	32873	37.989	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_auto	59249	31295	41.461	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_cpu	59249	32589	39.032	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mlx	59249	32874	38.872	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mlx_k1	59249	33035	39.021	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mlx_k2	59249	33001	39.001	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mlx_k3	59249	32189	39.877	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mlx_k4	59249	33319	39.325	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mlx_k5	59249	33084	38.796	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mlx_k6	59249	33505	39.13	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mlx_rep2	59249	31378	41.469	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mps	59249	33057	39.313	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mps_k1	59249	33223	38.041	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mps_k2	59249	31717	39.61	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mps_k3	59249	31729	39.66	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mps_k4	59249	32992	39.375	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mps_k5	59249	32818	38.176	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mps_k6	59249	32901	39.416	clusters	0	0	0	0	0	0			
+kidney_nuc2	apple_mps_rep2	59249	33404	38.843	clusters	0	0	0	0	0	0			
+kidney_nuc2	cuda_s0	59249	33132	39.311	clusters	0	0	0	0	0	0			
+kidney_nuc2	cuda_s1	59249	32942	38.737	clusters	0	0	0	0	0	0			
+kidney_nuc2	cuda_s2	59249	33216	39.405	clusters	0	0	0	0	0	0			
+kidney_nuc2	cuda_main_s0	59249	32921	37.973	clusters	0	0	0	0	0	0			
+kidney_nuc2	cuda_r1_s0	59249	32843	38.025	clusters	0	0	0	0	0	0			
+kidney_nuc2	cuda_r2_s0	59249	32135	40.911	clusters	0	0	0	0	0	0			
+kidney_nuc2	cuda_r3_s0	59249	33124	38.787	clusters	0	0	0	0	0	0			
+kidney_nuc2	cuda_main_r1_s0	59249	32917	37.974	clusters	0	0	0	0	0	0			
+kidney_nuc2	cuda_main_r2_s0	59249	33153	39.655	clusters	0	0	0	0	0	0			
+parse_bm_hfd	raw	72204	0	0.0	labels	5	5	0	0	0	0	0.0011666	0.0	1.0
+parse_bm_hfd	cuda	72204	26	10.736	labels	5	5	0	0	0	0	0.0011664	0.6454	0.89148
+parse_bm_hfd	cuda_rep2	72204	21	10.686	labels	5	5	0	0	0	0	0.0011663	0.64628	0.89148
+parse_bm_hfd	apple_mlx	72204	24	10.054	labels	5	5	0	0	0	0	0.0011662	0.63897	0.93673
+parse_bm_hfd	apple_mlx_rep2	72204	30	10.054	labels	5	5	0	0	0	0	0.0011662	0.63999	0.93444
+parse_bm_hfd	apple_mps	72204	29	10.075	labels	5	5	0	0	0	0	0.0011663	0.62644	0.93484
+parse_bm_hfd	apple_mps_rep2	72204	32	10.092	labels	5	5	0	0	0	0	0.0011662	0.65384	0.9344
+parse_bm_hfd	cuda_s0	72204	22	10.697	labels	5	5	0	0	0	0	0.0011663	0.66608	0.88989
+parse_bm_hfd	cuda_s1	72204	26	10.666	labels	5	5	0	0	0	0	0.0011663	0.62366	0.87396
+parse_bm_hfd	cuda_s2	72204	37	12.13	labels	5	5	0	0	0	0	0.0011664	0.69509	0.90727
+parse_bm_hfd	cuda_main_s0	72204	21	10.69	labels	5	5	0	0	0	0	0.0011663	0.64549	0.89208
+parse_igvf_BVLA	raw	11793	0	0.0	labels	5	203	0	0	0	0	0.19777	0.0	1.0
+parse_igvf_BVLA	cuda	11793	0	1.6519	labels	5	203	0	0	0	0	0.19777	0.12379	0.99033
+parse_igvf_BVLA	cuda_rep2	11793	0	1.6525	labels	5	203	0	0	0	0	0.19777	0.12415	0.99027
+parse_igvf_BVLA	apple_cpu	11793	0	1.6542	labels	5	203	0	0	0	0	0.19777	0.12459	0.99025
+parse_igvf_BVLA	apple_mlx	11793	0	1.6538	labels	5	203	0	0	0	0	0.19777	0.12424	0.99019
+parse_igvf_BVLA	apple_mlx_rep2	11793	0	1.6556	labels	5	203	0	0	0	0	0.19777	0.12446	0.99022
+parse_igvf_BVLA	apple_mps	11793	0	1.6554	labels	5	203	0	0	0	0	0.19777	0.12448	0.99021
+parse_igvf_BVLA	apple_mps_rep2	11793	0	1.6534	labels	5	203	0	0	0	0	0.19777	0.12378	0.99017
+parse_igvf_BVLA	cuda_s0	11793	0	1.6543	labels	5	203	0	0	0	0	0.19777	0.12451	0.99023
+parse_igvf_BVLA	cuda_s1	11793	0	1.6512	labels	5	203	0	0	0	0	0.19777	0.12523	0.99005
+parse_igvf_BVLA	cuda_s2	11793	0	1.3259	labels	5	203	0	0	0	0	0.19777	0.13417	0.99455
+parse_igvf_BVLA	cuda_main_s0	11793	0	1.652	labels	5	203	0	0	0	0	0.19777	0.12383	0.99026

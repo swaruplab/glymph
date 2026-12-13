@@ -1,0 +1,234 @@
+panel	library	configuration	kind	value
+a	bd_hgmm_mix2	NVIDIA A30, CUDA	run time, mean of the timing passes (s)	92.383
+a	bd_hgmm_mix2	NVIDIA A30, CUDA	run time, one timing run (s)	92.438
+a	bd_hgmm_mix2	NVIDIA A30, CUDA	run time, one timing run (s)	92.328
+a	bd_hgmm_mix2	NVIDIA A30, CUDA	run time, one further run (s)	112.398
+a	bd_hgmm_mix2	NVIDIA A30, CUDA	run time, one further run (s)	135.07
+a	bd_hgmm_mix2	M5 Max GPU, MLX training	run time, mean of the timing passes (s)	93.6415
+a	bd_hgmm_mix2	M5 Max GPU, MLX training	run time, one timing run (s)	93.714
+a	bd_hgmm_mix2	M5 Max GPU, MLX training	run time, one timing run (s)	93.569
+a	bd_hgmm_mix2	M5 Max GPU, PyTorch only	run time, mean of the timing passes (s)	146.039
+a	bd_hgmm_mix2	M5 Max GPU, PyTorch only	run time, one timing run (s)	144.798
+a	bd_hgmm_mix2	M5 Max GPU, PyTorch only	run time, one timing run (s)	147.28
+a	bd_hgmm_mix2	M5 Max CPU	run time, mean of the timing passes (s)	792.379
+a	bd_hgmm_mix2	M5 Max CPU	run time, one timing run (s)	792.379
+a	parse_igvf_BVLA	NVIDIA A30, CUDA	run time, mean of the timing passes (s)	89.9585
+a	parse_igvf_BVLA	NVIDIA A30, CUDA	run time, one timing run (s)	91.577
+a	parse_igvf_BVLA	NVIDIA A30, CUDA	run time, one timing run (s)	88.34
+a	parse_igvf_BVLA	NVIDIA A30, CUDA	run time, one further run (s)	88.49
+a	parse_igvf_BVLA	NVIDIA A30, CUDA	run time, one further run (s)	113.653
+a	parse_igvf_BVLA	M5 Max GPU, MLX training	run time, mean of the timing passes (s)	92.83
+a	parse_igvf_BVLA	M5 Max GPU, MLX training	run time, one timing run (s)	93.993
+a	parse_igvf_BVLA	M5 Max GPU, MLX training	run time, one timing run (s)	91.667
+a	parse_igvf_BVLA	M5 Max GPU, PyTorch only	run time, mean of the timing passes (s)	137.5285
+a	parse_igvf_BVLA	M5 Max GPU, PyTorch only	run time, one timing run (s)	131.893
+a	parse_igvf_BVLA	M5 Max GPU, PyTorch only	run time, one timing run (s)	143.164
+a	parse_igvf_BVLA	M5 Max CPU	run time, mean of the timing passes (s)	733.463
+a	parse_igvf_BVLA	M5 Max CPU	run time, one timing run (s)	733.463
+a	kidney_nuc2	NVIDIA A30, CUDA	run time, mean of the timing passes (s)	77.359
+a	kidney_nuc2	NVIDIA A30, CUDA	run time, one timing run (s)	64.715
+a	kidney_nuc2	NVIDIA A30, CUDA	run time, one timing run (s)	90.003
+a	kidney_nuc2	NVIDIA A30, CUDA	run time, one further run (s)	91.433
+a	kidney_nuc2	NVIDIA A30, CUDA	run time, one further run (s)	89.831
+a	kidney_nuc2	NVIDIA A30, CUDA	run time, one further run (s)	65.169
+a	kidney_nuc2	NVIDIA A30, CUDA	run time, one further run (s)	112.717
+a	kidney_nuc2	NVIDIA A30, CUDA	run time, one further run (s)	90.603
+a	kidney_nuc2	NVIDIA A30, CUDA	run time, one further run (s)	90.358
+a	kidney_nuc2	NVIDIA A30, CUDA	run time, one further run (s)	104.847
+a	kidney_nuc2	M5 Max GPU, MLX training	run time, mean of the timing passes (s)	59.5225
+a	kidney_nuc2	M5 Max GPU, MLX training	run time, one timing run (s)	57.881
+a	kidney_nuc2	M5 Max GPU, MLX training	run time, one timing run (s)	61.164
+a	kidney_nuc2	M5 Max GPU, MLX training	run time, one further run (s)	58.968
+a	kidney_nuc2	M5 Max GPU, MLX training	run time, one further run (s)	56.498
+a	kidney_nuc2	M5 Max GPU, MLX training	run time, one further run (s)	58.339
+a	kidney_nuc2	M5 Max GPU, MLX training	run time, one further run (s)	59.531
+a	kidney_nuc2	M5 Max GPU, MLX training	run time, one further run (s)	58.329
+a	kidney_nuc2	M5 Max GPU, MLX training	run time, one further run (s)	61.44
+a	kidney_nuc2	M5 Max GPU, MLX training	run time, one further run (s)	57.205
+a	kidney_nuc2	M5 Max GPU, PyTorch only	run time, mean of the timing passes (s)	85.423
+a	kidney_nuc2	M5 Max GPU, PyTorch only	run time, one timing run (s)	84.025
+a	kidney_nuc2	M5 Max GPU, PyTorch only	run time, one timing run (s)	86.821
+a	kidney_nuc2	M5 Max GPU, PyTorch only	run time, one further run (s)	89.68
+a	kidney_nuc2	M5 Max GPU, PyTorch only	run time, one further run (s)	89.582
+a	kidney_nuc2	M5 Max GPU, PyTorch only	run time, one further run (s)	95.128
+a	kidney_nuc2	M5 Max GPU, PyTorch only	run time, one further run (s)	83.354
+a	kidney_nuc2	M5 Max GPU, PyTorch only	run time, one further run (s)	90.631
+a	kidney_nuc2	M5 Max GPU, PyTorch only	run time, one further run (s)	87.7
+a	kidney_nuc2	M5 Max CPU	run time, mean of the timing passes (s)	427.984
+a	kidney_nuc2	M5 Max CPU	run time, one timing run (s)	427.984
+a	hgmm_10k_v3	NVIDIA A30, CUDA	run time, mean of the timing passes (s)	205.674
+a	hgmm_10k_v3	NVIDIA A30, CUDA	run time, one timing run (s)	203.912
+a	hgmm_10k_v3	NVIDIA A30, CUDA	run time, one timing run (s)	207.436
+a	hgmm_10k_v3	NVIDIA A30, CUDA	run time, one further run (s)	208.459
+a	hgmm_10k_v3	NVIDIA A30, CUDA	run time, one further run (s)	267.5
+a	hgmm_10k_v3	M5 Max GPU, MLX training	run time, mean of the timing passes (s)	212.272
+a	hgmm_10k_v3	M5 Max GPU, MLX training	run time, one timing run (s)	210.565
+a	hgmm_10k_v3	M5 Max GPU, MLX training	run time, one timing run (s)	213.979
+a	hgmm_10k_v3	M5 Max GPU, PyTorch only	run time, mean of the timing passes (s)	310.374
+a	hgmm_10k_v3	M5 Max GPU, PyTorch only	run time, one timing run (s)	310.588
+a	hgmm_10k_v3	M5 Max GPU, PyTorch only	run time, one timing run (s)	310.16
+a	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	run time, mean of the timing passes (s)	245.2565
+a	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	run time, one timing run (s)	251.988
+a	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	run time, one timing run (s)	238.525
+a	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	run time, one further run (s)	220.659
+a	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	run time, one further run (s)	232.129
+a	hgmm_10k_5p_gemx	M5 Max GPU, MLX training	run time, mean of the timing passes (s)	240.997
+a	hgmm_10k_5p_gemx	M5 Max GPU, MLX training	run time, one timing run (s)	238.999
+a	hgmm_10k_5p_gemx	M5 Max GPU, MLX training	run time, one timing run (s)	242.995
+a	hgmm_10k_5p_gemx	M5 Max GPU, PyTorch only	run time, mean of the timing passes (s)	350.2495
+a	hgmm_10k_5p_gemx	M5 Max GPU, PyTorch only	run time, one timing run (s)	346.346
+a	hgmm_10k_5p_gemx	M5 Max GPU, PyTorch only	run time, one timing run (s)	354.153
+a	hgmm_20k_v31_HT	NVIDIA A30, CUDA	run time, mean of the timing passes (s)	224.0475
+a	hgmm_20k_v31_HT	NVIDIA A30, CUDA	run time, one timing run (s)	223.299
+a	hgmm_20k_v31_HT	NVIDIA A30, CUDA	run time, one timing run (s)	224.796
+a	hgmm_20k_v31_HT	NVIDIA A30, CUDA	run time, one further run (s)	239.163
+a	hgmm_20k_v31_HT	NVIDIA A30, CUDA	run time, one further run (s)	239.477
+a	hgmm_20k_v31_HT	NVIDIA A30, CUDA	run time, one further run (s)	222.354
+a	hgmm_20k_v31_HT	NVIDIA A30, CUDA	run time, one further run (s)	239.489
+a	hgmm_20k_v31_HT	NVIDIA A30, CUDA	run time, one further run (s)	280.201
+a	hgmm_20k_v31_HT	NVIDIA A30, CUDA	run time, one further run (s)	238.277
+a	hgmm_20k_v31_HT	NVIDIA A30, CUDA	run time, one further run (s)	232.148
+a	hgmm_20k_v31_HT	M5 Max GPU, MLX training	run time, mean of the timing passes (s)	251.1965
+a	hgmm_20k_v31_HT	M5 Max GPU, MLX training	run time, one timing run (s)	250.339
+a	hgmm_20k_v31_HT	M5 Max GPU, MLX training	run time, one timing run (s)	252.054
+a	hgmm_20k_v31_HT	M5 Max GPU, PyTorch only	run time, mean of the timing passes (s)	336.1895
+a	hgmm_20k_v31_HT	M5 Max GPU, PyTorch only	run time, one timing run (s)	337.949
+a	hgmm_20k_v31_HT	M5 Max GPU, PyTorch only	run time, one timing run (s)	334.43
+a	parse_bm_hfd	NVIDIA A30, CUDA	run time, mean of the timing passes (s)	452.334
+a	parse_bm_hfd	NVIDIA A30, CUDA	run time, one timing run (s)	443.435
+a	parse_bm_hfd	NVIDIA A30, CUDA	run time, one timing run (s)	461.233
+a	parse_bm_hfd	NVIDIA A30, CUDA	run time, one further run (s)	453.908
+a	parse_bm_hfd	NVIDIA A30, CUDA	run time, one further run (s)	442.491
+a	parse_bm_hfd	M5 Max GPU, MLX training	run time, mean of the timing passes (s)	496.6515
+a	parse_bm_hfd	M5 Max GPU, MLX training	run time, one timing run (s)	487.739
+a	parse_bm_hfd	M5 Max GPU, MLX training	run time, one timing run (s)	505.564
+a	parse_bm_hfd	M5 Max GPU, PyTorch only	run time, mean of the timing passes (s)	668.1275
+a	parse_bm_hfd	M5 Max GPU, PyTorch only	run time, one timing run (s)	668.343
+a	parse_bm_hfd	M5 Max GPU, PyTorch only	run time, one timing run (s)	667.912
+b	bd_hgmm_mix2	NVIDIA A30, CUDA	peak GPU memory (GB)	3.8555
+b	bd_hgmm_mix2	NVIDIA A30, CUDA	peak host memory (GB)	3.2582
+b	bd_hgmm_mix2	M5 Max GPU, MLX training	peak memory, larger of footprint and resident set (GB)	14.4838
+b	bd_hgmm_mix2	M5 Max GPU, PyTorch only	peak memory, larger of footprint and resident set (GB)	7.0838
+b	bd_hgmm_mix2	M5 Max CPU	peak memory, larger of footprint and resident set (GB)	11.8612
+b	parse_igvf_BVLA	NVIDIA A30, CUDA	peak GPU memory (GB)	4.236
+b	parse_igvf_BVLA	NVIDIA A30, CUDA	peak host memory (GB)	2.896
+b	parse_igvf_BVLA	M5 Max GPU, MLX training	peak memory, larger of footprint and resident set (GB)	17.9391
+b	parse_igvf_BVLA	M5 Max GPU, PyTorch only	peak memory, larger of footprint and resident set (GB)	8.3182
+b	parse_igvf_BVLA	M5 Max CPU	peak memory, larger of footprint and resident set (GB)	10.2741
+b	kidney_nuc2	NVIDIA A30, CUDA	peak GPU memory (GB)	3.6755
+b	kidney_nuc2	NVIDIA A30, CUDA	peak host memory (GB)	4.0317
+b	kidney_nuc2	M5 Max GPU, MLX training	peak memory, larger of footprint and resident set (GB)	10.7083
+b	kidney_nuc2	M5 Max GPU, PyTorch only	peak memory, larger of footprint and resident set (GB)	6.977
+b	kidney_nuc2	M5 Max CPU	peak memory, larger of footprint and resident set (GB)	8.6104
+b	hgmm_10k_v3	NVIDIA A30, CUDA	peak GPU memory (GB)	9.797
+b	hgmm_10k_v3	NVIDIA A30, CUDA	peak host memory (GB)	6.178
+b	hgmm_10k_v3	M5 Max GPU, MLX training	peak memory, larger of footprint and resident set (GB)	31.9969
+b	hgmm_10k_v3	M5 Max GPU, PyTorch only	peak memory, larger of footprint and resident set (GB)	15.991
+b	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	peak GPU memory (GB)	11.7435
+b	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	peak host memory (GB)	8.4789
+b	hgmm_10k_5p_gemx	M5 Max GPU, MLX training	peak memory, larger of footprint and resident set (GB)	37.4717
+b	hgmm_10k_5p_gemx	M5 Max GPU, PyTorch only	peak memory, larger of footprint and resident set (GB)	21.5633
+b	hgmm_20k_v31_HT	NVIDIA A30, CUDA	peak GPU memory (GB)	14.5095
+b	hgmm_20k_v31_HT	NVIDIA A30, CUDA	peak host memory (GB)	8.9743
+b	hgmm_20k_v31_HT	M5 Max GPU, MLX training	peak memory, larger of footprint and resident set (GB)	39.4521
+b	hgmm_20k_v31_HT	M5 Max GPU, PyTorch only	peak memory, larger of footprint and resident set (GB)	25.408
+b	parse_bm_hfd	NVIDIA A30, CUDA	peak GPU memory (GB)	16.8035
+b	parse_bm_hfd	NVIDIA A30, CUDA	peak host memory (GB)	19.0936
+b	parse_bm_hfd	M5 Max GPU, MLX training	peak memory, larger of footprint and resident set (GB)	46.7102
+b	parse_bm_hfd	M5 Max GPU, PyTorch only	peak memory, larger of footprint and resident set (GB)	47.3201
+c	sum of seven libraries	NVIDIA A30, CUDA	Training, phase 1 (s)	552.2285
+c	sum of seven libraries	M5 Max GPU, MLX training	Training, phase 1 (s)	454.2945
+c	sum of seven libraries	M5 Max GPU, PyTorch only	Training, phase 1 (s)	780.9605
+c	sum of seven libraries	NVIDIA A30, CUDA	Training, phase 2, and posterior passes (s)	445.201
+c	sum of seven libraries	M5 Max GPU, MLX training	Training, phase 2, and posterior passes (s)	493.126
+c	sum of seven libraries	M5 Max GPU, PyTorch only	Training, phase 2, and posterior passes (s)	753.97
+c	sum of seven libraries	NVIDIA A30, CUDA	Calibration statistics (s)	79.156
+c	sum of seven libraries	M5 Max GPU, MLX training	Calibration statistics (s)	307.0455
+c	sum of seven libraries	M5 Max GPU, PyTorch only	Calibration statistics (s)	305.226
+c	sum of seven libraries	NVIDIA A30, CUDA	Output stage (s)	55.441
+c	sum of seven libraries	M5 Max GPU, MLX training	Output stage (s)	55.9575
+c	sum of seven libraries	M5 Max GPU, PyTorch only	Output stage (s)	57.0245
+c	sum of seven libraries	NVIDIA A30, CUDA	Read, set up, write (s)	254.8355
+c	sum of seven libraries	M5 Max GPU, MLX training	Read, set up, write (s)	136.1795
+c	sum of seven libraries	M5 Max GPU, PyTorch only	Read, set up, write (s)	136.2125
+d	bd_hgmm_mix2	M5 Max, CPU	run time (s)	792.379
+d	bd_hgmm_mix2	M5 Max, MLX	run time (s)	93.6415
+d	bd_hgmm_mix2	M5 Max, PyTorch	run time (s)	146.039
+d	bd_hgmm_mix2	M1 Ultra, CPU	run time (s)	790.761
+d	bd_hgmm_mix2	M1 Ultra, MLX	run time (s)	1620.172
+d	bd_hgmm_mix2	M1 Ultra, PyTorch	run time (s)	2115.771
+e	bd_hgmm_mix2	NVIDIA A30, CUDA	cross_species_removed	94.544
+e	bd_hgmm_mix2	NVIDIA A30, CUDA	cross_species_removed	94.533
+e	bd_hgmm_mix2	NVIDIA A30, CUDA	cross_species_removed	94.483
+e	bd_hgmm_mix2	NVIDIA A30, CUDA	cross_species_removed	94.552
+e	bd_hgmm_mix2	NVIDIA A30, CUDA	cross_species_removed, other seed	91.765
+e	bd_hgmm_mix2	NVIDIA A30, CUDA	cross_species_removed, other seed	95.054
+e	bd_hgmm_mix2	M5 Max GPU, MLX training	cross_species_removed	94.506
+e	bd_hgmm_mix2	M5 Max GPU, MLX training	cross_species_removed	94.492
+e	bd_hgmm_mix2	M5 Max GPU, PyTorch only	cross_species_removed	94.462
+e	bd_hgmm_mix2	M5 Max GPU, PyTorch only	cross_species_removed	94.463
+e	bd_hgmm_mix2	M5 Max CPU	cross_species_removed	94.464
+e	hgmm_10k_v3	NVIDIA A30, CUDA	cross_species_removed	97.86
+e	hgmm_10k_v3	NVIDIA A30, CUDA	cross_species_removed	97.859
+e	hgmm_10k_v3	NVIDIA A30, CUDA	cross_species_removed	97.85
+e	hgmm_10k_v3	NVIDIA A30, CUDA	cross_species_removed	97.859
+e	hgmm_10k_v3	NVIDIA A30, CUDA	cross_species_removed, other seed	97.829
+e	hgmm_10k_v3	NVIDIA A30, CUDA	cross_species_removed, other seed	98.119
+e	hgmm_10k_v3	M5 Max GPU, MLX training	cross_species_removed	97.849
+e	hgmm_10k_v3	M5 Max GPU, MLX training	cross_species_removed	97.86
+e	hgmm_10k_v3	M5 Max GPU, PyTorch only	cross_species_removed	97.872
+e	hgmm_10k_v3	M5 Max GPU, PyTorch only	cross_species_removed	97.87
+e	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	cross_species_removed	96.772
+e	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	cross_species_removed	96.791
+e	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	cross_species_removed	96.793
+e	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	cross_species_removed	96.755
+e	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	cross_species_removed, other seed	96.633
+e	hgmm_10k_5p_gemx	NVIDIA A30, CUDA	cross_species_removed, other seed	96.665
+e	hgmm_10k_5p_gemx	M5 Max GPU, MLX training	cross_species_removed	96.827
+e	hgmm_10k_5p_gemx	M5 Max GPU, MLX training	cross_species_removed	96.844
+e	hgmm_10k_5p_gemx	M5 Max GPU, PyTorch only	cross_species_removed	96.855
+e	hgmm_10k_5p_gemx	M5 Max GPU, PyTorch only	cross_species_removed	96.853
+e	hgmm_20k_v31_HT	NVIDIA A30, CUDA	cross_species_removed	96.008
+e	hgmm_20k_v31_HT	NVIDIA A30, CUDA	cross_species_removed	95.95
+e	hgmm_20k_v31_HT	NVIDIA A30, CUDA	cross_species_removed	95.995
+e	hgmm_20k_v31_HT	NVIDIA A30, CUDA	cross_species_removed	96.004
+e	hgmm_20k_v31_HT	NVIDIA A30, CUDA	cross_species_removed	95.98
+e	hgmm_20k_v31_HT	NVIDIA A30, CUDA	cross_species_removed	95.918
+e	hgmm_20k_v31_HT	NVIDIA A30, CUDA	cross_species_removed	95.951
+e	hgmm_20k_v31_HT	NVIDIA A30, CUDA	cross_species_removed	95.935
+e	hgmm_20k_v31_HT	NVIDIA A30, CUDA	cross_species_removed	96.077
+e	hgmm_20k_v31_HT	NVIDIA A30, CUDA	cross_species_removed, other seed	96.352
+e	hgmm_20k_v31_HT	NVIDIA A30, CUDA	cross_species_removed, other seed	95.969
+e	hgmm_20k_v31_HT	M5 Max GPU, MLX training	cross_species_removed	96.043
+e	hgmm_20k_v31_HT	M5 Max GPU, MLX training	cross_species_removed	96.015
+e	hgmm_20k_v31_HT	M5 Max GPU, PyTorch only	cross_species_removed	96.019
+e	hgmm_20k_v31_HT	M5 Max GPU, PyTorch only	cross_species_removed	96.024
+f	kidney_nuc2	NVIDIA A30, CUDA	removed_over_truth	0.9062
+f	kidney_nuc2	NVIDIA A30, CUDA	removed_over_truth	0.9058
+f	kidney_nuc2	NVIDIA A30, CUDA	removed_over_truth	0.9485
+f	kidney_nuc2	NVIDIA A30, CUDA	removed_over_truth	0.9059
+f	kidney_nuc2	NVIDIA A30, CUDA	removed_over_truth	0.9064
+f	kidney_nuc2	NVIDIA A30, CUDA	removed_over_truth	0.9612
+f	kidney_nuc2	NVIDIA A30, CUDA	removed_over_truth	0.9277
+f	kidney_nuc2	NVIDIA A30, CUDA	removed_over_truth	0.9065
+f	kidney_nuc2	NVIDIA A30, CUDA	removed_over_truth	0.9413
+f	kidney_nuc2	NVIDIA A30, CUDA	removed_over_truth, other seed	0.9238
+f	kidney_nuc2	NVIDIA A30, CUDA	removed_over_truth, other seed	0.9468
+f	kidney_nuc2	M5 Max GPU, MLX training	removed_over_truth	0.9291
+f	kidney_nuc2	M5 Max GPU, MLX training	removed_over_truth	0.9258
+f	kidney_nuc2	M5 Max GPU, MLX training	removed_over_truth	0.9321
+f	kidney_nuc2	M5 Max GPU, MLX training	removed_over_truth	0.9303
+f	kidney_nuc2	M5 Max GPU, MLX training	removed_over_truth	0.9388
+f	kidney_nuc2	M5 Max GPU, MLX training	removed_over_truth	0.9423
+f	kidney_nuc2	M5 Max GPU, MLX training	removed_over_truth	0.9275
+f	kidney_nuc2	M5 Max GPU, MLX training	removed_over_truth	0.9406
+f	kidney_nuc2	M5 Max GPU, MLX training	removed_over_truth	0.9308
+f	kidney_nuc2	M5 Max GPU, PyTorch only	removed_over_truth	0.9353
+f	kidney_nuc2	M5 Max GPU, PyTorch only	removed_over_truth	0.9123
+f	kidney_nuc2	M5 Max GPU, PyTorch only	removed_over_truth	0.8907
+f	kidney_nuc2	M5 Max GPU, PyTorch only	removed_over_truth	0.8917
+f	kidney_nuc2	M5 Max GPU, PyTorch only	removed_over_truth	0.9358
+f	kidney_nuc2	M5 Max GPU, PyTorch only	removed_over_truth	0.9081
+f	kidney_nuc2	M5 Max GPU, PyTorch only	removed_over_truth	0.9365
+f	kidney_nuc2	M5 Max GPU, PyTorch only	removed_over_truth	0.9321
+f	kidney_nuc2	M5 Max CPU	removed_over_truth	0.9263

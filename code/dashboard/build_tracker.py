@@ -78,6 +78,7 @@ def hms(seconds):
 
 
 def sacct(job_ids):
+    job_ids = [j for j in job_ids if j.isdigit()]  # rows of jobs.tsv that are not Slurm jobs (tmux sessions on a Studio) carry a label, not a number
     if not job_ids:
         return []
     fmt = "JobID,JobName,State,ElapsedRaw,Start,End,MaxRSS,NodeList,ExitCode"
@@ -235,7 +236,7 @@ def main():
             g["peak_rss_gb"] = max(g["peak_rss_gb"] or 0, j["peak_rss_gb"])
     for g in grouped:
         st = g.pop("_states")
-        worst = next(x for x in order if x in st)
+        worst = next((x for x in order if x in st), sorted(st)[0])  # a state the list does not know (PREEMPTED, ...)
         g["state"] = worst if len(st) == 1 else "MIXED" if worst == "COMPLETED" else worst
         g["detail"] = ", ".join(f"{n} {k.lower()}" for k, n in sorted(st.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else 99))
         g["longest_task"] = hms(g["elapsed_s"]) if g["elapsed_s"] is not None else ""

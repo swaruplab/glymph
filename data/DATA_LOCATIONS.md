@@ -77,9 +77,14 @@ Decontaminated matrices and reports, one folder per tool or variant, kept on HPC
 | Development rounds M1 to M8 and the splicing rounds (variants of Glymph 0.4.0.dev on 23 to 26 libraries; current ones in `out/`, earlier ones in `out_old/`; test outputs with the silent-test dump in `out_dbg/`) | `hpc3:/dfs7/swaruplab/vswarup/compute/glymph/20261118-1245_glymph-040-dev/` | 109 GB |
 | Glymph 0.4.0rc1, 54 libraries, two passes | `hpc3:/dfs7/swaruplab/vswarup/compute/glymph/20261118-2004_glymph-040rc1-bench/out/{glymph,glymph_rep2}/` | 15 GB |
 | Glymph 0.4.0rc2, 54 libraries, two passes | `hpc3:/dfs7/swaruplab/vswarup/compute/glymph/20261118-2355_glymph-040rc2-bench/out/{glymph,glymph_rep2}/` | 15 GB |
+| Apple silicon run (2026-12-12), CUDA side: the Apple branch on seven libraries at seeds 0, 1 and 2 (`out/cuda_s0` to `cuda_s2`), the unchanged code of main at seed 0 (`out/cuda_main_s0`), repeats at seed 0 on kidney_nuc2 and hgmm_20k_v31_HT (`out/cuda_r1_s0` to `cuda_r3_s0`, `out/cuda_main_r1_s0`, `cuda_main_r2_s0`), and the calibration-device diagnostic (`out/calibdev_*`) | `hpc3:/dfs7/swaruplab/vswarup/compute/glymph/20261212-1539_glymph-apple-gpu/` | 12 GB |
 
 The development folder can go once 0.4.0 is settled (it holds nothing that the two confirmation runs and the tables do not cover, except the dumps used for diagnosis). Nothing has been deleted; deletion needs a yes.
 
 ## Scratch elsewhere
 
 `studio-work:~/LocalDocuments/compute/_dev_glymph/`: a copy of `src`, `tests`, `code`, `config` used for CPU unit tests (a few MB). Safe to delete.
+
+`studio:~/LocalDocuments/compute/20261212-1539_glymph-apple-gpu/` (home Studio, M5 Max; about 30 GB): the Apple silicon run. `out/apple_*/` are the Glymph outputs on the Apple GPU (PyTorch, MLX training, and three libraries on the CPU), `hpc3/` is a copy of the seven input libraries, of the CUDA outputs of the 0.4.0rc2 benchmark for them and of the CUDA outputs listed above, `out/metrics`, `out/generic`, `out/agreement` and `early/` hold score tables. The tables and reports are in `runs/20261212-1539_glymph-apple-gpu/apple_bench/`. Deletion needs a yes.
+
+`studio-work:~/LocalDocuments/compute/20261212-1539_glymph-apple-gpu/` (office Studio, M1 Ultra; 0.8 GB): two input libraries and the three runs of bd_hgmm_mix2 on that machine (`out/apple_cpu`, `apple_mlx`, `apple_mps`). Deletion needs a yes.

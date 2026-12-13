@@ -1,0 +1,743 @@
+{
+ "version": "0.4.0rc2",
+ "device": "mps",
+ "gpu": "Apple M5 Max GPU (Metal)",
+ "peak_gpu_mem_gb": 5.082,
+ "train_backend": "mlx",
+ "peak_mlx_mem_gb": 2.247,
+ "timings": {
+  "priors_s": 0.437,
+  "setup_s": 0.286,
+  "train_s": 14.38,
+  "calibrate_s": 34.892,
+  "calibrate_stats_s": 10.123,
+  "denoise_s": 3.025,
+  "assemble_s": 0.24,
+  "read_s": 1.646,
+  "write_s": 3.386,
+  "total_s": 58.329
+ },
+ "n_cells": 26070,
+ "e_unit": {
+  "all": 621.0001220703125
+ },
+ "swap_fraction": {
+  "all": 0.05000000074505806
+ },
+ "ambient_multiplier": {
+  "all": 0.7725721001625061
+ },
+ "empty_alpha": 16.828211099781587,
+ "swap_calibration": {
+  "applied": true,
+  "per_cell": {
+   "0": {
+    "kappa": 0.7725721225333109,
+    "kappa_depth": 0.31313325262131747,
+    "depth_ref": 1748.0,
+    "n_informative": 28725,
+    "n_outlier": 743,
+    "n_barcodes": 57474,
+    "silent_set": "broad",
+    "expected_rescaled_by": 1.1528,
+    "n_silent_excess": 27,
+    "background_match_q10_q50_q90": [
+     0.283,
+     0.466,
+     0.743
+    ],
+    "alpha": 3.3207267112226653,
+    "expected_silent_counts_median": 27.716135359910062,
+    "multiplier_over_trend_q10_q50_q90": [
+     0.501,
+     0.862,
+     1.668
+    ]
+   },
+   "masked_cells": 29453,
+   "silent_excess_cells": 27,
+   "doublet_like_cells": 15,
+   "silent_genes_per_cluster_median": 8096.0
+  },
+  "swap_learned": [
+   0.00679016625508666
+  ],
+  "swap_estimate": [
+   0.05
+  ],
+  "kappa_estimate": [
+   0.7725721225333109
+  ],
+  "kappa_used": [
+   0.7725721001625061
+  ],
+  "swap_used": [
+   0.05000000074505806
+  ],
+  "n_confident_cells": 17199,
+  "confident_threshold": 1255.943215754796,
+  "pools": {
+   "0": {
+    "n_cells": 17199,
+    "n_clusters": 20,
+    "rules_disagree": false,
+    "background_by_seed_other_rule": [
+     723.4,
+     739.24,
+     740.45
+    ],
+    "tested_pairs_rule": "follow the fit",
+    "min_expected_used": 30.0,
+    "ridge": 1.132,
+    "ridge_histogram": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     27,
+     164,
+     516,
+     624,
+     565,
+     441,
+     264,
+     179,
+     103,
+     112,
+     72,
+     39,
+     16,
+     7,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "depth_proportional_background_share_of_depth": 0.1592,
+    "fit_rounds": 3,
+    "seeds_with_signal": 3,
+    "background_at_median_depth_by_seed": [
+     738.61,
+     761.62,
+     769.53
+    ],
+    "clusters_tried": [
+     20
+    ],
+    "clusters": [
+     {
+      "cluster": 0,
+      "cells": 931,
+      "candidates": 102,
+      "genes": 40,
+      "ratio": 1.182,
+      "used": true
+     },
+     {
+      "cluster": 1,
+      "cells": 1614,
+      "candidates": 276,
+      "genes": 185,
+      "ratio": 0.934,
+      "used": true
+     },
+     {
+      "cluster": 2,
+      "cells": 832,
+      "candidates": 45,
+      "genes": 10,
+      "ratio": 1.099,
+      "used": true
+     },
+     {
+      "cluster": 3,
+      "cells": 641,
+      "candidates": 115,
+      "genes": 55,
+      "ratio": 0.904,
+      "used": true
+     },
+     {
+      "cluster": 4,
+      "cells": 617,
+      "candidates": 156,
+      "genes": 127,
+      "ratio": 1.111,
+      "used": true
+     },
+     {
+      "cluster": 5,
+      "cells": 627,
+      "candidates": 147,
+      "genes": 108,
+      "ratio": 1.123,
+      "used": true
+     },
+     {
+      "cluster": 6,
+      "cells": 487,
+      "candidates": 118,
+      "genes": 75,
+      "ratio": 1.246,
+      "used": true
+     },
+     {
+      "cluster": 7,
+      "cells": 1333,
+      "candidates": 200,
+      "genes": 120,
+      "ratio": 0.99,
+      "used": true
+     },
+     {
+      "cluster": 8,
+      "cells": 1352,
+      "candidates": 180,
+      "genes": 105,
+      "ratio": 1.065,
+      "used": true
+     },
+     {
+      "cluster": 9,
+      "cells": 1268,
+      "candidates": 177,
+      "genes": 104,
+      "ratio": 0.943,
+      "used": true
+     },
+     {
+      "cluster": 10,
+      "cells": 585,
+      "candidates": 126,
+      "genes": 75,
+      "ratio": 0.916,
+      "used": true
+     },
+     {
+      "cluster": 11,
+      "cells": 769,
+      "candidates": 120,
+      "genes": 69,
+      "ratio": 0.939,
+      "used": true
+     },
+     {
+      "cluster": 12,
+      "cells": 1540,
+      "candidates": 269,
+      "genes": 159,
+      "ratio": 1.011,
+      "used": true
+     },
+     {
+      "cluster": 13,
+      "cells": 1036,
+      "candidates": 153,
+      "genes": 95,
+      "ratio": 0.942,
+      "used": true
+     },
+     {
+      "cluster": 14,
+      "cells": 826,
+      "candidates": 469,
+      "genes": 295,
+      "ratio": 1.162,
+      "used": true
+     },
+     {
+      "cluster": 15,
+      "cells": 416,
+      "candidates": 52,
+      "genes": 21,
+      "ratio": 1.054,
+      "used": true
+     },
+     {
+      "cluster": 16,
+      "cells": 402,
+      "candidates": 55,
+      "genes": 37,
+      "ratio": 0.986,
+      "used": true
+     },
+     {
+      "cluster": 17,
+      "cells": 1020,
+      "candidates": 182,
+      "genes": 106,
+      "ratio": 0.91,
+      "used": true
+     },
+     {
+      "cluster": 18,
+      "cells": 532,
+      "candidates": 72,
+      "genes": 51,
+      "ratio": 0.894,
+      "used": true
+     },
+     {
+      "cluster": 19,
+      "cells": 371,
+      "candidates": 119,
+      "genes": 83,
+      "ratio": 1.079,
+      "used": true
+     }
+    ],
+    "kappa": 0.7725721225333109,
+    "kappa_depth": 0.31313325262131747,
+    "s": 0.05,
+    "depth_ref": 1748.0,
+    "cells_fitted": 17199,
+    "cells_trimmed": 598,
+    "silent_counts": 248868.0,
+    "clusters_dropped": [],
+    "fine_clusters": 160,
+    "fine_cells_median": 100.0,
+    "subcluster_gene_pairs_overruling_parent": 2,
+    "counts_kept_by_overruling": 1004.0,
+    "silent_genes_tested_median": 83.0,
+    "silent_genes_broad_median": 8096.0,
+    "silent_counts_broad": 421825.0,
+    "cells_left_out_of_cluster_sums": 689
+   }
+  }
+ },
+ "splice_output": "none",
+ "removed_fraction_in_cells": 0.393563028360707,
+ "priors": {
+  "threshold_method": "plateau",
+  "confident_threshold": 1255.943215754796,
+  "n_confident": 17206,
+  "empty_sd0": 0.10434406049946952,
+  "knee": "none",
+  "rejected_plateau": "none",
+  "bead_cliff": 290.6313258520256,
+  "plateau": {
+   "P": 597.5505,
+   "mu0": 2.7764,
+   "sd0": 0.1043,
+   "cliff": 290.6313,
+   "T": 1255.9432,
+   "hi": 792.4466,
+   "n_empty": 61564.0,
+   "n_cells": 22452.8567,
+   "dispersion": 1.1451
+  },
+  "cell_threshold": 1255.943215754796,
+  "n_cells_prior": 17206,
+  "empty_level": 597.5504869496987,
+  "empty_max": 792.4465962305602,
+  "n_background_barcodes": 49046,
+  "n_plateau_barcodes": 49046,
+  "n_analyzed": 57474,
+  "n_train_empties": 28737,
+  "n_genes": 22705,
+  "soup_umis_per_unit": {
+   "all": 29368627.0
+  },
+  "e_unit_init": {
+   "all": 621.0
+  }
+ },
+ "train": {
+  "epochs_run": 20,
+  "epochs_planned": 56,
+  "steps": 1080,
+  "best_val": 7.517209681452626
+ },
+ "train_calibrated": {
+  "epochs_run": 28,
+  "epochs_planned": 28,
+  "steps": 1512,
+  "best_val": 7.531884074407928
+ },
+ "train_matched": {},
+ "history": [
+  {
+   "epoch": 1,
+   "train": 7.53122,
+   "val": 7.56371,
+   "s": 0.01006
+  },
+  {
+   "epoch": 2,
+   "train": 7.49697,
+   "val": 7.544,
+   "s": 0.01002
+  },
+  {
+   "epoch": 3,
+   "train": 7.48098,
+   "val": 7.53353,
+   "s": 0.00969
+  },
+  {
+   "epoch": 4,
+   "train": 7.47224,
+   "val": 7.5267,
+   "s": 0.0093
+  },
+  {
+   "epoch": 5,
+   "train": 7.4672,
+   "val": 7.52415,
+   "s": 0.00893
+  },
+  {
+   "epoch": 6,
+   "train": 7.46264,
+   "val": 7.52125,
+   "s": 0.00857
+  },
+  {
+   "epoch": 7,
+   "train": 7.45763,
+   "val": 7.52037,
+   "s": 0.00823
+  },
+  {
+   "epoch": 8,
+   "train": 7.46224,
+   "val": 7.51906,
+   "s": 0.00791
+  },
+  {
+   "epoch": 9,
+   "train": 7.45472,
+   "val": 7.51833,
+   "s": 0.00761
+  },
+  {
+   "epoch": 10,
+   "train": 7.45939,
+   "val": 7.51788,
+   "s": 0.00732
+  },
+  {
+   "epoch": 11,
+   "train": 7.46079,
+   "val": 7.51757,
+   "s": 0.00705
+  },
+  {
+   "epoch": 12,
+   "train": 7.45819,
+   "val": 7.51721,
+   "s": 0.00679
+  },
+  {
+   "epoch": 13,
+   "train": 7.45942,
+   "val": 7.51753,
+   "s": 0.00655
+  },
+  {
+   "epoch": 14,
+   "train": 7.46326,
+   "val": 7.51745,
+   "s": 0.00632
+  },
+  {
+   "epoch": 15,
+   "train": 7.45074,
+   "val": 7.51739,
+   "s": 0.0061
+  },
+  {
+   "epoch": 16,
+   "train": 7.46013,
+   "val": 7.51787,
+   "s": 0.0059
+  },
+  {
+   "epoch": 17,
+   "train": 7.46165,
+   "val": 7.51854,
+   "s": 0.00571
+  },
+  {
+   "epoch": 18,
+   "train": 7.44887,
+   "val": 7.51847,
+   "s": 0.00553
+  },
+  {
+   "epoch": 19,
+   "train": 7.44965,
+   "val": 7.51937,
+   "s": 0.00536
+  },
+  {
+   "epoch": 20,
+   "train": 7.44965,
+   "val": 7.51931,
+   "s": 0.0052
+  }
+ ],
+ "history_calibrated": [
+  {
+   "epoch": 1,
+   "train": 7.4843,
+   "val": 7.5327,
+   "s": 0.05
+  },
+  {
+   "epoch": 2,
+   "train": 7.47761,
+   "val": 7.53189,
+   "s": 0.05
+  },
+  {
+   "epoch": 3,
+   "train": 7.47033,
+   "val": 7.53188,
+   "s": 0.05
+  },
+  {
+   "epoch": 4,
+   "train": 7.4674,
+   "val": 7.53207,
+   "s": 0.05
+  },
+  {
+   "epoch": 5,
+   "train": 7.46503,
+   "val": 7.53218,
+   "s": 0.05
+  },
+  {
+   "epoch": 6,
+   "train": 7.46142,
+   "val": 7.53248,
+   "s": 0.05
+  },
+  {
+   "epoch": 7,
+   "train": 7.45682,
+   "val": 7.53364,
+   "s": 0.05
+  },
+  {
+   "epoch": 8,
+   "train": 7.46146,
+   "val": 7.53315,
+   "s": 0.05
+  },
+  {
+   "epoch": 9,
+   "train": 7.45392,
+   "val": 7.53368,
+   "s": 0.05
+  },
+  {
+   "epoch": 10,
+   "train": 7.45829,
+   "val": 7.53367,
+   "s": 0.05
+  },
+  {
+   "epoch": 11,
+   "train": 7.45948,
+   "val": 7.53513,
+   "s": 0.05
+  },
+  {
+   "epoch": 12,
+   "train": 7.45669,
+   "val": 7.53523,
+   "s": 0.05
+  },
+  {
+   "epoch": 13,
+   "train": 7.45836,
+   "val": 7.53561,
+   "s": 0.05
+  },
+  {
+   "epoch": 14,
+   "train": 7.46243,
+   "val": 7.53605,
+   "s": 0.05
+  },
+  {
+   "epoch": 15,
+   "train": 7.45034,
+   "val": 7.53632,
+   "s": 0.05
+  },
+  {
+   "epoch": 16,
+   "train": 7.45982,
+   "val": 7.53722,
+   "s": 0.05
+  },
+  {
+   "epoch": 17,
+   "train": 7.46167,
+   "val": 7.53749,
+   "s": 0.05
+  },
+  {
+   "epoch": 18,
+   "train": 7.44942,
+   "val": 7.53788,
+   "s": 0.05
+  },
+  {
+   "epoch": 19,
+   "train": 7.45049,
+   "val": 7.53814,
+   "s": 0.05
+  },
+  {
+   "epoch": 20,
+   "train": 7.4508,
+   "val": 7.53849,
+   "s": 0.05
+  },
+  {
+   "epoch": 21,
+   "train": 7.44886,
+   "val": 7.5388,
+   "s": 0.05
+  },
+  {
+   "epoch": 22,
+   "train": 7.44687,
+   "val": 7.53913,
+   "s": 0.05
+  },
+  {
+   "epoch": 23,
+   "train": 7.44203,
+   "val": 7.53925,
+   "s": 0.05
+  },
+  {
+   "epoch": 24,
+   "train": 7.45361,
+   "val": 7.5395,
+   "s": 0.05
+  },
+  {
+   "epoch": 25,
+   "train": 7.44515,
+   "val": 7.53994,
+   "s": 0.05
+  },
+  {
+   "epoch": 26,
+   "train": 7.43932,
+   "val": 7.53983,
+   "s": 0.05
+  },
+  {
+   "epoch": 27,
+   "train": 7.44524,
+   "val": 7.54032,
+   "s": 0.05
+  },
+  {
+   "epoch": 28,
+   "train": 7.45345,
+   "val": 7.54022,
+   "s": 0.05
+  }
+ ],
+ "config": {
+  "n_hidden": 512,
+  "n_latent": 32,
+  "n_cond": 16,
+  "likelihood": "multinomial",
+  "eps_alpha": 10.0,
+  "eps_alpha_calibrated": 50.0,
+  "eps_alpha_pinned": 2000.0,
+  "learn_ambient_level": false,
+  "s_init": 0.01,
+  "s_max": 0.05,
+  "calibrate_swap": true,
+  "calib_clusters": 20,
+  "cell_multipliers": true,
+  "mask_silent": true,
+  "silent_broad": true,
+  "calib_retry": true,
+  "calib_seeds": 3,
+  "calib_embedding": "pca",
+  "silent_tree": true,
+  "tree_children": 8,
+  "tree_min_cells": 40,
+  "tree_carriers": 0.25,
+  "tree_peel": 0,
+  "splice": false,
+  "splice_silent": true,
+  "splice_output": true,
+  "swap_contrast": true,
+  "calib_cross_check": true,
+  "calib_fixed_candidates": false,
+  "swap_gate": 0.05,
+  "swap_cap": 0.05,
+  "silent_factor_max": 1.0,
+  "superpose": false,
+  "factor_budget": true,
+  "splice_shift": 0.0,
+  "doublet_match": 0.5,
+  "doublet_share_max": 0.2,
+  "cluster_match": 0.0,
+  "spare_doublets": false,
+  "calib_ridge_max": 5.0,
+  "match_posterior_mean": false,
+  "keep_cell_totals": true,
+  "cell_totals_max_entries": 150000000,
+  "calib_quantile": 0.5,
+  "calib_steps_frac": 0.5,
+  "bg_reward": 0.0,
+  "s_freeze_frac": 0.0,
+  "global_lr_mult": 1.0,
+  "batch_size": 1024,
+  "target_steps": 3000,
+  "min_epochs": 20,
+  "max_epochs": 300,
+  "lr": 0.001,
+  "kl_warmup_frac": 0.2,
+  "val_frac": 0.05,
+  "patience": 8,
+  "seed": 0,
+  "low_count": 5.0,
+  "expected_cells": "none",
+  "empty_level": "none",
+  "max_barcodes": 250000,
+  "estimator": "gene",
+  "fpr": 0.003,
+  "fpr_background_cap": -1.0,
+  "swap_start": 0.0002,
+  "silent_wide_level": -1.0,
+  "strength": 1.0,
+  "cell_prob_cutoff": 0.5,
+  "keep_non_cells": false,
+  "device": "mps",
+  "train_backend": "mlx"
+ },
+ "input": "hpc3/data/std/kidney_nuc2.h5ad",
+ "output": "out/apple_mlx_k4/kidney_nuc2.h5ad"
+}
