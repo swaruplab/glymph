@@ -144,6 +144,13 @@ Could not be used, and why: GSE292578 (Parse) holds counts for called cells only
 submit_all_tiers.sh        prep, Glymph (default and two false-positive budgets), CellBender, SoupX, DecontX, scAR, scoring; every tool under profile.sh
 13_glymph_multigpu_all.sbatch  all libraries on one 4-GPU node (throughput)
 36_score_array.sbatch      species_mix_metrics.py or kidney_metrics.py by kind of truth, and generic_metrics.py for every library
+80_apple_bench.sh          Apple silicon: Glymph on a Mac's GPU with PyTorch (Metal) or MLX training, or on its CPU, one run per library and configuration
+81_apple_score.sh          scores those outputs beside the CUDA outputs of the benchmark and of 84 with the same scripts as 36
+82_apple_agreement.py      how far each output is from the first CUDA pass (per cell, per gene, per entry)
+83_apple_collect.py        one table of runs (stage times, memory, calibration), one of agreement, one of scores
+84_apple_cuda_seeds.sbatch the seven libraries on CUDA with seeds 0, 1 and 2: the run-to-run spread the Apple outputs are judged against
+diag_calib_device.sbatch   the calibration statistics on the CPU, on CUDA and on CUDA without TF32, for one trained model (diag_calib_device.py)
+85_apple_plot.py           the benchmark figure from those tables: run time, memory, time by stage, a second Mac, accuracy against truth
 ```
 
 Cell lists handed to the tools that need one (SoupX, DecontX, scAR) and used for scoring: the vendor pipeline's calls where they exist (Cell Ranger filtered matrix for kidney, BD's putative cells, STARsolo's EmptyDrops calls), otherwise the barcodes above the gap between cells and background. Glymph and CellBender get no cell list. Where CellBender's automatic priors fail on a library without a droplet plateau it is rerun with the cell count from that list (`CB_FROM_CELLS=1`), as its documentation asks, and the table says so.
