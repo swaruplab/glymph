@@ -1,0 +1,216 @@
+scores	libraries	group	tool	n	cross_species_removed	own_retained	native_loss	same_species_ratio	contam_rmsle	contam_kendall	n_above_raw	n_noninteger	removed_over_truth	marker_removed_nonpt	marker_kept_pt	removed_pct	marker_removed_off	marker_kept_on	n_missing	wall_s	cpu_core_s	peak_rss_gb	gpu_peak_mem_gb	gpu_mean_util_pct
+species	all	BD Rhapsody	cellbender	2	0.9261	0.99429	0	0.80483	0.046669	0.52951	0	0												
+species	all	BD Rhapsody	glymph	2	0.91922	0.99335	0.00040387	0.9602	0.012216	0.79012	0	0												
+species	all	BD Rhapsody	glymph_rc2	2	0.92953	0.99287	0.00040502	1.0232	0.011831	0.81628	0	0												
+species	all	BD Rhapsody	glymph_rc2_rep2	2	0.92905	0.99289	0.00039953	1.0217	0.011844	0.81462	0	0												
+species	all	BD Rhapsody	glymph_rep2	2	0.91834	0.99348	0.00040081	0.94192	0.012176	0.78529	0	0												
+species	all	Parse Evercode	cellbender	2	0.62259	0.99747	0	0.13452	0.03867	0.41015	0	0												
+species	all	Parse Evercode	glymph	2	0.80152	0.97975	0.0017715	1.0883	0.024689	0.44321	0	0												
+species	all	Parse Evercode	glymph_rc2	2	0.80207	0.97974	0.0017819	1.0888	0.024689	0.44334	0	0												
+species	all	Parse Evercode	glymph_rc2_rep2	2	0.80144	0.97978	0.001747	1.0871	0.024697	0.44249	0	0												
+species	all	Parse Evercode	glymph_rep2	2	0.80022	0.97973	0.0017988	1.0895	0.02469	0.44392	0	0												
+species	all	cell-line mixtures, other (10x)	cellbender	9	0.91456	0.9866	0.003378	1.0719	0.043784	0.6373	0	0												
+species	all	cell-line mixtures, other (10x)	glymph	9	0.93637	0.98698	0.00061791	1.0169	0.0086291	0.84035	0	0												
+species	all	cell-line mixtures, other (10x)	glymph_rc2	9	0.93696	0.98664	0.00096871	1.0331	0.0085373	0.84613	0	0												
+species	all	cell-line mixtures, other (10x)	glymph_rc2_rep2	9	0.93718	0.98663	0.00096892	1.0334	0.0085494	0.84565	0	0												
+species	all	cell-line mixtures, other (10x)	glymph_rep2	9	0.93603	0.98699	0.0006194	1.016	0.0086482	0.84008	0	0												
+species	all	cell-line mixtures, tuning (10x)	cellbender	7	0.95875	0.99018	0.00061654	0.78099	0.037359	0.5656	0	0												
+species	all	cell-line mixtures, tuning (10x)	glymph	7	0.96498	0.9855	0.0010426	0.97975	0.01261	0.75557	0	0												
+species	all	cell-line mixtures, tuning (10x)	glymph_rc2	7	0.9649	0.98551	0.0010359	0.97849	0.012627	0.75641	0	0												
+species	all	cell-line mixtures, tuning (10x)	glymph_rc2_rep2	7	0.96535	0.98552	0.0010338	0.97771	0.012583	0.75865	0	0												
+species	all	cell-line mixtures, tuning (10x)	glymph_rep2	7	0.96505	0.9855	0.0010441	0.97991	0.012622	0.75678	0	0												
+species	all	nuclei mixture (10x)	cellbender	1	0.32312	0.99796	0	0.036855	0.068096	0.30609	0	0												
+species	all	nuclei mixture (10x)	glymph	1	0.7939	0.95309	0	0.84947	0.026411	0.7557	0	0												
+species	all	nuclei mixture (10x)	glymph_rc2	1	0.79771	0.95346	0	0.84279	0.026355	0.75224	0	0												
+species	all	nuclei mixture (10x)	glymph_rc2_rep2	1	0.79635	0.95325	0	0.84653	0.026296	0.75766	0	0												
+species	all	nuclei mixture (10x)	glymph_rep2	1	0.79454	0.95323	0	0.84696	0.02629	0.75859	0	0												
+species	all	xenograft skin (10x)	cellbender	6	0.69397	0.9934	0	0.47965	0.038395	0.28799	0	0												
+species	all	xenograft skin (10x)	glymph	6	0.81125	0.97975	0.0054158	1.3566	0.029562	0.43748	0	0												
+species	all	xenograft skin (10x)	glymph_rc2	6	0.81356	0.97971	0.0054585	1.3616	0.029581	0.43844	0	0												
+species	all	xenograft skin (10x)	glymph_rc2_rep2	6	0.81111	0.97979	0.0053803	1.3537	0.029565	0.4365	0	0												
+species	all	xenograft skin (10x)	glymph_rep2	6	0.81129	0.97979	0.0053709	1.3545	0.029557	0.43943	0	0												
+species	held out	BD Rhapsody	cellbender	1	0.92586	0.9956	0	0.6747	0.04031	0.63657	0	0												
+species	held out	BD Rhapsody	glymph	1	0.94531	0.99267	0.00080775	1.123	0.010734	0.85182	0	0												
+species	held out	BD Rhapsody	glymph_rc2	1	0.94544	0.99267	0.00081004	1.1234	0.010725	0.85005	0	0												
+species	held out	BD Rhapsody	glymph_rc2_rep2	1	0.94483	0.99268	0.00079906	1.1217	0.010743	0.84762	0	0												
+species	held out	BD Rhapsody	glymph_rep2	1	0.9454	0.99268	0.00080161	1.1221	0.010734	0.8521	0	0												
+species	held out	cell-line mixtures, other (10x)	cellbender	7	0.92638	0.98722	0.0033808	1.1105	0.041975	0.63389	0	0												
+species	held out	cell-line mixtures, other (10x)	glymph	7	0.94244	0.98883	0.0003178	1.0006	0.0077212	0.8486	0	0												
+species	held out	cell-line mixtures, other (10x)	glymph_rc2	7	0.94133	0.98884	0.00031425	0.99964	0.0077688	0.8521	0	0												
+species	held out	cell-line mixtures, other (10x)	glymph_rc2_rep2	7	0.94164	0.98884	0.00031521	0.99974	0.0077796	0.85149	0	0												
+species	held out	cell-line mixtures, other (10x)	glymph_rep2	7	0.94199	0.98884	0.00031848	0.99973	0.0077393	0.84861	0	0												
+species	held out	xenograft skin (10x)	cellbender	4	0.65069	0.99281	0	0.52569	0.046274	0.34847	0	0												
+species	held out	xenograft skin (10x)	glymph	4	0.77054	0.97638	0.0076116	1.5528	0.034882	0.38476	0	0												
+species	held out	xenograft skin (10x)	glymph_rc2	4	0.77401	0.97639	0.0076	1.5548	0.034914	0.38608	0	0												
+species	held out	xenograft skin (10x)	glymph_rc2_rep2	4	0.77016	0.97648	0.0075067	1.5448	0.034878	0.38415	0	0												
+species	held out	xenograft skin (10x)	glymph_rep2	4	0.77092	0.97648	0.0075001	1.5459	0.034876	0.38768	0	0												
+species, artifact genes counted	all	BD Rhapsody	cellbender	2	0.83664	0.99429	0	0.74309	0.046117	0.45677														
+species, artifact genes counted	all	BD Rhapsody	glymph	2	0.83168	0.99333	0	0.87566	0.012512	0.67356														
+species, artifact genes counted	all	BD Rhapsody	glymph_rc2	2	0.84102	0.99285	0	0.93619	0.01214	0.69999														
+species, artifact genes counted	all	BD Rhapsody	glymph_rc2_rep2	2	0.84062	0.99286	0	0.93475	0.012156	0.69728														
+species, artifact genes counted	all	BD Rhapsody	glymph_rep2	2	0.83083	0.99347	0	0.85834	0.01248	0.67076														
+species, artifact genes counted	all	Parse Evercode	cellbender	2	0.21222	0.99733	0	0.040012	0.074113	-0.084031														
+species, artifact genes counted	all	Parse Evercode	glymph	2	0.26043	0.9799	0	0.30364	0.05897	0.47481														
+species, artifact genes counted	all	Parse Evercode	glymph_rc2	2	0.26059	0.97989	0	0.3037	0.058953	0.47481														
+species, artifact genes counted	all	Parse Evercode	glymph_rc2_rep2	2	0.26026	0.97992	0	0.30329	0.05899	0.47367														
+species, artifact genes counted	all	Parse Evercode	glymph_rep2	2	0.26002	0.97988	0	0.30393	0.058956	0.47589														
+species, artifact genes counted	all	cell-line mixtures, other (10x)	cellbender	9	0.90773	0.9866	0.0033066	1.0634	0.043728	0.63643														
+species, artifact genes counted	all	cell-line mixtures, other (10x)	glymph	9	0.92941	0.98697	0.00061791	1.012	0.0086995	0.83623														
+species, artifact genes counted	all	cell-line mixtures, other (10x)	glymph_rc2	9	0.93001	0.98663	0.00096871	1.0282	0.0086077	0.84183														
+species, artifact genes counted	all	cell-line mixtures, other (10x)	glymph_rc2_rep2	9	0.93022	0.98663	0.00096892	1.0286	0.0086193	0.8415														
+species, artifact genes counted	all	cell-line mixtures, other (10x)	glymph_rep2	9	0.92907	0.98698	0.0006194	1.0112	0.0087185	0.83602														
+species, artifact genes counted	all	cell-line mixtures, tuning (10x)	cellbender	7	0.94319	0.99018	0.00059817	0.76985	0.03723	0.57265														
+species, artifact genes counted	all	cell-line mixtures, tuning (10x)	glymph	7	0.94957	0.9855	0.00099961	0.97118	0.012652	0.75515														
+species, artifact genes counted	all	cell-line mixtures, tuning (10x)	glymph_rc2	7	0.94954	0.9855	0.0009928	0.96994	0.012669	0.75572														
+species, artifact genes counted	all	cell-line mixtures, tuning (10x)	glymph_rc2_rep2	7	0.94997	0.98552	0.00099066	0.96917	0.012624	0.75839														
+species, artifact genes counted	all	cell-line mixtures, tuning (10x)	glymph_rep2	7	0.94966	0.98549	0.0010012	0.97136	0.012664	0.75551														
+species, artifact genes counted	all	nuclei mixture (10x)	cellbender	1	0.26044	0.99796	0	0.027761	0.086583	0.35365														
+species, artifact genes counted	all	nuclei mixture (10x)	glymph	1	0.64327	0.9531	0	0.639	0.038552	0.65277														
+species, artifact genes counted	all	nuclei mixture (10x)	glymph_rc2	1	0.6463	0.95347	0	0.63397	0.038673	0.65563														
+species, artifact genes counted	all	nuclei mixture (10x)	glymph_rc2_rep2	1	0.64517	0.95326	0	0.63679	0.038543	0.65452														
+species, artifact genes counted	all	nuclei mixture (10x)	glymph_rep2	1	0.64387	0.95324	0	0.6371	0.038533	0.65782														
+species, artifact genes counted	all	xenograft skin (10x)	cellbender	6	0.65111	0.99339	0	0.43423	0.039518	0.24541														
+species, artifact genes counted	all	xenograft skin (10x)	glymph	6	0.75732	0.97974	0.0042749	1.2178	0.030098	0.38901														
+species, artifact genes counted	all	xenograft skin (10x)	glymph_rc2	6	0.75965	0.9797	0.0043587	1.2226	0.030112	0.38993														
+species, artifact genes counted	all	xenograft skin (10x)	glymph_rc2_rep2	6	0.75723	0.97978	0.004273	1.2152	0.030101	0.38798														
+species, artifact genes counted	all	xenograft skin (10x)	glymph_rep2	6	0.75741	0.97978	0.0042821	1.216	0.030099	0.39029														
+species, artifact genes counted	held out	BD Rhapsody	cellbender	1	0.81887	0.9956	0	0.59163	0.039736	0.50335														
+species, artifact genes counted	held out	BD Rhapsody	glymph	1	0.83912	0.99265	0	0.98764	0.011374	0.64877														
+species, artifact genes counted	held out	BD Rhapsody	glymph_rc2	1	0.83925	0.99264	0	0.98805	0.011369	0.64629														
+species, artifact genes counted	held out	BD Rhapsody	glymph_rc2_rep2	1	0.83862	0.99265	0	0.98662	0.011391	0.6427														
+species, artifact genes counted	held out	BD Rhapsody	glymph_rep2	1	0.83922	0.99265	0	0.9869	0.011378	0.64745														
+species, artifact genes counted	held out	cell-line mixtures, other (10x)	cellbender	7	0.91824	0.98721	0.0033086	1.1015	0.041921	0.63292														
+species, artifact genes counted	held out	cell-line mixtures, other (10x)	glymph	7	0.93412	0.98882	0.0003178	0.99558	0.0077912	0.84384														
+species, artifact genes counted	held out	cell-line mixtures, other (10x)	glymph_rc2	7	0.93302	0.98883	0.00031425	0.99462	0.007839	0.84711														
+species, artifact genes counted	held out	cell-line mixtures, other (10x)	glymph_rc2_rep2	7	0.93333	0.98883	0.00031521	0.99472	0.0078492	0.84666														
+species, artifact genes counted	held out	cell-line mixtures, other (10x)	glymph_rep2	7	0.93368	0.98883	0.00031848	0.99474	0.0078093	0.84392														
+species, artifact genes counted	held out	xenograft skin (10x)	cellbender	4	0.60501	0.9928	0	0.47463	0.047226	0.30776														
+species, artifact genes counted	held out	xenograft skin (10x)	glymph	4	0.71076	0.97636	0.0061915	1.387	0.0352	0.33379														
+species, artifact genes counted	held out	xenograft skin (10x)	glymph_rc2	4	0.71426	0.97637	0.0062413	1.3891	0.035239	0.33451														
+species, artifact genes counted	held out	xenograft skin (10x)	glymph_rc2_rep2	4	0.71042	0.97647	0.0061368	1.3797	0.035204	0.33319														
+species, artifact genes counted	held out	xenograft skin (10x)	glymph_rep2	4	0.7112	0.97647	0.006158	1.3808	0.035211	0.33569														
+kidney	all	kidney strain mixture (10x)	cellbender	5					0.097129	0.36768	0	0	0.96318	0.83061	0.86674									
+kidney	all	kidney strain mixture (10x)	glymph	5					0.089345	0.38748	0	0	1.0191	0.86163	0.88302									
+kidney	all	kidney strain mixture (10x)	glymph_rc2	5					0.089992	0.38198	0	0	1.052	0.88013	0.87772									
+kidney	all	kidney strain mixture (10x)	glymph_rc2_rep2	5					0.089905	0.38229	0	0	1.0516	0.8808	0.87786									
+kidney	all	kidney strain mixture (10x)	glymph_rep2	5					0.090062	0.38394	0	0	1.0179	0.8579	0.88418									
+generic	all	BD Rhapsody	cellbender	14							0	0				10.275	0.08941	0.92207	7603.4					
+generic	all	BD Rhapsody	glymph	14							0	0				5.0166	0.1512	0.9959	9.7143					
+generic	all	BD Rhapsody	glymph_rc2	14							0	0				5.0329	0.14421	0.99603	9.5714					
+generic	all	BD Rhapsody	glymph_rc2_rep2	14							0	0				5.0364	0.14424	0.99602	9.4286					
+generic	all	BD Rhapsody	glymph_rep2	14							0	0				5.0147	0.15106	0.99593	9.5714					
+generic	all	Parse Evercode	cellbender	11							0	0				4.7301	0.19486	0.99454	5734.7					
+generic	all	Parse Evercode	glymph	11							0	0				2.6962	0.17964	0.98715	2.9091					
+generic	all	Parse Evercode	glymph_rc2	11							0	0				2.8427	0.18238	0.98006	2.3636					
+generic	all	Parse Evercode	glymph_rc2_rep2	11							0	0				2.8382	0.18265	0.98005	1.9091					
+generic	all	Parse Evercode	glymph_rep2	11							0	0				2.6981	0.17934	0.98714	3.5455					
+generic	all	cell-line mixtures, other (10x)	cellbender	9							0	0				2.4151	0.194	0.99719	16.556					
+generic	all	cell-line mixtures, other (10x)	glymph	9							0	0				2.3964	0.20885	0.99545	0.22222					
+generic	all	cell-line mixtures, other (10x)	glymph_rc2	9							0	0				2.4316	0.21282	0.99491	0.22222					
+generic	all	cell-line mixtures, other (10x)	glymph_rc2_rep2	9							0	0				2.4322	0.21282	0.99491	0.22222					
+generic	all	cell-line mixtures, other (10x)	glymph_rep2	9							0	0				2.3953	0.20909	0.99544	0.33333					
+generic	all	cell-line mixtures, tuning (10x)	cellbender	7							0	0				2.1076	0.071367	0.99938	6.8571					
+generic	all	cell-line mixtures, tuning (10x)	glymph	7							0	0				2.601	0.0808	0.99903	0.14286					
+generic	all	cell-line mixtures, tuning (10x)	glymph_rc2	7							0	0				2.6012	0.082085	0.99912	0.14286					
+generic	all	cell-line mixtures, tuning (10x)	glymph_rc2_rep2	7							0	0				2.6009	0.081251	0.999	0.14286					
+generic	all	cell-line mixtures, tuning (10x)	glymph_rep2	7							0	0				2.6036	0.081866	0.99899	0.14286					
+generic	all	cortex nuclei (10x)	cellbender	1							0	0				5.5883	0.094575	0.9995	46					
+generic	all	cortex nuclei (10x)	glymph	1							0	0				15.803	0.31787	0.99725	1					
+generic	all	cortex nuclei (10x)	glymph_rc2	1							0	0				15.804	0.3159	0.99738	1					
+generic	all	cortex nuclei (10x)	glymph_rc2_rep2	1							0	0				15.778	0.31563	0.99713	1					
+generic	all	cortex nuclei (10x)	glymph_rep2	1							0	0				15.811	0.31563	0.99713	1					
+generic	all	kidney strain mixture (10x)	cellbender	5							0	0				19.441	0.13908	0.99946	10725					
+generic	all	kidney strain mixture (10x)	glymph	5							0	0				19.622	0.20212	0.99652	6839.6					
+generic	all	kidney strain mixture (10x)	glymph_rc2	5							0	0				17.592	0.1803	0.99697	7128.8					
+generic	all	kidney strain mixture (10x)	glymph_rc2_rep2	5							0	0				17.595	0.18044	0.99675	7118.6					
+generic	all	kidney strain mixture (10x)	glymph_rep2	5							0	0				19.418	0.20167	0.9966	6894.8					
+generic	all	nuclei mixture (10x)	cellbender	1							0	0				0.9166	0.07563	0.99805	0					
+generic	all	nuclei mixture (10x)	glymph	1							0	0				7.7726	0.19328	0.9939	0					
+generic	all	nuclei mixture (10x)	glymph_rc2	1							0	0				7.821	0.19748	0.99438	0					
+generic	all	nuclei mixture (10x)	glymph_rc2_rep2	1							0	0				7.8011	0.20168	0.9939	0					
+generic	all	nuclei mixture (10x)	glymph_rep2	1							0	0				7.8024	0.19748	0.99414	0					
+generic	all	xenograft skin (10x)	cellbender	6							0	0				0.83264	0.18056	0.99895	0					
+generic	all	xenograft skin (10x)	glymph	6							0	0				2.241	0.23597	0.99716	0					
+generic	all	xenograft skin (10x)	glymph_rc2	6							0	0				2.2457	0.23615	0.99718	0					
+generic	all	xenograft skin (10x)	glymph_rc2_rep2	6							0	0				2.2374	0.23558	0.99716	0					
+generic	all	xenograft skin (10x)	glymph_rep2	6							0	0				2.237	0.23557	0.99723	0					
+generic	held out	BD Rhapsody	cellbender	10							0	0				13.689	0.07909	0.88808	10641					
+generic	held out	BD Rhapsody	glymph	10							0	0				5.7926	0.14462	0.99553	1.3					
+generic	held out	BD Rhapsody	glymph_rc2	10							0	0				5.7903	0.14452	0.99552	1.3					
+generic	held out	BD Rhapsody	glymph_rc2_rep2	10							0	0				5.7961	0.14444	0.99552	1.1					
+generic	held out	BD Rhapsody	glymph_rep2	10							0	0				5.792	0.14449	0.99552	1.1					
+generic	held out	Parse Evercode	cellbender	7							0	0				1.0387	0.12777	0.99401	0					
+generic	held out	Parse Evercode	glymph	7							0	0				1.6121	0.12656	0.99121	0					
+generic	held out	Parse Evercode	glymph_rc2	7							0	0				1.6114	0.12617	0.99122	0					
+generic	held out	Parse Evercode	glymph_rc2_rep2	7							0	0				1.6127	0.12647	0.99121	0					
+generic	held out	Parse Evercode	glymph_rep2	7							0	0				1.6118	0.12615	0.99119	0					
+generic	held out	cell-line mixtures, other (10x)	cellbender	7							0	0				2.21	0.10082	0.99882	0.14286					
+generic	held out	cell-line mixtures, other (10x)	glymph	7							0	0				2.0784	0.086659	0.99892	0					
+generic	held out	cell-line mixtures, other (10x)	glymph_rc2	7							0	0				2.0757	0.08615	0.99887	0					
+generic	held out	cell-line mixtures, other (10x)	glymph_rc2_rep2	7							0	0				2.0761	0.086192	0.99884	0					
+generic	held out	cell-line mixtures, other (10x)	glymph_rep2	7							0	0				2.0772	0.086919	0.99892	0					
+generic	held out	xenograft skin (10x)	cellbender	4							0	0				0.88184	0.12791	0.99961	0					
+generic	held out	xenograft skin (10x)	glymph	4							0	0				2.5668	0.20893	0.99706	0					
+generic	held out	xenograft skin (10x)	glymph_rc2	4							0	0				2.5664	0.20871	0.9971	0					
+generic	held out	xenograft skin (10x)	glymph_rc2_rep2	4							0	0				2.5564	0.20852	0.99707	0					
+generic	held out	xenograft skin (10x)	glymph_rep2	4							0	0				2.5558	0.20877	0.99717	0					
+resources	all	BD Rhapsody	cellbender	14																2466	2946.7	12.206	8.0412	38.374
+resources	all	BD Rhapsody	glymph	14																102.86	102.83	3.4897	6.2811	73.632
+resources	all	BD Rhapsody	glymph_rc2	14																107.11	107.11	3.4034	6.3297	73.246
+resources	all	BD Rhapsody	glymph_rc2_rep2	14																122.39	123.42	3.5119	6.3432	64.796
+resources	all	BD Rhapsody	glymph_rep2	14																116.33	117	3.4577	6.267	69.102
+resources	all	Parse Evercode	cellbender	11																2052.2	2384.3	12.386	8.0239	44.503
+resources	all	Parse Evercode	glymph	11																128.38	131.25	4.312	8.2918	75.138
+resources	all	Parse Evercode	glymph_rc2	11																125.53	127.56	4.2798	8.2909	75.856
+resources	all	Parse Evercode	glymph_rc2_rep2	11																128.63	130.12	4.313	8.3609	76.135
+resources	all	Parse Evercode	glymph_rep2	11																123.59	124.83	4.2126	8.292	76.285
+resources	all	cell-line mixtures, other (10x)	cellbender	9																3026.5	3296.1	13.866	7.7514	24.862
+resources	all	cell-line mixtures, other (10x)	glymph	9																166.07	163.1	5.3669	11.104	76.773
+resources	all	cell-line mixtures, other (10x)	glymph_rc2	9																171.87	172.59	5.4642	11.169	76.287
+resources	all	cell-line mixtures, other (10x)	glymph_rc2_rep2	9																170.03	170.38	5.4693	11.228	77.454
+resources	all	cell-line mixtures, other (10x)	glymph_rep2	9																170.27	171.95	5.3716	11.089	73.95
+resources	all	cell-line mixtures, tuning (10x)	cellbender	7																3042.3	3498.1	16.109	8.6154	28.043
+resources	all	cell-line mixtures, tuning (10x)	glymph	7																170.65	170.83	5.4521	11.176	78.844
+resources	all	cell-line mixtures, tuning (10x)	glymph_rc2	7																169.7	170.98	5.3762	11.322	77.935
+resources	all	cell-line mixtures, tuning (10x)	glymph_rc2_rep2	7																175.02	177.33	5.4915	11.283	74.329
+resources	all	cell-line mixtures, tuning (10x)	glymph_rep2	7																179.84	180.33	5.4304	11.176	73.855
+resources	all	cortex nuclei (10x)	cellbender	1																1691.2	1941.4	11.746	7.6182	37.011
+resources	all	cortex nuclei (10x)	glymph	1																84.74	83.42	3.7699	6.5479	68.698
+resources	all	cortex nuclei (10x)	glymph_rc2	1																84.31	82.68	3.7846	6.5479	69.302
+resources	all	cortex nuclei (10x)	glymph_rc2_rep2	1																81.73	80.42	3.7444	6.5498	72.049
+resources	all	cortex nuclei (10x)	glymph_rep2	1																105.16	107.25	3.7866	6.5479	55.151
+resources	all	kidney strain mixture (10x)	cellbender	5																2315.4	2745.6	13.754	7.3693	31.275
+resources	all	kidney strain mixture (10x)	glymph	5																87.474	86.672	4.05	6.5061	68.79
+resources	all	kidney strain mixture (10x)	glymph_rc2	5																103.77	105.08	4.1472	6.565	60.168
+resources	all	kidney strain mixture (10x)	glymph_rc2_rep2	5																99.98	101.37	4.096	6.5646	61.868
+resources	all	kidney strain mixture (10x)	glymph_rep2	5																97.862	97.412	4.0596	6.5061	63.578
+resources	all	nuclei mixture (10x)	cellbender	1																834.34	903.88	6.0135	6.6494	39.959
+resources	all	nuclei mixture (10x)	glymph	1																113.71	114.59	2.2337	8.126	86.807
+resources	all	nuclei mixture (10x)	glymph_rc2	1																95.63	96.52	2.5196	8.124	85.188
+resources	all	nuclei mixture (10x)	glymph_rc2_rep2	1																116.26	121.65	2.6366	8.124	73.729
+resources	all	nuclei mixture (10x)	glymph_rep2	1																106.31	106.91	2.2531	8.124	84.481
+resources	all	xenograft skin (10x)	cellbender	6																760.82	845.44	4.0142	4.3467	49.179
+resources	all	xenograft skin (10x)	glymph	6																65.678	64.992	2.2918	5.443	79.873
+resources	all	xenograft skin (10x)	glymph_rc2	6																68.832	68.73	2.2829	5.4437	75.073
+resources	all	xenograft skin (10x)	glymph_rc2_rep2	6																73.88	73.988	2.1466	5.443	73.397
+resources	all	xenograft skin (10x)	glymph_rep2	6																65.35	64.393	2.2663	5.4437	79.134
+resources	held out	BD Rhapsody	cellbender	10																2541.6	3013.6	12.146	7.6848	37.543
+resources	held out	BD Rhapsody	glymph	10																97.286	97.148	3.5003	6.4314	74.047
+resources	held out	BD Rhapsody	glymph_rc2	10																104.75	104.75	3.4117	6.5012	71.731
+resources	held out	BD Rhapsody	glymph_rc2_rep2	10																126.61	128.15	3.529	6.5006	59.908
+resources	held out	BD Rhapsody	glymph_rep2	10																113.77	114.49	3.4902	6.4313	67.636
+resources	held out	Parse Evercode	cellbender	7																2172.6	2585.8	11.04	8.5356	48.854
+resources	held out	Parse Evercode	glymph	7																96.204	97.176	3.0023	7.2766	75.691
+resources	held out	Parse Evercode	glymph_rc2	7																95.884	97.21	2.9681	7.2758	76.446
+resources	held out	Parse Evercode	glymph_rc2_rep2	7																95.594	96.584	2.9155	7.2758	76.979
+resources	held out	Parse Evercode	glymph_rep2	7																93.993	93.793	2.8732	7.2766	76.75
+resources	held out	cell-line mixtures, other (10x)	cellbender	7																3182	3454.1	14.031	7.6821	25.067
+resources	held out	cell-line mixtures, other (10x)	glymph	7																169.12	168.35	5.5849	11.582	77.449
+resources	held out	cell-line mixtures, other (10x)	glymph_rc2	7																179.39	180.21	5.6525	11.665	75.906
+resources	held out	cell-line mixtures, other (10x)	glymph_rc2_rep2	7																176.16	176.38	5.7035	11.741	77.08
+resources	held out	cell-line mixtures, other (10x)	glymph_rep2	7																173.1	174.21	5.5599	11.562	75.609
+resources	held out	xenograft skin (10x)	cellbender	4																755.58	819.11	4.2566	4.4946	51.332
+resources	held out	xenograft skin (10x)	glymph	4																67.395	66.942	2.3541	5.4224	80.222
+resources	held out	xenograft skin (10x)	glymph_rc2	4																72.698	73.135	2.2819	5.4233	73.915
+resources	held out	xenograft skin (10x)	glymph_rc2_rep2	4																79.615	80.285	2.1759	5.4219	70.512
+resources	held out	xenograft skin (10x)	glymph_rep2	4																67	66.278	2.309	5.4229	79.025
