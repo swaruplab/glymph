@@ -414,6 +414,171 @@ def _swap_shape(X, A, A2, D, cand_rate, on, theta, need, ridge_frac: float = 0.1
     return kd, sw, {"swap_share_of_depth_proportional": w, "swap_share_is_clear": bool(clear), "pairs_on_the_ridge_by_share": table}
 
 
+def _lowest_group(values, weights, width: float = 0.1, share: float = 0.1, min_n: int = 2):
+    """Lowest group of values: from the bottom, the first value whose neighbours within width dex above it hold share of the weight.
+
+    The group needs min_n members: one cluster alone does not set an amount (on a Parse sublibrary with three or four
+    clusters a single one did, and the cross-species removal moved from 0.83 to 0.56 between two seeds).
+
+    Returns (weighted mean of the group, indices of its members), or (None, None).
+    """
+    order = torch.argsort(values)
+    v, w = values[order], weights[order]
+    tot = float(w.sum())
+    if tot <= 0:
+        return None, None
+    for i in range(v.numel()):
+        grp = (v >= v[i]) & (v <= float(v[i]) * 10.0**width + 1e-9)
+        if int(grp.sum()) >= min_n and float(w[grp].sum()) >= share * tot:
+            return float((v[grp] * w[grp]).sum() / w[grp].sum().clamp_min(1e-12)), order[grp]
+    return None, None
+
+
+def _cleanest_share(values, weights, share: float = 0.1):
+    """Mean of the lowest values that together hold `share` of the weight (the last one counts in part).
+
+    Expression only adds counts to a cluster's silent genes, so every cluster's amount is an upper bound and the
+    cleanest clusters are the lowest. Unlike _lowest_group it needs no group of neighbours: on a held-out brain lane
+    the one clean cluster held 9.2% of the cells and stood alone, and the group rule passed it over (2026-12-12).
+
+    Returns (mean, indices of the members), or (None, None).
+    """
+    order = torch.argsort(values)
+    v, w = values[order], weights[order]
+    tot = float(w.sum())
+    if tot <= 0:
+        return None, None
+    need, cum, num, members = share * tot, 0.0, 0.0, []
+    for i in range(v.numel()):
+        take = min(float(w[i]), need - cum)
+        if take <= 0:
+            break
+        num += float(v[i]) * take
+        cum += take
+        members.append(i)
+    if cum <= 0:
+        return None, None
+    return num / cum, order[torch.as_tensor(members, device=order.device)]
+
+
+@torch.no_grad()
+def _cluster_envelope(csr, rows_sel, lab, k, X, A, A2, D, cand, theta, level, d, u_sel, e, soup64, chi, n_ref, big,
+                      kappa_min, kappa_max, depth_max, ridge_frac: float = 0.1, share: float = 0.1, min_counts: float = 100.0, floor: float = 0.7,
+                      rule: str = "tenth", min_clusters: int = 8):
+    """The two ambient amounts read cluster by cluster (calib_envelope; the default from 0.4.0rc3).
+
+    The pooled fit asks one plane to pass through the silent genes of every cluster. In tissue with graded
+    expression (brain nuclei) the "silent" genes of most clusters are weakly expressed: their counts grow
+    with depth, the plane turns depth-proportional (the constant amount at its lower bound) and sits 1.5 to
+    1.8 times above genes named beforehand that neurons cannot express (2026-12-12, eight lanes).
+
+    Here the constant amount is the pooled one or at least `floor` of the empty-droplet level, and every
+    cluster has its own depth-proportional amount on top of it. The depth-proportional background is then
+    the amount of the cleanest clusters: expression only adds counts, so the cleanest clusters are the
+    lowest, and the background of the others cannot be larger at the same depth.
+
+    Rule "tenth" (the default, variant env6): the mean over the cleanest clusters that together hold `share`
+    of the cells (_cleanest_share). The reading needs `min_clusters` clusters: with three or four clusters
+    the lowest one is not a selection among many, and it moved the result between seeds.
+    Rule "group" (variant env5): the lowest group of two or more clusters within 0.1 dex that hold `share`
+    of the cells (_lowest_group). It passed over a single clean cluster on a held-out lane.
+
+    Result on eleven brain lanes, glutamatergic neurons, removed share over the truth from genes named
+    beforehand: 1.35 for 0.4.0rc2, 1.10 for "group", 1.01 for "tenth" (range 0.82 to 1.19). Known costs of
+    "tenth": kidney_nuc3 removes 0.85 of the genotype truth (0.4.0rc2: 1.0), and bd_hgmm_mix1 removes 0.89
+    of the cross-species counts (0.91 to 0.94).
+
+    Each cluster's silent genes are those around its own lowest peak against the pooled fit.
+    Returns None when too few clusters carry enough counts; otherwise the new amounts, the clusters that
+    set them and a record.
+    """
+    f64 = torch.float64
+    dev = X.device
+    B = theta[0] * A + theta[1] * A2 + theta[2] * D
+    rho = X / B.clamp_min(1e-12)
+    mask_e = torch.zeros_like(cand)
+    lev_c = {}
+    for c in torch.nonzero(cand.any(1), as_tuple=True)[0].tolist():
+        lc = None
+        if int(cand[c].sum()) >= 50:
+            lc, _ = _leftmost_peak(torch.log10(rho[c][cand[c]].clamp_min(1e-12)), frac=ridge_frac)
+        if lc is None:
+            lc = level
+        lev_c[c] = float(lc)
+        mask_e[c] = cand[c] & (rho[c] <= lc * 10.0**0.15)
+    mk = mask_e.to(f64)
+    y = csr.masked_row_sums(rows_sel, lab, mask_e)
+    a = e[u_sel].to(f64) * (soup64 @ mk.T)[u_sel, lab]
+    b = a * d / n_ref
+    off = theta[2] * d * (mk @ chi)[lab]
+    idx = torch.nonzero(mask_e.any(1)[lab] & (a > 0), as_tuple=True)[0]
+    if idx.numel() < 200 or float(y[idx].sum()) < 500.0:
+        return None
+    yy, aa, bb, oo, ll = y[idx], a[idx], b[idx], off[idx], lab[idx]
+
+    def zk():
+        return torch.zeros(k, dtype=f64, device=dev)
+
+    lowest = _cleanest_share if rule == "tenth" else _lowest_group
+
+    def solve(kap, w):
+        # for one constant amount, each cluster's depth-proportional amount (one concave problem per cluster, by bisection)
+        base = kap * aa + oo
+        lo_b = zk()
+        hi_b = zk().index_add_(0, ll, w * yy) / zk().index_add_(0, ll, w * bb).clamp_min(1e-12) + 1e-9
+        for _ in range(34):
+            mid = 0.5 * (lo_b + hi_b)
+            mu = (base + mid[ll] * bb).clamp_min(1e-12)
+            up = zk().index_add_(0, ll, w * bb * (yy / mu - 1.0)) > 0
+            lo_b, hi_b = torch.where(up, mid, lo_b), torch.where(up, hi_b, mid)
+        beta = 0.5 * (lo_b + hi_b)
+        mu = (base + beta[ll] * bb).clamp_min(1e-12)
+        return beta, mu, float((w * (yy * torch.log(mu) - mu)).sum())
+
+    # The constant amount. A droplet with a cell holds the same volume of the suspension as an empty one, so the plane
+    # starts close to the empty-droplet level: the pooled value, or the floor where the pooled fit fell below it. Counts
+    # on weakly expressed genes grow with depth both between and inside the clusters (the constant amount fitted inside
+    # the clusters came out at the lower bound on all eight lanes, against 0.7 to 1.1 from genes named beforehand), so
+    # the data of such a library cannot place it. It is capped where the cleanest clusters hold fewer counts than that.
+    kap0 = max(float(theta[0]), float(floor))
+    kap = kap0
+    w = torch.ones_like(yy)
+    cap = None
+    for _ in range(4):
+        den = zk().index_add_(0, ll, w * aa)
+        caps = (zk().index_add_(0, ll, w * (yy - oo)) / den.clamp_min(1e-12)).clamp_min(0.0)
+        use = big & (den > 0) & (zk().index_add_(0, ll, w * yy) >= min_counts)
+        kap = kap0
+        if bool(use.any()):
+            cap, _ = lowest(caps[use], zk().index_add_(0, ll, w)[use], share=share)
+            if cap is not None:
+                kap = max(min(kap0, cap), kappa_min)
+        beta, mu, _ = solve(kap, w)
+        tail = torch.special.gammainc(yy.clamp_min(1e-6), mu)
+        w_new = (~((yy > 2.5 * mu + 3.0) & (tail < 1e-3))).to(f64)
+        if bool((w_new == w).all()):
+            break
+        w = w_new
+    cells = zk().index_add_(0, ll, w)
+    counts = zk().index_add_(0, ll, w * yy)
+    ok = big & mask_e.any(1) & (counts >= min_counts)
+    if int(ok.sum()) < (min_clusters if rule == "tenth" else 2):
+        return None
+    cl = torch.nonzero(ok, as_tuple=True)[0]
+    kd, members = lowest(beta[cl], cells[cl], share=share)
+    if kd is None:
+        return None
+    members = cl[members]
+    new = torch.stack([torch.as_tensor(kap, dtype=f64, device=dev), torch.as_tensor(min(kd, depth_max), dtype=f64, device=dev), theta[2]])
+    in_group = set(members.tolist())
+    rec = {"kappa": round(kap, 4), "kappa_floor": float(floor), "kappa_cap_of_cleanest_clusters": None if cap is None else round(float(cap), 4),
+           "rule": rule, "kappa_pooled": round(float(theta[0]), 4), "kappa_depth_pooled": round(float(theta[1]), 4), "kappa_depth_lowest_group": round(float(kd), 4),
+           "cells_in_lowest_group": float(cells[members].sum()), "cells_fitted": float(cells.sum()), "cells_trimmed": int((w == 0).sum()),
+           "clusters": [{"cluster": c, "cells": float(cells[c]), "own_level": round(lev_c[c], 3), "genes": int(mask_e[c].sum()), "counts": float(counts[c]),
+                         "kappa_depth": round(float(beta[c]), 4), "lowest_group": c in in_group} for c in cl.tolist()]}
+    return {"theta": new, "members": members, "record": rec, "mask": mask_e}
+
+
 def silent_budget(
     csr,
     rows: torch.Tensor,
@@ -454,6 +619,11 @@ def silent_budget(
     fixed_candidates: bool = False,
     cross_check: bool = True,
     cross_ratio: float = 1.5,
+    envelope: bool = True,
+    envelope_share: float = 0.1,
+    envelope_floor: float = 0.7,
+    envelope_trigger: float = 0.5,
+    envelope_rule: str = "tenth",
     factor_max: float = 1.0,
     superpose: bool = False,
     superpose_share: float = 0.2,
@@ -705,6 +875,50 @@ def silent_budget(
                             fit = None
                         if fit is not None:
                             break
+                    if fit is not None and envelope and float(theta[0]) >= envelope_trigger:
+                        info_s["envelope"] = {"applied": False, "reason": "the pooled constant amount is at or above the trigger", "kappa_pooled": round(float(theta[0]), 4)}
+                    if fit is not None and envelope and float(theta[0]) < envelope_trigger:
+                        # The pooled fit put less than half (envelope_trigger) of the empty-droplet level into the cell droplets: the sign of
+                        # weakly expressed genes among the silent ones (the plane turned depth-proportional). Only then are the
+                        # amounts read cluster by cluster (_cluster_envelope). Where the pooled constant amount is plausible the
+                        # pooled fit stands: on two cell-line mixtures the lowest group of clusters was one species, and reading
+                        # the amounts from it removed 5 points less of the cross-species counts (2026-12-12). The trigger sits below
+                        # the floor: libraries with a trusted pooled fit have 0.6 to 1.5, the brain lanes 0.1 to 0.5, and with the
+                        # trigger at the floor one mixture whose pooled value is 0.71 to 0.73 lost 3.6 points at one of two seeds.
+                        B_now = theta[0] * A + theta[1] * A2 + theta[2] * D
+                        cand_now = big.unsqueeze(1) & (rate <= delta * rmax.unsqueeze(0)) & ((B_start if fixed_now else B_now) >= need)
+                        env = _cluster_envelope(csr, rows[sel], lab, k, X, A, A2, D, cand_now, theta, level, d, u_sel, e, soup64, chi, n_ref, big,
+                                                kappa_min, kappa_max, depth_max, ridge_frac=ridge_frac, share=envelope_share, floor=envelope_floor, rule=envelope_rule)
+                        if env is None:
+                            info_s["envelope"] = {"applied": False, "reason": "too few clusters, or no lowest group of two clusters with a tenth of the cells", "kappa_pooled": round(float(theta[0]), 4)}
+                        if env is not None:
+                            th2 = env["theta"]
+                            B2 = th2[0] * A + th2[1] * A2 + th2[2] * D
+                            rho2 = X / B2.clamp_min(1e-12)
+                            cand2 = big.unsqueeze(1) & (rate <= delta * rmax.unsqueeze(0)) & ((B_start if fixed_now else B2) >= need)
+                            grp = torch.zeros(k, dtype=torch.bool, device=dev)
+                            grp[env["members"]] = True
+                            # the level against the new fit, on the genes that set it (they sit at about 1 by construction)
+                            used = env["mask"] & grp.unsqueeze(1)
+                            lvl2 = None
+                            if int(used.sum()) >= 20:
+                                lvl2, _ = _leftmost_peak(torch.log10(rho2[used].clamp_min(1e-12)), frac=ridge_frac)
+                            lvl2 = 1.0 if lvl2 is None else min(max(lvl2, 0.8), 1.25)
+                            mask2 = cand2 & (rho2 <= lvl2 * 10.0**0.15)
+                            fit2 = None
+                            if int(mask2.any(1).sum()) >= min_groups:
+                                mk2 = mask2.to(f64)
+                                y2 = csr.masked_row_sums(rows[sel], lab, mask2)
+                                a2 = e[u_sel].to(f64) * (soup64 @ mk2.T)[u_sel, lab]
+                                Z2 = torch.stack([a2, a2 * d / n_ref, d * (mk2 @ chi)[lab]], dim=1)
+                                fit2 = _robust_plane(y2, Z2, lab, mask2.any(1)[lab], th2.clone(), th2.clone(), th2.clone(), k)
+                            env["record"]["applied"] = fit2 is not None
+                            env["record"]["level_after"] = round(float(lvl2), 3)
+                            if fit2 is not None:
+                                fit2["theta"] = th2
+                                theta, fit, level, B, mask = th2, fit2, float(lvl2), B2, mask2
+                                table = [{"cluster": c, "cells": int(sizes[c]), "candidates": int(cand2[c].sum()), "genes": int(mask2[c].sum())} for c in range(k)]
+                            info_s["envelope"] = env["record"]
                     if fit is not None:
                         cands.append({"lab": lab, "k": k, "theta": theta, "fit": fit, "table": table, "level": level, "need": need, "B": B,
                                       "mask": mask, "big": big, "n_ref": n_ref, "chi": chi, "info": info_s, "seed": sd,
