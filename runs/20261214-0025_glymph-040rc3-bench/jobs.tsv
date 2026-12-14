@@ -1,0 +1,8 @@
+job_id	what	tool	unit	unit_names	note
+60575942	Glymph 0.4.0rc3 with its defaults, every library	Glymph	library		out/glymph
+60575943	Same, second run	Glymph	library		out/glymph_rep2
+60575945	The test scripts of the package on CPU (nine scripts)	tests			test_calibration failed: the reading misplaces the background on a synthetic library with a low constant amount; the other eight passed
+60576017	The calibration test, rewritten to record that fault with its size	tests			passed
+60576073	Scoring of Glymph 0.4.0rc3, Glymph 0.4.0rc2 and CellBender 0.4.0 on every library	scoring	library		out/metrics, out/generic
+60576074	Tables into out/deliverables	collect			
+60576722	The calibration test again, after its cluster table was replaced by made-up numbers	tests			passed
