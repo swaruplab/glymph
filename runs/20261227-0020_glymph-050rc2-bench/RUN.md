@@ -58,12 +58,14 @@ Per-cell error, mean over the libraries (in brackets: background removed over tr
 | SoupX 1.6.2 | 0.041 (1.43) | 0.040 (0.81) | 0.025 (0.84), 14 libraries |
 | DecontX with the empty droplets as background | 0.193 (3.69) | 0.046 (1.20) | 0.007 (1.00) |
 | DecontX | 0.176 (3.38) | 0.068 (0.89) | 0.025 (0.77) |
-| CellBender 0.4.0 | 0.089 (0.28) | 0.114 (0.25) | 0.035 (0.79) |
+| CellBender 0.4.0, automatic settings | 0.089 (0.28) | 0.114 (0.25) | 0.035 (0.79) |
+| CellBender 0.4.0, guided where the automatic settings fail | 0.086 (0.31) | 0.093 (0.34) | 0.035 (0.79) |
 | scAR 0.7.0 | 0.250 (4.26) | 0.280 (4.19) | 0.053 (1.60) |
 
 - Glymph has the lowest error in 13 of 21 blood libraries (SoupX in 8), in 19 of 24 plate-based libraries (SoupX 3, DecontX with background 2), and in 4 of 16 simulator libraries (DecontX with background in 12).
 - CellBender removes the part of the background at the empty-droplet level and little of the part that grows with depth (panel c of the figure).
-- In 5 libraries where the empty droplets hold many counts, CellBender at automatic settings took about 25,000 empty droplets for cells and removed 1% to 2% of the background. Guided runs (`--expected-cells`, `--total-droplets-included`) are not in these tables yet, except for 3 libraries of the older set.
+- In 5 libraries where the empty droplets hold many counts, CellBender at automatic settings took about 25,000 empty droplets for cells and removed 1% to 2% of the background. With the number of cells and of droplets given (`--expected-cells 5000 --total-droplets-included 25000`, tool `cellbender_guided` in the tables) it removes 0.43 to 0.75 of the background there. The figure uses the guided runs for these 5 libraries. Glymph has the lower error in all 5 (0.028 to 0.065 against 0.070 to 0.201 on the 4 plate-based ones).
+- With CellBender at its best settings, Glymph has the lower error than CellBender in 20 of 21, 24 of 24 and 16 of 16 libraries.
 - SoupX at its defaults fails on 2 simulator libraries (no barcodes under 100 counts).
 - Not in these tables: 24 libraries built from a droplet library of cortex nuclei. Their truth is flawed (README point 18).
 

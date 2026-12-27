@@ -5,6 +5,8 @@ Draft of the synthetic benchmark figure: every tool on three synthetic grounds.
   b  background removed over true background (log axis, 1 = right)
   c  the two regimes: removed over true against the share of the background at the empty-droplet level.
      Hollow markers: the tool returned more than 1,000 empty droplets as cells (CellBender at automatic settings).
+     Where that happens and a guided CellBender run exists (tool `cellbender_guided`: the number of cells and of
+     droplets given), panels a, b and d use the guided run, and panel c shows both.
   d  removal by gene class (genes binned by their true background counts), with the oracle as the ceiling
 DecontX (bg) is DecontX with the empty partitions given as its background.
 Sets: v2b (blood libraries only; the cortex truth of that set is flawed), v3 (plate-based source), cbsim (CellBender's simulator).
@@ -25,12 +27,19 @@ GROUNDS = [("v2b", "Blood, droplet source\n(21 libraries)"), ("v3", "Cortex nucl
 plt.rcParams.update({"font.family": "Helvetica Neue", "font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK, "axes.spines.top": False, "axes.spines.right": False})
 
 par = pd.read_csv(f"{d0}/params.tsv", sep="\t").set_index("library")[["constant_share"]].astype(float)
-S = {}
+S, FAILED, GUIDED = {}, [], []
 for s, _ in GROUNDS:
     t = pd.read_csv(f"{d0}/{s}_all.tsv", sep="\t"); t = t[t.tool != "tool"]
     for c in ("ratio", "err", "empties_returned"): t[c] = t[c].astype(float)
     if s == "v2b": t = t[t.library.str.startswith("pbmc")]
+    auto = t[(t.tool == "cellbender") & (t.empties_returned > 1000)]   # CellBender took the empty droplets for cells
+    g = t[(t.tool == "cellbender_guided") & t.library.isin(auto.library)]
+    FAILED.append(auto); GUIDED.append(g)
+    t = t[~((t.tool == "cellbender") & t.library.isin(g.library))]
+    t = pd.concat([t, g.assign(tool="cellbender")])
     S[s] = t[t.tool.isin(NAMES)]
+FAILED, GUIDED = pd.concat(FAILED), pd.concat(GUIDED)
+print("CellBender at automatic settings took empty droplets for cells:", sorted(FAILED.library), "| guided run used for:", sorted(GUIDED.library))
 
 fig = plt.figure(figsize=(12.5, 9.2))
 gs = fig.add_gridspec(3, 3, height_ratios=[1, 1, 1.25], hspace=0.62, wspace=0.62, left=0.09, right=0.955, top=0.93, bottom=0.07)
@@ -65,11 +74,13 @@ for j, (s, title) in enumerate(GROUNDS):
 ax = fig.add_subplot(gs[2, 0:2])
 allt = pd.concat(S.values()).join(par, on="library")
 for tool, c, m in (("cellbender", ORANGE, "s"), (GL, BLUE, "o")):
-    t = allt[allt.tool == tool]; bad = t.empties_returned > 1000   # the tool took the empty droplets for cells
+    t = allt[allt.tool == tool]; bad = t.empties_returned > 1000   # automatic run with no guided run to replace it
+    if tool == "cellbender": t = t[~t.library.isin(GUIDED.library)]; bad = t.empties_returned > 1000
     ax.scatter(100 * t.constant_share[~bad], t.ratio[~bad], s=30, color=c, marker=m, edgecolor="white", linewidth=0.8, zorder=3 if tool == GL else 2, label=NAMES[tool])
-    if bad.any():
-        ax.scatter(100 * t.constant_share[bad], t.ratio[bad], s=30, facecolor="white", marker=m, edgecolor=c, linewidth=1.2, zorder=2, label=f"{NAMES[tool]}, empty droplets taken for cells")
-        nbad = int(bad.sum())
+    if tool == "cellbender" and len(FAILED):
+        f, g = FAILED.join(par, on="library"), GUIDED.join(par, on="library")
+        ax.scatter(100 * f.constant_share, f.ratio, s=30, facecolor="white", marker=m, edgecolor=c, linewidth=1.2, zorder=2, label="CellBender, automatic: empty droplets taken for cells")
+        if len(g): ax.scatter(100 * g.constant_share, g.ratio, s=30, color=c, marker=m, edgecolor=INK, linewidth=1.0, zorder=2, label="CellBender, cell and droplet numbers given")
 ax.plot([0, 100], [0, 1], color=ORANGE, lw=1, ls=(0, (3, 3)), zorder=1); ax.axhline(1, color=INK2, lw=0.8, ls=(0, (3, 3)), zorder=1)
 ax.text(52, 0.44, "removes only the part at\nthe empty-droplet level", color=INK2, fontsize=8, ha="left", va="top")
 ax.set_ylim(0, 2.6); ax.set_xlim(-2, 102)
@@ -81,6 +92,8 @@ ax.set_title(f"Two regimes of background, {allt.library.nunique()} libraries", f
 # d: by gene class, with the oracle as the ceiling (plate-based set)
 ax = fig.add_subplot(gs[2, 2])
 c = pd.read_csv(f"{d0}/v3_ceil.tsv", sep="\t"); c = c[c.tool != "tool"]; c["ars_m"] = c.ars_m.astype(float)
+gl = set(GUIDED.library) & set(c[c.tool == "cellbender_guided"].library)
+c = pd.concat([c[~((c.tool == "cellbender") & c.library.isin(gl))], c[(c.tool == "cellbender_guided") & c.library.isin(gl)].assign(tool="cellbender")])
 bins = ["1-4", "5-19", "20-99", "100+"]
 m = c[c.genes_bg.isin(bins)].groupby(["tool", "genes_bg"]).ars_m.mean().unstack()[bins]
 ends = []
