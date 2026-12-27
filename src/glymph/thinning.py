@@ -120,7 +120,7 @@ def _limited(g, w, n_genes: int, limit):
     return w * f.to(w.dtype).to(w.device)[g]
 
 
-def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0.0, iters: int = 44, cap=None, limit=None):
+def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0.0, iters: int = 44, cap=None, limit=None, target=None):
     """Per-gene background budget, allocated to the most probable entries.
 
     g, v, share: gene index, count and posterior background share of every nonzero entry of
@@ -152,10 +152,15 @@ def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0
     background itself (xenograft skin, 2026-11-17: twice the expected same-species background
     removed). With cap = 0.2 a gene never gives up more than 1.2 times its expected background,
     and a gene with no expected background gives up nothing.
+
+    target, when given, is the whole number of counts each gene gives up (float64, as _sum64 returns it); fpr, cap
+    and limit are then not used. scoped_budget uses it with one "gene" per cluster and gene.
     """
     p = (share * strength).clamp(1e-6, 1.0 - 1e-6)  # float32-safe: 1 - 1e-9 would round to 1 and give infinite odds
     o = p / (1.0 - p)
-    target = _whole(torch.round(_sum64(n_genes, g, _limited(g, v * p + _allowance(g, v, p, n_genes, fpr, cap), n_genes, limit))), v.device)
+    if target is None:
+        target = torch.round(_sum64(n_genes, g, _limited(g, v * p + _allowance(g, v, p, n_genes, fpr, cap), n_genes, limit)))
+    target = _whole(target, v.device)
     lo = torch.full((n_genes,), -40.0, device=v.device)  # log t: everything removed
     hi = torch.full((n_genes,), 40.0, device=v.device)  # log t: nothing removed
     vp1 = v + 1.0
@@ -214,7 +219,7 @@ def gene_budget_blocked(g, v, share, n_genes: int, strength: float = 1.0, fpr: f
 
 
 def gene_cell_budget(g, r, v, share, n_genes: int, n_cells: int, strength: float = 1.0, fpr: float = 0.0,
-                     outer: int = 3, iters: int = 40, cap=None, limit=None):
+                     outer: int = 3, iters: int = 40, cap=None, limit=None, target=None, w=None):
     """Gene budget that also keeps each cell's own background total.
 
     gene_budget fixes how many counts each gene gives up across the library and takes them from
@@ -233,8 +238,9 @@ def gene_cell_budget(g, r, v, share, n_genes: int, n_cells: int, strength: float
     """
     p = (share * strength).clamp(1e-6, 1.0 - 1e-6)
     logit = torch.log(p) - torch.log1p(-p)
-    w = _limited(g, v * p + _allowance(g, v, p, n_genes, fpr, cap), n_genes, limit)  # allowance capped per gene, see gene_budget
-    target_g = _whole(torch.round(_sum64(n_genes, g, w)), v.device)
+    if w is None:
+        w = _limited(g, v * p + _allowance(g, v, p, n_genes, fpr, cap), n_genes, limit)  # allowance capped per gene, see gene_budget
+    target_g = _whole(torch.round(_sum64(n_genes, g, w)) if target is None else target, v.device)  # target, w: see scoped_budget
     target_c = _whole(_sum64(n_cells, r, w), v.device)
     a = torch.zeros(n_cells, device=v.device)
     b = torch.zeros(n_genes, device=v.device)
@@ -281,3 +287,51 @@ def gene_cell_budget(g, r, v, share, n_genes: int, n_cells: int, strength: float
     extra = torch.zeros_like(v)
     extra[order[take]] = 1.0
     return torch.minimum(c + extra, v)
+
+
+def scoped_targets(g, k, w, n_genes: int, n_scopes: int):
+    """Whole-count targets for every (scope, gene), which add up to each gene's own whole-count target.
+
+    w is the expected removal of every entry, g its gene and k its scope (the cluster of its cell). A gene's target
+    is round(sum of w), as in gene_budget. Each scope first gets the whole part of its own expected removal of the
+    gene. The counts still missing go one each to the scopes with the largest remainders. Rounding every scope by
+    itself would lose the rare genes: 25 clusters that each expect 0.3 counts would give up none, not 7 or 8.
+    Returned in float64 on the device of _sum64, index scope * n_genes + gene.
+    """
+    comp = k * n_genes + g
+    e = _sum64(n_scopes * n_genes, comp, w)
+    dev = e.device
+    gene_of = torch.arange(n_scopes * n_genes, device=dev) % n_genes
+    base = torch.floor(e)
+    frac = e - base
+    missing = torch.round(_sum64(n_genes, g, w)) - torch.zeros(n_genes, device=dev, dtype=torch.float64).index_add(0, gene_of, base)
+    by_frac = torch.argsort(frac, descending=True)
+    order = by_frac[torch.argsort(gene_of[by_frac], stable=True)]      # by gene, then by falling remainder
+    first = torch.arange(n_genes, device=dev) * n_scopes                # every gene has n_scopes slots
+    rank = torch.arange(order.numel(), device=dev) - first[gene_of[order]]
+    take = (rank < missing[gene_of[order]]) & (frac[order] > 0)
+    base[order[take]] += 1.0
+    return base
+
+
+def scoped_budget(g, k, r, v, share, n_genes: int, n_scopes: int, n_cells: int, strength: float = 1.0, fpr: float = 0.0,
+                  cap=None, limit=None, cell_totals: bool = True):
+    """Gene budget inside every scope (cluster of cells): which cells give up a gene's background counts.
+
+    gene_budget gives a gene one budget for the whole library and takes it from the entries where background is most
+    probable. Those entries are in the cell types that do not express the gene. A cell type that does express it
+    holds its share of the gene's background too, and keeps nearly all of it: on semi-synthetic libraries with a
+    recorded truth, that choice of cells cost more of the gene-equal removal score than the amount removed did
+    (0.36 against 0.16 on blood cells, 0.19 against 0.10 on cortex nuclei, 2026-12-26; the library-wide rule of
+    CellBender lost 0.38 the same way). Here every cluster gives up its own expected background of the gene, and
+    inside the cluster the counts come from the entries where background is most probable. The gene's library total
+    is the same as with gene_budget, and so are fpr, cap and limit, which act on the gene as a whole.
+    k: cluster of each entry's cell. cell_totals: also keep each cell's expected background (gene_cell_budget).
+    """
+    p = (share * strength).clamp(1e-6, 1.0 - 1e-6)
+    w = _limited(g, v * p + _allowance(g, v, p, n_genes, fpr, cap), n_genes, limit)
+    target = scoped_targets(g, k, w, n_genes, n_scopes)
+    comp = k * n_genes + g
+    if cell_totals:
+        return gene_cell_budget(comp, r, v, share, n_scopes * n_genes, n_cells, strength, target=target, w=w)
+    return gene_budget(comp, v, share, n_scopes * n_genes, strength, target=target)

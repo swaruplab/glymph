@@ -24,7 +24,7 @@ from .background import Priors, estimate_priors
 from .model import GlymphNet
 from .sparse import DeviceCSR, f64_device
 from .exclusion import cell_multipliers, silent_budget
-from .thinning import apportion, gene_budget, gene_budget_blocked, gene_cell_budget
+from .thinning import apportion, gene_budget, gene_budget_blocked, gene_cell_budget, scoped_budget
 
 
 @dataclass
@@ -67,11 +67,22 @@ class Config:
     calib_envelope_floor: float = 0.7  # with calib_envelope: the constant ambient amount is at least this share of the empty-droplet level
     calib_envelope_trigger: float = 0.5  # with calib_envelope: the cluster-by-cluster reading runs only where the pooled fit put the constant ambient amount below this share of the empty-droplet level
     calib_envelope_rule: str = "tenth"  # with calib_envelope: "tenth" (variant env6), the cleanest clusters that together hold the share of the cells (needs eight clusters); "group" (variant env5), the lowest group of two or more clusters within 0.1 dex that hold the share of the cells
+    calib_envelope_max_spread: float = 4.0  # from 0.5.0 (0 = off): the cluster-by-cluster reading is not used where the clusters disagree more than this on the depth-proportional amount (the cluster at nine tenths of the cells over the one at one tenth); the brain and kidney nuclei lanes have 1.6 to 2.7, libraries whose cells have a narrow range of depth 5 to 30
     swap_gate: float = 0.05  # the search is made only where the depth-proportional background is at most this share of depth; beyond it (nuclei) that background keeps the soup profile
     swap_cap: float = 0.05  # upper bound of the swapped fraction read from silent genes; what it takes stays on the soup profile (0.3 was tried on 2026-11-18 and over-cleaned kidney nuclei)
     silent_factor_max: float = 1.0  # above 1: a gene at the same multiple of the fitted background in every cluster that does not express it is silent there, up to this multiple. Off: right on cell-line mixtures (3 gave +2 points on two 10x libraries), wrong on tissue, where such genes are weakly expressed (kidney whole cells: 1.8 times the true background removed, 2026-11-18)
     superpose: bool = False  # a cluster (or sub-cluster) that is a larger cluster plus background-like RNA takes that cluster's silent genes. Off: it cleans the 150 dirty cells of a BD cell-line mixture (+4 points) and merges true cell types in tissue (kidney: up to 2.1 times the true background removed; a xenograft lost 11 points, 2026-11-18)
     factor_budget: bool = True  # ... and that multiple is the gene's background level in every cell (False: only the silent sets use it)
+    factor_up: float = -1.0  # with silent_factor_max above 1: the largest multiple above the fit that is accepted (negative: silent_factor_max; 1.0: only levels below the fit, which cannot add removal)
+    amount_rule: str = "ridge"  # how the amount of background is read from the candidate silent pairs: "ridge" (lowest peak, up to 0.4.1) or "likelihood" (lower edge, two-part likelihood, 0.5.0)
+    amount_max: float = 1.25  # ... the likelihood rule can raise the fitted amount by at most this factor (1.0: it can only lower it)
+    amount_shape: float = 0.0  # ... spread of the background of single genes around the fit, as a negative binomial shape (0: Poisson)
+    factor_breadth: float = 0.0  # ... and a level above the fit needs the agreement of this share of the gene's candidate clusters, three at least (0: two clusters, the first version)
+    silent_soft: bool = False  # 0.5.0: a gene too rare to test by its level gets a probability of being silent in a cluster (Bayes factor of background alone against low expression), and the model scales its expression there by 1 - probability. False: the tail test, yes or no
+    soft_slab: float = 0.5  # ... low expression = exponential with mean soft_slab x 0.2 x the gene's rate in the cluster that expresses it most
+    soft_shape: float = 0.0  # ... background alone is Poisson (0), or negative binomial with this shape for a level that differs from gene to gene (5 = the measured spread of 0.6 to 1.8)
+    soft_prior: float = -1.0  # ... share of silent pairs: fitted per cluster (negative), or this value
+    silent_tail: float = 0.05  # a gene too rare to test by its level is silent in a cluster when its counts there are inside the lower 1 - silent_tail of what background alone gives. 0.05 calls a gene silent unless background is refuted; 0.5 only when it has no more counts than background explains
     splice_shift: float = 0.0  # logit shift of the unspliced share from the empty partitions to background inside cells (negative: fitted on the count-silent genes, the first version)
     doublet_match: float = 0.5  # a cell with far more counts on its cluster's silent genes than background explains is left alone when those counts match the background profile less than this (0: never, as in 0.3.1)
     doublet_share_max: float = 0.2  # ... or when more than this share of its counts is on those genes (1: no limit)
@@ -106,6 +117,9 @@ class Config:
     max_barcodes: int = 250_000
     # output
     estimator: str = "gene"  # gene | budget | sample | map | expected
+    kappa_anchor: float = 0.01  # default from 0.5.0 (0 = the calibration of 0.4.1): weak pull of the constant ambient amount toward the empty-droplet level in the silent-gene fit, as a share of the fitted counts. It settles the split between the constant and the depth-proportional part where the data cannot (cells with a narrow range of depth). Keep it weak: 0.01 moves a split that the data fix by under 0.1, 0.1 moves it by 0.2 to 1.0 (tests/test_anchor.py). A pool where the cluster-by-cluster reading (calib_envelope) applies keeps the fit without the pull
+    calib_depth_retry: bool = True  # default from 0.5.0: no silent-gene estimate, so try again with larger starting amounts of the depth-proportional background
+    budget_scope: str = "library"  # 0.5.0, with the gene estimator: "library" (a gene has one budget for the whole library; its counts come from the cells where background is most probable, which are the cell types that do not express it) or "cluster" (every cluster of cells gives up its own expected background of the gene: thinning.scoped_budget)
     # False-positive budget of the gene estimator, the same idea as CellBender's --fpr (whose default is 0.01).
     # 0 removes the expected background only. 0.005 was chosen on the first benchmark (seven 10x human + mouse
     # mixtures), where it gave the same native loss as CellBender; 0.01 matched CellBender's removal but lost more.
@@ -120,6 +134,12 @@ class Config:
     silent_wide_level: float = -1.0  # the wider silent set is tested against this multiple of the fitted background (negative: the ridge level, the default; 1.0 was tested for 0.3.2 and lost removal on Parse)
     strength: float = 1.0
     cell_prob_cutoff: float = 0.5
+    call_test: bool = False  # 0.5.0: below the depth where barcodes are surely cells, a barcode is a cell only when its gene mix differs from the background's toward one of the library's cell types (calls.py). False: the model's posterior alone
+    call_z: float = 5.0  # ... by at least this many units of the spread that the surely empty barcodes show
+    call_alpha: float = 1e-3  # ... and by more than all but this share of the surely empty barcodes
+    call_share: float = 0.25  # ... and the cell type holds at least this share of the barcode's counts
+    call_size: float = 0.1  # ... and those counts are at least this share of the cell type's median depth (0: no size rule; fragments of cells then stay)
+    call_ratio_max: float = 5.0  # ... per-gene ratio of cell type over background, held inside this factor either way
     keep_non_cells: bool = False
     device: str = "auto"  # auto: a CUDA GPU, else Apple's GPU ("mps"), else the CPU
     train_backend: str = "auto"  # which library runs the two training phases: "torch", "mlx" (Apple silicon only; mlx_fit.py), or auto: MLX on Apple's GPU when the mlx package is installed, PyTorch everywhere else. Calibration and output are PyTorch either way.
@@ -364,7 +384,7 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
         csr, rows, z[rows], tot[rows], unit[rows], pool[rows], e_now, soup_now, chibar_now, learned, splice=splice,
         n_clusters=cfg.calib_clusters, s_max=max(model.s_max, cfg.swap_cap) if cfg.swap_contrast else model.s_max, seed=cfg.seed, broad=cfg.silent_broad, retry=cfg.calib_retry, seeds=cfg.calib_seeds, s_start=cfg.swap_start, wide_level=cfg.silent_wide_level, ridge_max=cfg.calib_ridge_max,
         tree=cfg.silent_tree, tree_children=cfg.tree_children, tree_min_cells=cfg.tree_min_cells, tree_peel=cfg.tree_peel, tree_carriers=cfg.tree_carriers,
-        swap_contrast=cfg.swap_contrast, swap_gate=cfg.swap_gate, fixed_candidates=cfg.calib_fixed_candidates, cross_check=cfg.calib_cross_check, envelope=cfg.calib_envelope, envelope_share=cfg.calib_envelope_share, envelope_floor=cfg.calib_envelope_floor, envelope_trigger=cfg.calib_envelope_trigger, envelope_rule=cfg.calib_envelope_rule, factor_max=cfg.silent_factor_max,
+        swap_contrast=cfg.swap_contrast, swap_gate=cfg.swap_gate, fixed_candidates=cfg.calib_fixed_candidates, depth_starts=(1.0, 5.0) if cfg.calib_depth_retry else (), kappa_anchor=cfg.kappa_anchor, envelope_max_spread=cfg.calib_envelope_max_spread, amount_rule=cfg.amount_rule, amount_max=cfg.amount_max, amount_shape=cfg.amount_shape, cross_check=cfg.calib_cross_check, envelope=cfg.calib_envelope, envelope_share=cfg.calib_envelope_share, envelope_floor=cfg.calib_envelope_floor, envelope_trigger=cfg.calib_envelope_trigger, envelope_rule=cfg.calib_envelope_rule, factor_max=cfg.silent_factor_max, factor_up=cfg.factor_up, factor_breadth=cfg.factor_breadth, broad_tail=cfg.silent_tail, soft=cfg.silent_soft, soft_slab=cfg.soft_slab, soft_shape=cfg.soft_shape, soft_prior=cfg.soft_prior,
         superpose=cfg.superpose, superpose_share=cfg.doublet_share_max if cfg.doublet_share_max < 1 else 0.2, superpose_match=cfg.doublet_match if cfg.doublet_match > 0 else 0.5,
     )
     model.log_phi = None
@@ -431,9 +451,12 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
             sel = torch.nonzero((pool == p_) & (prob >= cfg.cell_prob_cutoff) & ~spared, as_tuple=True)[0]
             if sel.numel():
                 cluster[sel] = torch.cdist(z[sel].double(), st["centres"]).argmin(1) + offset
-            rows_.append(st.get("mask_strip", st.get("mask_broad", st["mask"])))
+            if "mask_soft" in st:  # a probability w of being silent: the penalty on the log expression is -log(1 - w), 30 at most, stored in units of 30
+                rows_.append((-torch.log1p(-st["mask_soft"].double().clamp(0.0, 1.0 - 1e-13)) / 30.0).clamp(0.0, 1.0).to(torch.float32))
+            else:
+                rows_.append(st.get("mask_strip", st.get("mask_broad", st["mask"])).to(torch.float32))
             offset += st["mask"].shape[0]
-        mask = torch.cat(rows_ + [torch.zeros(1, rows_[0].shape[1], dtype=torch.bool, device=device)]).to(torch.float32)
+        mask = torch.cat(rows_ + [torch.zeros(1, rows_[0].shape[1], dtype=torch.float32, device=device)])
         cluster[cluster < 0] = offset  # the empty last row
         model.silent_mask, model.cell_cluster = mask.to(mdev), cluster.to(mdev)
         per_cell["masked_cells"] = int((cluster < offset).sum())
@@ -515,6 +538,8 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
         x, nz = csr.dense(b)
         r, c_, v, pos = nz
         post = model.posterior(x, nz, unit[b], pool[b], prior_logit[b], model.lk(b), model.sc(b))
+        if getattr(model, "call_veto", None) is not None:
+            post.cell_prob = torch.where(model.call_veto[b].to(post.cell_prob.device), torch.zeros_like(post.cell_prob), post.cell_prob)
         share = post.share_amb + post.share_swp
         if sprof is not None:
             # each entry's background share, updated by how many of its molecules are unspliced (splice.py)
@@ -553,6 +578,10 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
         removed = torch.zeros(n, device=device)
         groups = (is_cell & (totals >= cell_threshold), is_cell & (totals < cell_threshold))
         cap = cfg.fpr_background_cap if cfg.fpr_background_cap >= 0 else None
+        scope, n_scopes = None, 0
+        if cfg.budget_scope == "cluster" and getattr(model, "cell_cluster", None) is not None:
+            scope = model.cell_cluster.to(device).long()
+            n_scopes = int(scope.max()) + 1
         if csr.data.numel() <= 2 * cfg.cell_totals_max_entries:
             row = torch.repeat_interleave(torch.arange(n, device=device), lens)
             for group in groups:
@@ -562,7 +591,10 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
                     continue
                 v = csr.data[idx]
                 g = csr.indices[idx].long()
-                if cfg.keep_cell_totals and idx.numel() <= cfg.cell_totals_max_entries:
+                if scope is not None:
+                    m = scoped_budget(g, scope[row[idx]], row[idx], v, share_all[idx], csr.shape[1], n_scopes, n, cfg.strength, cfg.fpr, cap=cap, limit=limit,
+                                      cell_totals=cfg.keep_cell_totals and idx.numel() <= cfg.cell_totals_max_entries)
+                elif cfg.keep_cell_totals and idx.numel() <= cfg.cell_totals_max_entries:
                     m = gene_cell_budget(g, row[idx], v, share_all[idx], csr.shape[1], n, cfg.strength, cfg.fpr, cap=cap, limit=limit)
                 else:
                     m = gene_budget_blocked(g, v, share_all[idx], csr.shape[1], cfg.strength, cfg.fpr, cap=cap, limit=limit)
@@ -593,11 +625,16 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
                         continue
                     lim = None if limits[which] is None else limits[which][g0:g1]
                     v, g, sh = csr.data[idx], csr.indices[idx].long() - g0, share_all[idx]
+                    if scope is not None:
+                        rr = torch.searchsorted(csr.indptr, idx, right=True) - 1
+                        one = lambda d: scoped_budget(g.to(d), scope[rr].to(d), rr.to(d), v.to(d), sh.to(d), g1 - g0, n_scopes, n, cfg.strength, cfg.fpr, cap=cap, limit=lim, cell_totals=False).to(device)
+                    else:
+                        one = lambda d: gene_budget(g.to(d), v.to(d), sh.to(d), g1 - g0, cfg.strength, cfg.fpr, cap=cap, limit=lim).to(device)
                     try:
-                        m = gene_budget(g, v, sh, g1 - g0, cfg.strength, cfg.fpr, cap=cap, limit=lim)
+                        m = one(device)
                     except torch.OutOfMemoryError:
                         _free_cache(device)
-                        m = gene_budget(g.cpu(), v.cpu(), sh.cpu(), g1 - g0, cfg.strength, cfg.fpr, cap=cap, limit=lim).to(device)
+                        m = one(torch.device("cpu"))
                     new_data[idx] = v - m
                     removed.index_add_(0, torch.searchsorted(csr.indptr, idx, right=True) - 1, m)
                     del idx, v, g, sh, m
@@ -751,6 +788,12 @@ def remove_background(
     timer.mark("calibrate_s")
     if cfg.calibrate_swap:
         timer.marks["calibrate_stats_s"] = round(t_stats, 3)  # part of calibrate_s, not an extra stage
+    model.call_veto = None
+    if cfg.call_test:
+        from .calls import composition_veto
+
+        model.call_veto, calib["call_test"] = composition_veto(model, csr, unit_t, pool_t, prior_t, t_cell, cfg)
+        log(f"[glymph] cell calls below the confident depth, by gene mix: {calib['call_test']}")
     res = denoise(model, csr, unit_t, pool_t, prior_t, cfg, t_cell, u=u_t)
     timer.mark("denoise_s")
 

@@ -56,7 +56,17 @@ def main():
     print(f"[scar] {raw.n_obs} droplets, {filt.n_obs} cells, {int(keep.sum())} of {raw.n_vars} genes with counts in cells",
           flush=True)
 
-    setup_anndata(adata=filt_k, raw_adata=raw_k, prob=0.995, kneeplot=False)
+    # The tutorial value is prob=0.995. On a library with few low-count barcodes scAR stops with "Too few emptydroplets!
+    # Lower the prob parameter"; then the next lower value is tried, and the value used is printed.
+    for prob in (0.995, 0.99, 0.95, 0.9, 0.8, 0.5):
+        try:
+            setup_anndata(adata=filt_k, raw_adata=raw_k, prob=prob, kneeplot=False)
+            print(f"[scar] setup_anndata prob = {prob}", flush=True)
+            break
+        except Exception as err:  # noqa: BLE001
+            if "Too few" not in str(err):
+                raise
+            print(f"[scar] prob = {prob}: {err}", flush=True)
     key = [k for k in filt_k.uns if str(k).startswith("ambient_profile")]
     if not key:
         raise SystemExit("[scar] setup_anndata did not store an ambient profile")

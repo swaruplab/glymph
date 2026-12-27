@@ -1,0 +1,23 @@
+name	source	args
+pbmc_base	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2
+pbmc_f02	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --f 0.02
+pbmc_f05	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --f 0.05
+pbmc_f20	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --f 0.20
+pbmc_f40	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --f 0.40
+pbmc_in0	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --sigma-in 0
+pbmc_in8	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --sigma-in 0.8
+pbmc_weak0	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --weak 0
+pbmc_weak1	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --weak 1
+pbmc_const	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --const 0.5
+pbmc_swap3	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --swap 0.03
+pfc_base	pfc_ga22	--const 0.3 --mt-boost 15
+pfc_f02	pfc_ga22	--const 0.3 --mt-boost 15 --f 0.02
+pfc_f05	pfc_ga22	--const 0.3 --mt-boost 15 --f 0.05
+pfc_f20	pfc_ga22	--const 0.3 --mt-boost 15 --f 0.20
+pfc_f40	pfc_ga22	--const 0.3 --mt-boost 15 --f 0.40
+pfc_in0	pfc_ga22	--const 0.3 --mt-boost 15 --sigma-in 0
+pfc_in8	pfc_ga22	--const 0.3 --mt-boost 15 --sigma-in 0.8
+pfc_weak0	pfc_ga22	--const 0.3 --mt-boost 15 --weak 0
+pfc_weak1	pfc_ga22	--const 0.3 --mt-boost 15 --weak 1
+pfc_const	pfc_ga22	--const 0.3 --mt-boost 15 --const 1.0
+pfc_swap3	pfc_ga22	--const 0.3 --mt-boost 15 --swap 0.03
