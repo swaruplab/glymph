@@ -1,0 +1,17 @@
+name	kwargs
+cbs_base	{}
+cbs_e50	{"empty_mean_umi": 50}
+cbs_e500	{"empty_mean_umi": 500}
+cbs_e1000	{"empty_mean_umi": 1000}
+cbs_swap10	{"rho_alpha": 10, "rho_beta": 90}
+cbs_swap20	{"rho_alpha": 20, "rho_beta": 80}
+cbs_e50swap10	{"empty_mean_umi": 50, "rho_alpha": 10, "rho_beta": 90}
+cbs_ambient	{"model_type": "ambient"}
+cbs_sim50	{"chi_artificial_similarity": 0.5}
+cbs_sim80	{"chi_artificial_similarity": 0.8}
+cbs_sizes	{"cell_mean_umi": [12000, 8000, 5000, 3000, 2000, 1500]}
+cbs_n1k	{"cells_of_each_type": [300, 240, 200, 140, 80, 40], "n_droplets": 20000}
+cbs_alpha02	{"dirichlet_alpha": 0.2}
+cbs_shallow	{"cell_mean_umi": [1500], "empty_mean_umi": 100}
+cbs_seed1	{"random_seed": 1}
+cbs_seed2	{"random_seed": 2}

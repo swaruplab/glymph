@@ -9,7 +9,9 @@ from __future__ import annotations
 import json
 import math
 import os
+import subprocess
 import time
+import warnings
 from dataclasses import asdict, dataclass
 
 import anndata as ad
@@ -20,9 +22,9 @@ import torch
 from ._version import __version__
 from .background import Priors, estimate_priors
 from .model import GlymphNet
-from .sparse import DeviceCSR
+from .sparse import DeviceCSR, f64_device
 from .exclusion import cell_multipliers, silent_budget
-from .thinning import apportion, gene_budget, gene_budget_blocked, gene_cell_budget
+from .thinning import apportion, gene_budget, gene_budget_blocked, gene_cell_budget, scoped_budget
 
 
 @dataclass
@@ -60,11 +62,27 @@ class Config:
     swap_contrast: bool = True  # which profile the depth-proportional background has (soup or average cell) is read from gene contrast (exclusion._swap_shape); False: left to the per-cell fit, which cannot tell and kept the swapped fraction at its start (up to 0.3.2)
     calib_cross_check: bool = True  # the background level is fitted under two rules for which gene and cluster pairs are tested (they follow the fit, or are settled at the start), and where the two differ by more than half the lower one is kept: each rule runs away on some library (exclusion.silent_budget). False: one rule only, the next option
     calib_fixed_candidates: bool = False  # the single rule when calib_cross_check is off: False, the tested pairs follow the fit (up to 0.4.0rc1); True, they are settled at the starting amounts
+    calib_envelope: bool = True  # from 0.4.0rc3, against over-removal on tissue nuclei: where the pooled fit puts the constant ambient amount below calib_envelope_trigger, that amount is raised to calib_envelope_floor and the depth-proportional one is read from the cleanest clusters (exclusion._cluster_envelope); the report holds the reading under "envelope"; --no-calib-envelope gives the calibration of 0.4.0rc2
+    calib_envelope_share: float = 0.1  # share of the calibration cells that the cleanest clusters must hold
+    calib_envelope_floor: float = 0.7  # with calib_envelope: the constant ambient amount is at least this share of the empty-droplet level
+    calib_envelope_trigger: float = 0.5  # with calib_envelope: the cluster-by-cluster reading runs only where the pooled fit put the constant ambient amount below this share of the empty-droplet level
+    calib_envelope_rule: str = "tenth"  # with calib_envelope: "tenth" (variant env6), the cleanest clusters that together hold the share of the cells (needs eight clusters); "group" (variant env5), the lowest group of two or more clusters within 0.1 dex that hold the share of the cells
+    calib_envelope_max_spread: float = 4.0  # from 0.5.0 (0 = off): the cluster-by-cluster reading is not used where the clusters disagree more than this on the depth-proportional amount (the cluster at nine tenths of the cells over the one at one tenth); the brain and kidney nuclei lanes have 1.6 to 2.7, libraries whose cells have a narrow range of depth 5 to 30
     swap_gate: float = 0.05  # the search is made only where the depth-proportional background is at most this share of depth; beyond it (nuclei) that background keeps the soup profile
     swap_cap: float = 0.05  # upper bound of the swapped fraction read from silent genes; what it takes stays on the soup profile (0.3 was tried on 2026-11-18 and over-cleaned kidney nuclei)
     silent_factor_max: float = 1.0  # above 1: a gene at the same multiple of the fitted background in every cluster that does not express it is silent there, up to this multiple. Off: right on cell-line mixtures (3 gave +2 points on two 10x libraries), wrong on tissue, where such genes are weakly expressed (kidney whole cells: 1.8 times the true background removed, 2026-11-18)
     superpose: bool = False  # a cluster (or sub-cluster) that is a larger cluster plus background-like RNA takes that cluster's silent genes. Off: it cleans the 150 dirty cells of a BD cell-line mixture (+4 points) and merges true cell types in tissue (kidney: up to 2.1 times the true background removed; a xenograft lost 11 points, 2026-11-18)
     factor_budget: bool = True  # ... and that multiple is the gene's background level in every cell (False: only the silent sets use it)
+    factor_up: float = -1.0  # with silent_factor_max above 1: the largest multiple above the fit that is accepted (negative: silent_factor_max; 1.0: only levels below the fit, which cannot add removal)
+    amount_rule: str = "ridge"  # how the amount of background is read from the candidate silent pairs: "ridge" (lowest peak, up to 0.4.1) or "likelihood" (lower edge, two-part likelihood, 0.5.0)
+    amount_max: float = 1.25  # ... the likelihood rule can raise the fitted amount by at most this factor (1.0: it can only lower it)
+    amount_shape: float = 0.0  # ... spread of the background of single genes around the fit, as a negative binomial shape (0: Poisson)
+    factor_breadth: float = 0.0  # ... and a level above the fit needs the agreement of this share of the gene's candidate clusters, three at least (0: two clusters, the first version)
+    silent_soft: bool = False  # 0.5.0: a gene too rare to test by its level gets a probability of being silent in a cluster (Bayes factor of background alone against low expression), and the model scales its expression there by 1 - probability. False: the tail test, yes or no
+    soft_slab: float = 0.5  # ... low expression = exponential with mean soft_slab x 0.2 x the gene's rate in the cluster that expresses it most
+    soft_shape: float = 0.0  # ... background alone is Poisson (0), or negative binomial with this shape for a level that differs from gene to gene (5 = the measured spread of 0.6 to 1.8)
+    soft_prior: float = -1.0  # ... share of silent pairs: fitted per cluster (negative), or this value
+    silent_tail: float = 0.05  # a gene too rare to test by its level is silent in a cluster when its counts there are inside the lower 1 - silent_tail of what background alone gives. 0.05 calls a gene silent unless background is refuted; 0.5 only when it has no more counts than background explains
     splice_shift: float = 0.0  # logit shift of the unspliced share from the empty partitions to background inside cells (negative: fitted on the count-silent genes, the first version)
     doublet_match: float = 0.5  # a cell with far more counts on its cluster's silent genes than background explains is left alone when those counts match the background profile less than this (0: never, as in 0.3.1)
     doublet_share_max: float = 0.2  # ... or when more than this share of its counts is on those genes (1: no limit)
@@ -99,17 +117,32 @@ class Config:
     max_barcodes: int = 250_000
     # output
     estimator: str = "gene"  # gene | budget | sample | map | expected
+    kappa_anchor: float = 0.01  # default from 0.5.0 (0 = the calibration of 0.4.1): weak pull of the constant ambient amount toward the empty-droplet level in the silent-gene fit, as a share of the fitted counts. It settles the split between the constant and the depth-proportional part where the data cannot (cells with a narrow range of depth). Keep it weak: 0.01 moves a split that the data fix by under 0.1, 0.1 moves it by 0.2 to 1.0 (tests/test_anchor.py). A pool where the cluster-by-cluster reading (calib_envelope) applies keeps the fit without the pull
+    calib_depth_retry: bool = True  # default from 0.5.0: no silent-gene estimate, so try again with larger starting amounts of the depth-proportional background
+    budget_scope: str = "library"  # 0.5.0, with the gene estimator: "library" (a gene has one budget for the whole library; its counts come from the cells where background is most probable, which are the cell types that do not express it) or "cluster" (every cluster of cells gives up its own expected background of the gene: thinning.scoped_budget)
     # False-positive budget of the gene estimator, the same idea as CellBender's --fpr (whose default is 0.01).
     # 0 removes the expected background only. 0.005 was chosen on the first benchmark (seven 10x human + mouse
     # mixtures), where it gave the same native loss as CellBender; 0.01 matched CellBender's removal but lost more.
     fpr: float = 0.003  # false-positive budget: extra removal allowed per gene as a share of its native counts. 0.3% is where same-species removal equals its expected value on the 15 development mixtures with 0.4.0 (1.00 by the benchmark's extrapolation, 1.02 with the split measured inside cells; 0.4% gave 1.08 and 1.10 once the swapped fraction was read from gene contrast, 2026-11-18). 0.4% was the value for 0.3.0 to 0.3.2.
     fpr_background_cap: float = -1.0  # a gene's false-positive allowance is at most this share of its expected background (negative: no limit, the default; 0.2 was tested for 0.3.2 and under-cleaned BD Rhapsody)
+    # A gene gives up at most gene_limit times the background the called cells can hold of it, plus gene_limit_sd standard
+    # deviations of that number. It is for rare genes (thinning._limited, gene_limit_below). 0: no limit, as up to 0.4.0rc3.
+    gene_limit: float = 2.0
+    gene_limit_sd: float = 2.0
+    gene_limit_below: float = 10.0  # the limit holds only for genes with less expected background than this many counts; with more, the gene's own counts decide (0: every gene). On a split-pool mixture whose calibrated amounts are too low by a factor of three the limit held back common genes, and cross-species removal fell from 89 to 75%; the other 14 development mixtures do not change (2026-12-26)
     swap_start: float = 2e-4  # starting value of the swapped fraction in the silent-gene fit (negative: the learned value, as before 0.3.2)
     silent_wide_level: float = -1.0  # the wider silent set is tested against this multiple of the fitted background (negative: the ridge level, the default; 1.0 was tested for 0.3.2 and lost removal on Parse)
     strength: float = 1.0
     cell_prob_cutoff: float = 0.5
+    call_test: bool = False  # 0.5.0: below the depth where barcodes are surely cells, a barcode is a cell only when its gene mix differs from the background's toward one of the library's cell types (calls.py). False: the model's posterior alone
+    call_z: float = 5.0  # ... by at least this many units of the spread that the surely empty barcodes show
+    call_alpha: float = 1e-3  # ... and by more than all but this share of the surely empty barcodes
+    call_share: float = 0.25  # ... and the cell type holds at least this share of the barcode's counts
+    call_size: float = 0.1  # ... and those counts are at least this share of the cell type's median depth (0: no size rule; fragments of cells then stay)
+    call_ratio_max: float = 5.0  # ... per-gene ratio of cell type over background, held inside this factor either way
     keep_non_cells: bool = False
-    device: str = "auto"
+    device: str = "auto"  # auto: a CUDA GPU, else Apple's GPU ("mps"), else the CPU
+    train_backend: str = "auto"  # which library runs the two training phases: "torch", "mlx" (Apple silicon only; mlx_fit.py), or auto: MLX on Apple's GPU when the mlx package is installed, PyTorch everywhere else. Calibration and output are PyTorch either way.
 
 
 def pick_device(name: str = "auto") -> torch.device:
@@ -122,6 +155,60 @@ def pick_device(name: str = "auto") -> torch.device:
     return torch.device("cpu")
 
 
+def pick_train_backend(name: str, device, likelihood: str = "multinomial") -> str:
+    """The library that runs the two training phases: "torch" or "mlx".
+
+    auto chooses MLX on Apple's GPU when the mlx package is installed and the likelihood is one
+    mlx_fit.py has (multinomial). On an M5 Max the first training phase of seven benchmark
+    libraries was 1.65 to 2.0 times shorter with MLX than with PyTorch's Metal backend (the whole
+    run 1.35 to 1.55 times), with the same truth scores. Every other device trains with PyTorch."""
+    if name not in ("auto", "torch", "mlx"):
+        raise ValueError(f"train_backend must be auto, torch or mlx, not {name!r}")
+    if name != "auto":
+        return name
+    if torch.device(device).type != "mps" or likelihood != "multinomial":
+        return "torch"
+    try:
+        import mlx.core  # noqa: F401
+    except ImportError:
+        return "torch"
+    return "mlx"
+
+
+_PEAK_MPS = [0]  # highest Metal allocation seen so far, in bytes (Metal keeps no peak of its own; see _note_memory)
+
+
+def _note_memory(device):
+    """Apple's GPU: remember the highest driver allocation seen. Called once per epoch and per stage."""
+    if device.type == "mps":
+        _PEAK_MPS[0] = max(_PEAK_MPS[0], int(torch.mps.driver_allocated_memory()))
+
+
+def _gpu_name(device) -> str:
+    if device.type == "cuda":
+        return torch.cuda.get_device_name(device)
+    if device.type == "mps":
+        try:
+            chip = subprocess.run(["/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, timeout=5).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            chip = ""
+        return f"{chip or 'Apple silicon'} GPU (Metal)"
+    return str(device)
+
+
+def _mlx_peak_gb() -> float:
+    from .mlx_fit import peak_memory_gb
+
+    return peak_memory_gb()
+
+
+def _free_cache(device):
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+    elif device.type == "mps":
+        torch.mps.empty_cache()
+
+
 class _Timer:
     def __init__(self, device):
         self.device, self.t0, self.marks = device, time.perf_counter(), {}
@@ -129,9 +216,28 @@ class _Timer:
     def mark(self, name):
         if self.device.type == "cuda":
             torch.cuda.synchronize(self.device)
+        elif self.device.type == "mps":
+            torch.mps.synchronize()
+            _note_memory(self.device)
         now = time.perf_counter()
         self.marks[name] = round(now - self.t0, 3)
         self.t0 = now
+
+
+def _clip_grad_norm(params, max_norm: float, device) -> None:
+    """torch.nn.utils.clip_grad_norm_ over all gradients together.
+
+    On Apple's GPU the library call takes about 40 ms per step for this network (it is 2 ms on
+    CUDA), which is more than the forward and backward pass together. There the same rule is
+    applied with one sum of squares per gradient. Every other device keeps the library call."""
+    if device.type != "mps":
+        torch.nn.utils.clip_grad_norm_(params, max_norm)
+        return
+    grads = [q.grad for q in params if q.grad is not None]
+    total = torch.sqrt(sum((g * g).sum() for g in grads))
+    coef = torch.clamp(max_norm / (total + 1e-6), max=1.0)
+    for g in grads:
+        g.mul_(coef)
 
 
 def fit(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Config, log=print, phase: str = "main") -> dict:
@@ -139,6 +245,10 @@ def fit(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Config, 
     (set from the exclusion bound), no KL warm-up, and no early stopping: with s raised the
     decoder has to give the background back, which barely moves the validation objective, so
     a plateau rule stops it after a few epochs with the job half done."""
+    if pick_train_backend(cfg.train_backend, csr.device, model.likelihood) == "mlx":
+        from .mlx_fit import fit_mlx
+
+        return fit_mlx(model, csr, unit, pool, prior_logit, cfg, log, phase)
     calibrated = phase == "calibrated"
     device = csr.device
     n = csr.shape[0]
@@ -198,12 +308,13 @@ def fit(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Config, 
             loss = (-out.elbo.mean() - model.global_logprior() / n) * scale - cfg.bg_reward * model.s().mean()
             opt.zero_grad(set_to_none=True)
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 10.0)
+            _clip_grad_norm(list(model.parameters()), 10.0, device)
             opt.step()
             sched.step()
             step += 1
             run += float(loss.detach())
         tr = run / steps_per_epoch
+        _note_memory(device)
         va = evaluate(val_idx) if n_val else tr
         s_now = float(model.s().detach().mean())
         s_hist.append(s_now)
@@ -249,6 +360,13 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
         x, nz = csr.dense(b)
         post = model.posterior(x, nz, unit[b], pool[b], prior_logit[b], model.lk(b), model.sc(b))
         z[b], prob[b], tot[b] = post.z, post.cell_prob, post.N
+    # The statistics from here on sum counts in float64. Apple's GPU has none (sparse.f64_device), so
+    # there they run on the CPU and only what the model needs afterwards goes back to the GPU (mdev).
+    mdev, device = device, f64_device(device)
+    if device != mdev:
+        _note_memory(mdev)
+        csr, z, prob, tot, unit, pool = csr.on(device), z.to(device), prob.to(device), tot.to(device), unit.to(device), pool.to(device)
+        u = u.to(device) if u is not None else None
     rows = torch.nonzero((prob >= cfg.cell_prob_cutoff) & (tot >= cell_threshold), as_tuple=True)[0]
     if cfg.calib_embedding == "pca" and rows.numel() >= 50:
         from .multires import pca_embedding
@@ -256,8 +374,8 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
         # Clusters from the counts themselves: the latent space differs between two runs on a GPU, and on
         # libraries with few testable genes the estimate moved with it.
         z = pca_embedding(csr, rows, torch.arange(n, device=device), seed=cfg.seed)
-    learned = model.s().detach().clone()
-    e_now, soup_now, chibar_now = model.e().detach(), torch.exp(model.log_soup), torch.exp(model.log_chibar)
+    learned = model.s().detach().clone().to(device)
+    e_now, soup_now, chibar_now = model.e().detach().to(device), torch.exp(model.log_soup).to(device), torch.exp(model.log_chibar).to(device)
     splice = None
     if u is not None and cfg.splice and cfg.silent_tree:
         bg = torch.nonzero(prob < cfg.cell_prob_cutoff, as_tuple=True)[0]
@@ -266,7 +384,7 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
         csr, rows, z[rows], tot[rows], unit[rows], pool[rows], e_now, soup_now, chibar_now, learned, splice=splice,
         n_clusters=cfg.calib_clusters, s_max=max(model.s_max, cfg.swap_cap) if cfg.swap_contrast else model.s_max, seed=cfg.seed, broad=cfg.silent_broad, retry=cfg.calib_retry, seeds=cfg.calib_seeds, s_start=cfg.swap_start, wide_level=cfg.silent_wide_level, ridge_max=cfg.calib_ridge_max,
         tree=cfg.silent_tree, tree_children=cfg.tree_children, tree_min_cells=cfg.tree_min_cells, tree_peel=cfg.tree_peel, tree_carriers=cfg.tree_carriers,
-        swap_contrast=cfg.swap_contrast, swap_gate=cfg.swap_gate, fixed_candidates=cfg.calib_fixed_candidates, cross_check=cfg.calib_cross_check, factor_max=cfg.silent_factor_max,
+        swap_contrast=cfg.swap_contrast, swap_gate=cfg.swap_gate, fixed_candidates=cfg.calib_fixed_candidates, depth_starts=(1.0, 5.0) if cfg.calib_depth_retry else (), kappa_anchor=cfg.kappa_anchor, envelope_max_spread=cfg.calib_envelope_max_spread, amount_rule=cfg.amount_rule, amount_max=cfg.amount_max, amount_shape=cfg.amount_shape, cross_check=cfg.calib_cross_check, envelope=cfg.calib_envelope, envelope_share=cfg.calib_envelope_share, envelope_floor=cfg.calib_envelope_floor, envelope_trigger=cfg.calib_envelope_trigger, envelope_rule=cfg.calib_envelope_rule, factor_max=cfg.silent_factor_max, factor_up=cfg.factor_up, factor_breadth=cfg.factor_breadth, broad_tail=cfg.silent_tail, soft=cfg.silent_soft, soft_slab=cfg.soft_slab, soft_shape=cfg.soft_shape, soft_prior=cfg.soft_prior,
         superpose=cfg.superpose, superpose_share=cfg.doublet_share_max if cfg.doublet_share_max < 1 else 0.2, superpose_match=cfg.doublet_match if cfg.doublet_match > 0 else 0.5,
     )
     model.log_phi = None
@@ -299,7 +417,7 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
             if cfg.factor_budget:
                 if model.log_phi is None:
                     model.log_phi = torch.zeros_like(model.log_chibar)
-                model.log_phi[p_] = torch.log(phi.to(model.log_chibar.dtype))
+                model.log_phi[p_] = torch.log(phi.to(model.log_chibar.dtype)).to(mdev)
         m, per_cell[str(p_)], exc, mt = cell_multipliers(csr, sel, z[sel], tot[sel], unit[sel], e_now, soup_p, chibar_p, st, called, cluster_test=cfg.cluster_match > 0)
         kappa_cell[sel] = m
         excess[sel] = exc
@@ -322,7 +440,7 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
     sparing = cfg.spare_doublets or cfg.doublet_match > 0 or cfg.doublet_share_max < 1 or cfg.cluster_match > 0
     doublet_like = spared if sparing else excess
     if per_cell:
-        model.cell_log_kappa = torch.log(kappa_cell.clamp_min(1e-3))
+        model.cell_log_kappa = torch.log(kappa_cell.clamp_min(1e-3)).to(mdev)
     # Exclusion constraint (cfg.mask_silent): hand the model each cluster's silent genes.
     if cfg.mask_silent and any(st is not None for st in states):
         rows_, offset = [], 0
@@ -333,11 +451,14 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
             sel = torch.nonzero((pool == p_) & (prob >= cfg.cell_prob_cutoff) & ~spared, as_tuple=True)[0]
             if sel.numel():
                 cluster[sel] = torch.cdist(z[sel].double(), st["centres"]).argmin(1) + offset
-            rows_.append(st.get("mask_strip", st.get("mask_broad", st["mask"])))
+            if "mask_soft" in st:  # a probability w of being silent: the penalty on the log expression is -log(1 - w), 30 at most, stored in units of 30
+                rows_.append((-torch.log1p(-st["mask_soft"].double().clamp(0.0, 1.0 - 1e-13)) / 30.0).clamp(0.0, 1.0).to(torch.float32))
+            else:
+                rows_.append(st.get("mask_strip", st.get("mask_broad", st["mask"])).to(torch.float32))
             offset += st["mask"].shape[0]
-        mask = torch.cat(rows_ + [torch.zeros(1, rows_[0].shape[1], dtype=torch.bool, device=device)]).to(torch.float32)
+        mask = torch.cat(rows_ + [torch.zeros(1, rows_[0].shape[1], dtype=torch.float32, device=device)])
         cluster[cluster < 0] = offset  # the empty last row
-        model.silent_mask, model.cell_cluster = mask, cluster
+        model.silent_mask, model.cell_cluster = mask.to(mdev), cluster.to(mdev)
         per_cell["masked_cells"] = int((cluster < offset).sum())
         per_cell["silent_excess_cells"] = int(excess.sum())
         per_cell["doublet_like_cells"] = int(spared.sum())
@@ -353,7 +474,7 @@ def calibrate_background(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_log
             if st is not None and "splice" in st:
                 for key in prof:
                     prof[key][p_] = st["splice"][key].to(prof[key].dtype)
-        model.splice_prof = prof
+        model.splice_prof = {key: t.to(mdev) for key, t in prof.items()}
     return {"applied": any(v is not None for v in kappa), "per_cell": per_cell,
             "swap_learned": [float(v) for v in learned.cpu()], "swap_estimate": swap, "kappa_estimate": kappa,
             "kappa_used": [float(v) for v in new_k.cpu()], "swap_used": [float(v) for v in model.s().detach().cpu()],
@@ -365,20 +486,41 @@ def posterior_drift(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, c
     """Per pool: summed posterior ambient multiplier of the confident cells over the summed prior mean."""
     device, n = csr.device, csr.shape[0]
     n_pools = model.log_kappa.numel()
-    num = torch.zeros(n_pools, device=device, dtype=torch.float64)
-    den = torch.zeros(n_pools, device=device, dtype=torch.float64)
+    sdev = f64_device(device)  # the CPU on Apple's GPU, which has no float64
+    num = torch.zeros(n_pools, device=sdev, dtype=torch.float64)
+    den = torch.zeros(n_pools, device=sdev, dtype=torch.float64)
     for i in range(0, n, 4096):
         b = torch.arange(i, min(i + 4096, n), device=device)
         x, nz = csr.dense(b)
         post = model.posterior(x, nz, unit[b], pool[b], prior_logit[b], model.lk(b), model.sc(b))
-        ok = ((post.cell_prob >= cfg.cell_prob_cutoff) & (post.N >= cell_threshold)).double()
+        ok = ((post.cell_prob >= cfg.cell_prob_cutoff) & (post.N >= cell_threshold)).to(sdev).double()
         prior = torch.exp(model.lk(b)) if model.cell_log_kappa is not None else torch.exp(model.log_kappa[pool[b]])
-        num.index_add_(0, pool[b], ok * post.eps.double())
-        den.index_add_(0, pool[b], ok * prior.double())
-    return (num / den.clamp_min(1e-9)).clamp(0.5, 1.5).to(torch.float32)
+        num.index_add_(0, pool[b].to(sdev), ok * post.eps.to(sdev).double())
+        den.index_add_(0, pool[b].to(sdev), ok * prior.to(sdev).double())
+    return (num / den.clamp_min(1e-9)).clamp(0.5, 1.5).to(torch.float32).to(device)
 
 
 @torch.no_grad()
+@torch.no_grad()
+def _gene_limit(model: GlymphNet, cells, totals, eps, unit, pool, cfg: Config):
+    """Most background counts the given cells can hold, per gene: the calibrated amounts times the background profiles."""
+    if cfg.gene_limit <= 0 or cells.numel() == 0:
+        return None
+    dev = f64_device(cells.device)
+    amb = (eps[cells] * model.e()[unit[cells]]).to(dev).double()
+    swp = (model.s()[pool[cells]] * totals[cells]).to(dev).double()
+    soup, chibar = torch.exp(model.log_soup).to(dev).double(), torch.exp(model.log_chibar).to(dev).double()
+    U, P = soup.shape[0], chibar.shape[0]
+    M = torch.zeros(soup.shape[1], device=dev, dtype=torch.float64)
+    a = torch.zeros(P * U, device=dev, dtype=torch.float64).index_add_(0, (pool[cells] * U + unit[cells]).to(dev), amb).view(P, U)
+    b = torch.zeros(P, device=dev, dtype=torch.float64).index_add_(0, pool[cells].to(dev), swp)
+    for p in range(P):
+        m = a[p] @ soup + b[p] * chibar[p]
+        M += m if model.log_phi is None else m * torch.exp(model.log_phi[p]).to(dev).double()
+    lim = cfg.gene_limit * M + cfg.gene_limit_sd * torch.sqrt(M)
+    return torch.where(M < cfg.gene_limit_below, lim, torch.full_like(lim, float("inf"))) if cfg.gene_limit_below > 0 else lim
+
+
 def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Config, cell_threshold: float = 0.0, u=None) -> dict:
     """Posterior pass and thinning. Returns the new data vector in the CSR's own order."""
     device, n = csr.device, csr.shape[0]
@@ -396,6 +538,8 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
         x, nz = csr.dense(b)
         r, c_, v, pos = nz
         post = model.posterior(x, nz, unit[b], pool[b], prior_logit[b], model.lk(b), model.sc(b))
+        if getattr(model, "call_veto", None) is not None:
+            post.cell_prob = torch.where(model.call_veto[b].to(post.cell_prob.device), torch.zeros_like(post.cell_prob), post.cell_prob)
         share = post.share_amb + post.share_swp
         if sprof is not None:
             # each entry's background share, updated by how many of its molecules are unspliced (splice.py)
@@ -434,18 +578,26 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
         removed = torch.zeros(n, device=device)
         groups = (is_cell & (totals >= cell_threshold), is_cell & (totals < cell_threshold))
         cap = cfg.fpr_background_cap if cfg.fpr_background_cap >= 0 else None
+        scope, n_scopes = None, 0
+        if cfg.budget_scope == "cluster" and getattr(model, "cell_cluster", None) is not None:
+            scope = model.cell_cluster.to(device).long()
+            n_scopes = int(scope.max()) + 1
         if csr.data.numel() <= 2 * cfg.cell_totals_max_entries:
             row = torch.repeat_interleave(torch.arange(n, device=device), lens)
             for group in groups:
+                limit = _gene_limit(model, torch.nonzero(group, as_tuple=True)[0], totals, cols["eps"], unit, pool, cfg)
                 idx = torch.nonzero(group[row], as_tuple=True)[0]
                 if idx.numel() == 0:
                     continue
                 v = csr.data[idx]
                 g = csr.indices[idx].long()
-                if cfg.keep_cell_totals and idx.numel() <= cfg.cell_totals_max_entries:
-                    m = gene_cell_budget(g, row[idx], v, share_all[idx], csr.shape[1], n, cfg.strength, cfg.fpr, cap=cap)
+                if scope is not None:
+                    m = scoped_budget(g, scope[row[idx]], row[idx], v, share_all[idx], csr.shape[1], n_scopes, n, cfg.strength, cfg.fpr, cap=cap, limit=limit,
+                                      cell_totals=cfg.keep_cell_totals and idx.numel() <= cfg.cell_totals_max_entries)
+                elif cfg.keep_cell_totals and idx.numel() <= cfg.cell_totals_max_entries:
+                    m = gene_cell_budget(g, row[idx], v, share_all[idx], csr.shape[1], n, cfg.strength, cfg.fpr, cap=cap, limit=limit)
                 else:
-                    m = gene_budget_blocked(g, v, share_all[idx], csr.shape[1], cfg.strength, cfg.fpr, cap=cap)
+                    m = gene_budget_blocked(g, v, share_all[idx], csr.shape[1], cfg.strength, cfg.fpr, cap=cap, limit=limit)
                 new_data[idx] = v - m  # entries of non-cell barcodes stay at zero: all background
                 removed.index_add_(0, row[idx], m)
         else:
@@ -457,6 +609,7 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
             code[groups[1]] = 2
             entry_code = torch.repeat_interleave(code, lens)
             del code
+            limits = {w: _gene_limit(model, torch.nonzero(gr, as_tuple=True)[0], totals, cols["eps"], unit, pool, cfg) for w, gr in zip((1, 2), groups)}
             edges, acc = [0], 0
             for j, cnt in enumerate(csr.col_nnz.tolist()):
                 if acc > 0 and acc + cnt > 20_000_000:
@@ -470,17 +623,24 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
                     idx = torch.nonzero(in_block & (entry_code == which), as_tuple=True)[0]
                     if idx.numel() == 0:
                         continue
+                    lim = None if limits[which] is None else limits[which][g0:g1]
                     v, g, sh = csr.data[idx], csr.indices[idx].long() - g0, share_all[idx]
+                    if scope is not None:
+                        rr = torch.searchsorted(csr.indptr, idx, right=True) - 1
+                        one = lambda d: scoped_budget(g.to(d), scope[rr].to(d), rr.to(d), v.to(d), sh.to(d), g1 - g0, n_scopes, n, cfg.strength, cfg.fpr, cap=cap, limit=lim, cell_totals=False).to(device)
+                    else:
+                        one = lambda d: gene_budget(g.to(d), v.to(d), sh.to(d), g1 - g0, cfg.strength, cfg.fpr, cap=cap, limit=lim).to(device)
                     try:
-                        m = gene_budget(g, v, sh, g1 - g0, cfg.strength, cfg.fpr, cap=cap)
+                        m = one(device)
                     except torch.OutOfMemoryError:
-                        torch.cuda.empty_cache()
-                        m = gene_budget(g.cpu(), v.cpu(), sh.cpu(), g1 - g0, cfg.strength, cfg.fpr, cap=cap).to(device)
+                        _free_cache(device)
+                        m = one(torch.device("cpu"))
                     new_data[idx] = v - m
                     removed.index_add_(0, torch.searchsorted(csr.indptr, idx, right=True) - 1, m)
                     del idx, v, g, sh, m
                 del in_block
         cols["removed"] = torch.where(is_cell, removed, totals)
+    _note_memory(device)
     out = {k: t.cpu().numpy() for k, t in cols.items()}
     dl = getattr(model, "doublet_like", None)
     out["doublet_like"] = dl.cpu().numpy() if dl is not None else np.zeros(n, dtype=bool)
@@ -535,6 +695,12 @@ def remove_background(
         torch.backends.cudnn.allow_tf32 = True
         torch.empty(1, device=device)  # create the CUDA context; the stats call fails without one
         torch.cuda.reset_peak_memory_stats(device)
+    _PEAK_MPS[0] = 0
+    backend = pick_train_backend(cfg.train_backend, device, cfg.likelihood)
+    if backend == "mlx":
+        import mlx.core as mx
+
+        mx.reset_peak_memory()
 
     X = sp.csr_matrix(adata.X)
     unit = adata.obs[unit_key].to_numpy() if unit_key else None
@@ -544,6 +710,9 @@ def remove_background(
         X, unit, pool, calls, cfg.expected_cells, cfg.empty_level, cfg.low_count, cfg.max_barcodes, seed=cfg.seed
     )
     log(f"[glymph] priors: {pri.diagnostics}")
+    for w in pri.diagnostics["warnings"]:
+        warnings.warn(w, stacklevel=2)
+        log(f"[glymph] WARNING: {w}")
     timer.mark("priors_s")
 
     Xa = X[pri.analyzed][:, pri.genes].tocsr()
@@ -593,7 +762,9 @@ def remove_background(
     calib = {"applied": False}
     t_cell = float(pri.diagnostics.get("confident_threshold", pri.diagnostics["cell_threshold"]))
     if cfg.calibrate_swap:
+        t_stats = time.perf_counter()
         calib = calibrate_background(model, csr, unit_t, pool_t, prior_t, t_cell, cfg, u=u_t)
+        t_stats = time.perf_counter() - t_stats  # the silent-gene statistics alone; calibrate_s below also holds the second training phase
         fmt = lambda xs: [None if v is None else round(v, 4) for v in xs]  # noqa: E731
         log(f"[glymph] background budget from silent genes: ambient multiplier {fmt(calib['kappa_estimate'])}, "
             f"swapped fraction {fmt(calib['swap_estimate'])} (learned {fmt(calib['swap_learned'])})")
@@ -615,6 +786,14 @@ def remove_background(
             train["matched"] = fit(model, csr, unit_t, pool_t, prior_t, cfg, log, phase="calibrated")
             calib["posterior_over_calibrated_after"] = [float(v) for v in (posterior_drift(model, csr, unit_t, pool_t, prior_t, t_cell, cfg) * drift).cpu()]
     timer.mark("calibrate_s")
+    if cfg.calibrate_swap:
+        timer.marks["calibrate_stats_s"] = round(t_stats, 3)  # part of calibrate_s, not an extra stage
+    model.call_veto = None
+    if cfg.call_test:
+        from .calls import composition_veto
+
+        model.call_veto, calib["call_test"] = composition_veto(model, csr, unit_t, pool_t, prior_t, t_cell, cfg)
+        log(f"[glymph] cell calls below the confident depth, by gene mix: {calib['call_test']}")
     res = denoise(model, csr, unit_t, pool_t, prior_t, cfg, t_cell, u=u_t)
     timer.mark("denoise_s")
 
@@ -652,8 +831,12 @@ def remove_background(
     report = {
         "version": __version__,
         "device": str(device),
-        "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else str(device),
-        "peak_gpu_mem_gb": round(torch.cuda.max_memory_allocated(device) / 1e9, 3) if device.type == "cuda" else 0.0,
+        "gpu": _gpu_name(device),
+        # CUDA: the allocator's own peak. Apple's GPU: the highest Metal allocation seen at the end of an epoch or a stage
+        # (Metal keeps no peak), so a short spike inside a stage is not in it.
+        "peak_gpu_mem_gb": round(torch.cuda.max_memory_allocated(device) / 1e9, 3) if device.type == "cuda" else round(_PEAK_MPS[0] / 1e9, 3),
+        "train_backend": backend,  # the library that ran the two training phases
+        "peak_mlx_mem_gb": _mlx_peak_gb() if backend == "mlx" else 0.0,  # MLX's own peak, over the two training phases
         "timings": timer.marks,
         "n_cells": int(is_cell.sum()),
         "e_unit": {n: float(v) for n, v in zip(pri.unit_names, model.e().detach().cpu().numpy())},

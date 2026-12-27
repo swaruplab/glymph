@@ -51,8 +51,18 @@ def test_large_output_path_matches_single_pass():
     class Post:
         pass
 
+    prof = torch.from_numpy(rng.dirichlet(np.ones(X.shape[1]), 2)).float()
+
     class Fake:
         cell_log_kappa = None
+        log_phi = None
+        log_soup, log_chibar = torch.log(prof[:1]), torch.log(prof[1:])
+
+        def e(self):
+            return torch.tensor([20.0])
+
+        def s(self):
+            return torch.tensor([0.01])
 
         def lk(self, b):
             return None
@@ -74,7 +84,11 @@ def test_large_output_path_matches_single_pass():
     cfg.keep_cell_totals = False
     zeros = torch.zeros(n, dtype=torch.long)
     thr = float(np.median(np.asarray(X.sum(1)).ravel()))
+    cfg.gene_limit = 0.0
+    free = api.denoise(Fake(), csr, zeros, zeros, torch.zeros(n), cfg, cell_threshold=thr)
+    cfg.gene_limit = 1.0
     ref = api.denoise(Fake(), csr, zeros, zeros, torch.zeros(n), cfg, cell_threshold=thr)
+    assert ref["removed"].sum() < free["removed"].sum()  # the limit acts in this library, on both paths
     cfg.cell_totals_max_entries = 0  # forces the block-wise path
     big = api.denoise(Fake(), csr, zeros, zeros, torch.zeros(n), cfg, cell_threshold=thr)
     assert np.array_equal(ref["data"], big["data"])
@@ -104,9 +118,45 @@ def test_allowance_capped_by_background():
         assert bool((capped <= v).all()) and bool((capped >= 0).all()) and bool((capped == torch.round(capped)).all())
 
 
+def test_gene_limit():
+    """A gene never gives up more than its limit, and a gene below its limit is not touched by it."""
+    from glymph.thinning import gene_budget, gene_budget_blocked, gene_cell_budget
+
+    rng = np.random.default_rng(11)
+    n, G = 6000, 40
+    g = torch.from_numpy(rng.integers(0, G, n))
+    r = torch.from_numpy(rng.integers(0, 300, n))
+    v = torch.from_numpy(rng.integers(1, 5, n).astype(np.float32))
+    p = torch.from_numpy((rng.random(n) * 0.5).astype(np.float32))
+    limit = torch.full((G,), 1e9, dtype=torch.float64)
+    limit[:5] = 3.0
+    total = lambda m: torch.zeros(G, dtype=torch.float64).index_add_(0, g, m.double())  # noqa: E731
+    free, kept = total(gene_budget(g, v, p, G)), total(gene_budget(g, v, p, G, limit=limit))
+    assert bool((free[:5] > 3).all()) and bool((kept[:5] <= 3).all()) and torch.equal(kept[5:], free[5:])
+    assert torch.equal(kept, total(gene_budget_blocked(g, v, p, G, max_entries=500, limit=limit)))
+    assert bool((total(gene_cell_budget(g, r, v, p, G, 300, limit=limit))[:5] <= 3).all())
+
+
 if __name__ == "__main__":
     test_chunked_sums_match_dense()
     test_take_returns_long_columns()
     test_large_output_path_matches_single_pass()
     test_allowance_capped_by_background()
     print("large-library paths and capped allowance: ok")
+
+
+def test_gene_limit_leaves_common_genes_to_their_own_counts():
+    from glymph import api
+
+    class M:
+        log_phi = None
+        log_soup = torch.log(torch.tensor([[0.001, 0.999]]))
+        log_chibar = torch.log(torch.tensor([[0.5, 0.5]]))
+        e = staticmethod(lambda: torch.tensor([10.0]))
+        s = staticmethod(lambda: torch.tensor([0.0]))
+
+    z = torch.zeros(100, dtype=torch.long)
+    lim = api._gene_limit(M(), torch.arange(100), torch.full((100,), 1000.0), torch.ones(100), z, z, api.Config())
+    assert abs(float(lim[0]) - 4.0) < 0.01 and torch.isinf(lim[1])  # 1 count expected: 2 * 1 + 2 * 1; 999 expected: no limit
+    every = api._gene_limit(M(), torch.arange(100), torch.full((100,), 1000.0), torch.ones(100), z, z, api.Config(gene_limit_below=0.0))
+    assert torch.isfinite(every).all()

@@ -1,0 +1,35 @@
+name	source	args
+pbmc_base	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 
+pbmc_f02	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --f 0.02
+pbmc_f05	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --f 0.05
+pbmc_f20	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --f 0.20
+pbmc_f40	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --f 0.40
+pbmc_in0	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --sigma-in 0
+pbmc_in8	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --sigma-in 0.8
+pbmc_weak0	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --weak 0
+pbmc_weak1	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --weak 1
+pbmc_const	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --const 0.5
+pbmc_depth	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --const 0
+pbmc_swap3	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --swap 0.03
+pbmc_cap05	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --capture 0.5
+pbmc_cap2	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --capture 2
+pbmc_n1k	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --n-cells 1000
+pbmc_seed1	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --seed 1
+pbmc_seed2	bd_pbmc_Donor1855	--const 1.0 --mt-boost 2 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --seed 2
+pfc_base	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 
+pfc_f02	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --f 0.02
+pfc_f05	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --f 0.05
+pfc_f20	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --f 0.20
+pfc_f40	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --f 0.40
+pfc_in0	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --sigma-in 0
+pfc_in8	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --sigma-in 0.8
+pfc_weak0	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --weak 0
+pfc_weak1	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --weak 1
+pfc_const	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --const 1.0
+pfc_depth	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --const 0
+pfc_swap3	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --swap 0.03
+pfc_cap05	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --capture 0.5
+pfc_cap2	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --capture 2
+pfc_n1k	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --n-cells 1000
+pfc_seed1	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --seed 1
+pfc_seed2	pfc_ga22	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 --seed 2

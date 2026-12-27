@@ -286,20 +286,27 @@ def _leftmost_peak(logu: torch.Tensor, bin_width: float = 0.1, lo: float = -2.0,
     return None, h
 
 
-def _poisson_plane(y, Z, w, theta, lo, hi, iters: int = 500, shrink=None):
+def _poisson_plane(y, Z, w, theta, lo, hi, iters: int = 500, shrink=None, anchor=None):
     """Weighted Poisson fit of y ~ Z @ theta with boxed non-negative coefficients (EM updates).
 
     shrink: optional per-coefficient penalty as a share of that column's total (an exponential
     prior). A few percent barely moves a coefficient the data pin down and decides between two
     coefficients the data cannot tell apart.
+    anchor: optional (strength, value), one entry per coefficient: a gamma prior with its mode at `value`
+    and the weight of `strength` times that column's total (pseudo-counts seen at the value). The sum of the
+    fitted counts stays with the data (within 0.5% at a strength of 0.01, 2% to 4% at 0.1 and above).
     """
     theta = torch.minimum(torch.maximum(theta, lo.clamp_min(1e-7)), hi)
     col = (w.unsqueeze(1) * Z).sum(0)
+    pull = torch.zeros_like(col)
+    if anchor is not None:
+        pull = anchor[0] * col
     if shrink is not None:
         col = col * (1.0 + shrink)
+    pull_at = pull * anchor[1] if anchor is not None else pull
     for _ in range(iters):
         mu = (Z @ theta).clamp_min(1e-12)
-        new = theta * ((w * y / mu).unsqueeze(1) * Z).sum(0) / col.clamp_min(1e-12)
+        new = (theta * ((w * y / mu).unsqueeze(1) * Z).sum(0) + pull_at) / (col + pull).clamp_min(1e-12)
         new = torch.where(col > 0, new, theta)
         new = torch.minimum(torch.maximum(new, lo.clamp_min(1e-7)), hi)
         done = bool(((new - theta).abs() <= 1e-4 * theta.clamp_min(1e-6)).all())
@@ -309,7 +316,7 @@ def _poisson_plane(y, Z, w, theta, lo, hi, iters: int = 500, shrink=None):
     return theta
 
 
-def _robust_plane(y, Z, lab, incl, theta, lo, hi, k, max_ratio: float = 1.5, shrink=None):
+def _robust_plane(y, Z, lab, incl, theta, lo, hi, k, max_ratio: float = 1.5, shrink=None, anchor=None):
     """Fit the plane to cells, ignoring cells and clusters that carry more than background.
 
     Cells: a cell whose silent-gene count is far above the fit (more than 2.5 times the expected
@@ -328,7 +335,7 @@ def _robust_plane(y, Z, lab, incl, theta, lo, hi, k, max_ratio: float = 1.5, shr
         yy, ZZ, ll = y[idx], Z[idx], lab[idx]
         w = torch.ones_like(yy)
         for _ in range(8):
-            theta = _poisson_plane(yy, ZZ, w, theta, lo, hi, shrink=shrink)
+            theta = _poisson_plane(yy, ZZ, w, theta, lo, hi, shrink=shrink, anchor=anchor)
             mu = (ZZ @ theta).clamp_min(1e-9)
             tail = torch.special.gammainc(yy.clamp_min(1e-6), mu)  # P(Poisson(mu) >= y) for y >= 1
             w_new = (~((yy > 2.5 * mu + 3.0) & (tail < 1e-3))).to(yy.dtype)
@@ -414,7 +421,248 @@ def _swap_shape(X, A, A2, D, cand_rate, on, theta, need, ridge_frac: float = 0.1
     return kd, sw, {"swap_share_of_depth_proportional": w, "swap_share_is_clear": bool(clear), "pairs_on_the_ridge_by_share": table}
 
 
-def silent_budget(
+def _lowest_group(values, weights, width: float = 0.1, share: float = 0.1, min_n: int = 2):
+    """Lowest group of values: from the bottom, the first value whose neighbours within width dex above it hold share of the weight.
+
+    The group needs min_n members: one cluster alone does not set an amount (on a Parse sublibrary with three or four
+    clusters a single one did, and the cross-species removal moved from 0.83 to 0.56 between two seeds).
+
+    Returns (weighted mean of the group, indices of its members), or (None, None).
+    """
+    order = torch.argsort(values)
+    v, w = values[order], weights[order]
+    tot = float(w.sum())
+    if tot <= 0:
+        return None, None
+    for i in range(v.numel()):
+        grp = (v >= v[i]) & (v <= float(v[i]) * 10.0**width + 1e-9)
+        if int(grp.sum()) >= min_n and float(w[grp].sum()) >= share * tot:
+            return float((v[grp] * w[grp]).sum() / w[grp].sum().clamp_min(1e-12)), order[grp]
+    return None, None
+
+
+def _cleanest_share(values, weights, share: float = 0.1):
+    """Mean of the lowest values that together hold `share` of the weight (the last one counts in part).
+
+    Expression only adds counts to a cluster's silent genes, so every cluster's amount is an upper bound and the
+    cleanest clusters are the lowest. Unlike _lowest_group it needs no group of neighbours: on a held-out brain lane
+    the one clean cluster held 9.2% of the cells and stood alone, and the group rule passed it over (2026-12-12).
+
+    Returns (mean, indices of the members), or (None, None).
+    """
+    order = torch.argsort(values)
+    v, w = values[order], weights[order]
+    tot = float(w.sum())
+    if tot <= 0:
+        return None, None
+    need, cum, num, members = share * tot, 0.0, 0.0, []
+    for i in range(v.numel()):
+        take = min(float(w[i]), need - cum)
+        if take <= 0:
+            break
+        num += float(v[i]) * take
+        cum += take
+        members.append(i)
+    if cum <= 0:
+        return None, None
+    return num / cum, order[torch.as_tensor(members, device=order.device)]
+
+
+@torch.no_grad()
+def _cluster_envelope(csr, rows_sel, lab, k, X, A, A2, D, cand, theta, level, d, u_sel, e, soup64, chi, n_ref, big,
+                      kappa_min, kappa_max, depth_max, ridge_frac: float = 0.1, share: float = 0.1, min_counts: float = 100.0, floor: float = 0.7,
+                      rule: str = "tenth", min_clusters: int = 8):
+    """The two ambient amounts read cluster by cluster (calib_envelope; the default from 0.4.0rc3).
+
+    The pooled fit asks one plane to pass through the silent genes of every cluster. In tissue with graded
+    expression (brain nuclei) the "silent" genes of most clusters are weakly expressed: their counts grow
+    with depth, the plane turns depth-proportional (the constant amount at its lower bound) and sits 1.5 to
+    1.8 times above genes named beforehand that neurons cannot express (2026-12-12, eight lanes).
+
+    Here the constant amount is the pooled one or at least `floor` of the empty-droplet level, and every
+    cluster has its own depth-proportional amount on top of it. The depth-proportional background is then
+    the amount of the cleanest clusters: expression only adds counts, so the cleanest clusters are the
+    lowest, and the background of the others cannot be larger at the same depth.
+
+    Rule "tenth" (the default, variant env6): the mean over the cleanest clusters that together hold `share`
+    of the cells (_cleanest_share). The reading needs `min_clusters` clusters: with three or four clusters
+    the lowest one is not a selection among many, and it moved the result between seeds.
+    Rule "group" (variant env5): the lowest group of two or more clusters within 0.1 dex that hold `share`
+    of the cells (_lowest_group). It passed over a single clean cluster on a held-out lane.
+
+    Result on eleven brain lanes, glutamatergic neurons, removed share over the truth from genes named
+    beforehand: 1.35 for 0.4.0rc2, 1.10 for "group", 1.01 for "tenth" (range 0.82 to 1.19). Known costs of
+    "tenth": kidney_nuc3 removes 0.85 of the genotype truth (0.4.0rc2: 1.0), and bd_hgmm_mix1 removes 0.89
+    of the cross-species counts (0.91 to 0.94).
+
+    Each cluster's silent genes are those around its own lowest peak against the pooled fit.
+    Returns None when too few clusters carry enough counts; otherwise the new amounts, the clusters that
+    set them and a record.
+    """
+    f64 = torch.float64
+    dev = X.device
+    B = theta[0] * A + theta[1] * A2 + theta[2] * D
+    rho = X / B.clamp_min(1e-12)
+    mask_e = torch.zeros_like(cand)
+    lev_c = {}
+    for c in torch.nonzero(cand.any(1), as_tuple=True)[0].tolist():
+        lc = None
+        if int(cand[c].sum()) >= 50:
+            lc, _ = _leftmost_peak(torch.log10(rho[c][cand[c]].clamp_min(1e-12)), frac=ridge_frac)
+        if lc is None:
+            lc = level
+        lev_c[c] = float(lc)
+        mask_e[c] = cand[c] & (rho[c] <= lc * 10.0**0.15)
+    mk = mask_e.to(f64)
+    y = csr.masked_row_sums(rows_sel, lab, mask_e)
+    a = e[u_sel].to(f64) * (soup64 @ mk.T)[u_sel, lab]
+    b = a * d / n_ref
+    off = theta[2] * d * (mk @ chi)[lab]
+    idx = torch.nonzero(mask_e.any(1)[lab] & (a > 0), as_tuple=True)[0]
+    if idx.numel() < 200 or float(y[idx].sum()) < 500.0:
+        return None
+    yy, aa, bb, oo, ll = y[idx], a[idx], b[idx], off[idx], lab[idx]
+
+    def zk():
+        return torch.zeros(k, dtype=f64, device=dev)
+
+    lowest = _cleanest_share if rule == "tenth" else _lowest_group
+
+    def solve(kap, w):
+        # for one constant amount, each cluster's depth-proportional amount (one concave problem per cluster, by bisection)
+        base = kap * aa + oo
+        lo_b = zk()
+        hi_b = zk().index_add_(0, ll, w * yy) / zk().index_add_(0, ll, w * bb).clamp_min(1e-12) + 1e-9
+        for _ in range(34):
+            mid = 0.5 * (lo_b + hi_b)
+            mu = (base + mid[ll] * bb).clamp_min(1e-12)
+            up = zk().index_add_(0, ll, w * bb * (yy / mu - 1.0)) > 0
+            lo_b, hi_b = torch.where(up, mid, lo_b), torch.where(up, hi_b, mid)
+        beta = 0.5 * (lo_b + hi_b)
+        mu = (base + beta[ll] * bb).clamp_min(1e-12)
+        return beta, mu, float((w * (yy * torch.log(mu) - mu)).sum())
+
+    # The constant amount. A droplet with a cell holds the same volume of the suspension as an empty one, so the plane
+    # starts close to the empty-droplet level: the pooled value, or the floor where the pooled fit fell below it. Counts
+    # on weakly expressed genes grow with depth both between and inside the clusters (the constant amount fitted inside
+    # the clusters came out at the lower bound on all eight lanes, against 0.7 to 1.1 from genes named beforehand), so
+    # the data of such a library cannot place it. It is capped where the cleanest clusters hold fewer counts than that.
+    kap0 = max(float(theta[0]), float(floor))
+    kap = kap0
+    w = torch.ones_like(yy)
+    cap = None
+    for _ in range(4):
+        den = zk().index_add_(0, ll, w * aa)
+        caps = (zk().index_add_(0, ll, w * (yy - oo)) / den.clamp_min(1e-12)).clamp_min(0.0)
+        use = big & (den > 0) & (zk().index_add_(0, ll, w * yy) >= min_counts)
+        kap = kap0
+        if bool(use.any()):
+            cap, _ = lowest(caps[use], zk().index_add_(0, ll, w)[use], share=share)
+            if cap is not None:
+                kap = max(min(kap0, cap), kappa_min)
+        beta, mu, _ = solve(kap, w)
+        tail = torch.special.gammainc(yy.clamp_min(1e-6), mu)
+        w_new = (~((yy > 2.5 * mu + 3.0) & (tail < 1e-3))).to(f64)
+        if bool((w_new == w).all()):
+            break
+        w = w_new
+    cells = zk().index_add_(0, ll, w)
+    counts = zk().index_add_(0, ll, w * yy)
+    ok = big & mask_e.any(1) & (counts >= min_counts)
+    if int(ok.sum()) < (min_clusters if rule == "tenth" else 2):
+        return None
+    cl = torch.nonzero(ok, as_tuple=True)[0]
+    kd, members = lowest(beta[cl], cells[cl], share=share)
+    if kd is None:
+        return None
+    members = cl[members]
+    new = torch.stack([torch.as_tensor(kap, dtype=f64, device=dev), torch.as_tensor(min(kd, depth_max), dtype=f64, device=dev), theta[2]])
+    in_group = set(members.tolist())
+    # How far the clusters disagree: the depth-proportional amount of the cluster at nine tenths of the cells over the
+    # one at one tenth (clusters in order of their amount, weighted by their cells).
+    order = torch.argsort(beta[cl])
+    share_c = torch.cumsum(cells[cl][order], 0) / cells[cl].sum().clamp_min(1e-12)
+    b_sorted = beta[cl][order]
+    q10 = float(b_sorted[min(int(torch.searchsorted(share_c, torch.tensor(0.1, dtype=f64, device=dev))), len(order) - 1)])
+    q90 = float(b_sorted[min(int(torch.searchsorted(share_c, torch.tensor(0.9, dtype=f64, device=dev))), len(order) - 1)])
+    spread = q90 / max(q10, 1e-9)
+    rec = {"spread": round(min(spread, 1e6), 3), "kappa": round(kap, 4), "kappa_floor": float(floor), "kappa_cap_of_cleanest_clusters": None if cap is None else round(float(cap), 4),
+           "rule": rule, "kappa_pooled": round(float(theta[0]), 4), "kappa_depth_pooled": round(float(theta[1]), 4), "kappa_depth_lowest_group": round(float(kd), 4),
+           "cells_in_lowest_group": float(cells[members].sum()), "cells_fitted": float(cells.sum()), "cells_trimmed": int((w == 0).sum()),
+           "clusters": [{"cluster": c, "cells": float(cells[c]), "own_level": round(lev_c[c], 3), "genes": int(mask_e[c].sum()), "counts": float(counts[c]),
+                         "kappa_depth": round(float(beta[c]), 4), "lowest_group": c in in_group} for c in cl.tolist()]}
+    return {"theta": new, "members": members, "record": rec, "mask": mask_e}
+
+
+def silent_budget(*args, depth_starts=(), kappa_anchor: float = 0.0, **kw):
+    """The calibration, run without and then with the pull of the constant amount toward the empty-droplet level (0.5.0).
+
+    kappa_anchor = 0: one pass, the calibration of 0.4.1.
+    kappa_anchor > 0: a second pass with the pull (see _silent_budget_once). A pool keeps the first pass where the
+    cluster-by-cluster reading was applied in it: that reading answers a pooled fit that went wrong for another reason
+    (weakly expressed genes among the silent ones, tissue nuclei), and the pull would hide the sign that starts it
+    (two wild-type brain lanes: 31% and 37% of the counts removed with the reading, 41% and 43% with the pull alone,
+    where the sex genes put the background at 14% to 19%). A pool also keeps the first pass where the second pass ends
+    further from the empty-droplet level than the first: the pull cannot cause that (one BD Rhapsody blood library:
+    1.10 without the pull, 2.10 with it, and 12.6% of the counts removed where the first pass removes less).
+    Every other pool takes the second pass.
+    """
+    kappas, swaps, diag, states = _silent_budget_retry(*args, depth_starts=depth_starts, **kw)
+    if kappa_anchor <= 0:
+        return kappas, swaps, diag, states
+    k2, s2, d2, st2 = _silent_budget_retry(*args, depth_starts=depth_starts, kappa_anchor=float(kappa_anchor), **kw)
+    for p in range(len(kappas)):
+        first = diag.get(str(p), {}) if isinstance(diag.get(str(p)), dict) else {}
+        if kappas[p] is not None and first.get("envelope", {}).get("applied"):
+            first["anchor"] = {"used": False, "reason": "the cluster-by-cluster reading was applied"}
+            continue
+        if k2[p] is None or not isinstance(d2.get(str(p)), dict):
+            if first:
+                first["anchor"] = {"used": False, "reason": "no estimate with the pull"}
+            continue
+        k_first, k_pull = first.get("kappa"), d2[str(p)].get("kappa")
+        if kappas[p] is not None and k_first is not None and k_pull is not None and abs(float(k_pull) - 1.0) > abs(float(k_first) - 1.0):
+            # The pull can only move the constant amount toward the empty-droplet level. A second pass that ends
+            # further from it differs for another reason (another clustering seed or set of tested pairs was kept),
+            # so the pull is not what changed the answer, and the first pass stays.
+            first["anchor"] = {"used": False, "reason": "the pass with the pull ends further from the empty-droplet level",
+                               "with": {"kappa": float(k_pull), "kappa_depth": d2[str(p)].get("kappa_depth"), "swap": d2[str(p)].get("s")}}
+            continue
+        env = first.get("envelope", {})
+        d2[str(p)]["anchor"] = {"used": True, "strength": float(kappa_anchor),
+                                "without": {"kappa": first.get("kappa"), "kappa_depth": first.get("kappa_depth"), "swap": first.get("s"),
+                                            "envelope": {k: env.get(k) for k in ("applied", "reason", "spread", "kappa_pooled") if k in env}}}
+        kappas[p], swaps[p], states[p], diag[str(p)] = k2[p], s2[p], st2[p], d2[str(p)]
+    return kappas, swaps, diag, states
+
+
+def _silent_budget_retry(*args, depth_starts=(), **kw):
+    """The calibration (_silent_budget_once), tried again for the pools that gave no estimate (0.5.0, option).
+
+    The screen for testable pairs expects the background of the starting amounts: the empty-partition level for every
+    cell plus a small part that grows with depth. Where the cells hold far more background than an empty partition
+    (BD Rhapsody nuclei: empty partitions of 24 counts, cells with several hundred background counts), few pairs pass
+    the screen and a library of a few thousand cells gets no estimate. Its amounts then stay at what the network
+    learned (on a synthetic library with only depth-proportional background: 0.17 of the true background removed).
+    depth_starts: larger starting amounts of the depth-proportional part, tried in order for those pools only. A pool
+    that had an estimate keeps it unchanged.
+    """
+    kappas, swaps, diag, states = _silent_budget_once(*args, **kw)
+    for start in depth_starts:
+        missing = [p for p in range(len(kappas)) if kappas[p] is None and diag.get(str(p), {}).get("reason") == "no silent-gene signal"]
+        if not missing:
+            break
+        k2, s2, d2, st2 = _silent_budget_once(*args, depth_start=float(start), **kw)
+        for p in missing:
+            if k2[p] is not None:
+                kappas[p], swaps[p], states[p] = k2[p], s2[p], st2[p]
+                d2[str(p)]["depth_start"] = float(start)
+                d2[str(p)]["first_try"] = {"reason": diag[str(p)].get("reason"), "clusters": diag[str(p)].get("clusters")}
+                diag[str(p)] = d2[str(p)]
+    return kappas, swaps, diag, states
+
+
+def _silent_budget_once(
     csr,
     rows: torch.Tensor,
     z: torch.Tensor,
@@ -452,9 +700,27 @@ def silent_budget(
     swap_contrast: bool = True,
     swap_gate: float = 0.05,
     fixed_candidates: bool = False,
+    depth_start: float = 0.05,
+    kappa_anchor: float = 0.0,
     cross_check: bool = True,
     cross_ratio: float = 1.5,
+    envelope: bool = True,
+    envelope_share: float = 0.1,
+    envelope_floor: float = 0.7,
+    envelope_trigger: float = 0.5,
+    envelope_rule: str = "tenth",
+    envelope_max_spread: float = 0.0,
     factor_max: float = 1.0,
+    factor_up: float = -1.0,
+    factor_breadth: float = 0.0,
+    amount_rule: str = "ridge",
+    amount_max: float = 1.25,
+    amount_shape: float = 0.0,
+    amount_min_pairs: int = 200,
+    soft: bool = False,
+    soft_slab: float = 0.5,
+    soft_shape: float = 0.0,
+    soft_prior: float = -1.0,
     superpose: bool = False,
     superpose_share: float = 0.2,
     superpose_match: float = 0.5,
@@ -541,7 +807,7 @@ def silent_budget(
         # Small or clean libraries: fewer, larger clusters, so that a cluster still expects enough
         # background counts per gene to show its silent genes (about 15,000 ambient counts each).
         if sel.numel():
-            k = int(min(k, max(2, float(e[unit[sel]].sum()) // 15000)))
+            k = int(min(k, max(2, float(e[unit[sel]].sum()) * (1.0 + (depth_start if depth_start > 0.05 else 0.0)) // 15000)))
         info = {"n_cells": int(sel.numel()), "n_clusters": k}
         diag[str(p)] = info
         states.append(None)
@@ -602,10 +868,17 @@ def silent_budget(
                         # background in place on clean tissue with nothing measured to support it (xenograft skin,
                         # 2026-11-17); a small start lets it grow only where the silent-gene counts ask for it.
                         s0 = float(min(max(float(s_ref[p]), 0.002), s_max)) if s_start < 0 else float(min(s_start, s_max))
-                        theta = torch.tensor([1.0, 0.05, s0], dtype=f64, device=dev)
+                        theta = torch.tensor([1.0, float(depth_start), s0], dtype=f64, device=dev)
                         lo = torch.tensor([kappa_min, 0.0, 0.0], dtype=f64, device=dev)
                         hi = torch.tensor([kappa_max, depth_max, s_max], dtype=f64, device=dev)
                         shrink = torch.tensor([0.0, 0.0, 0.03], dtype=f64, device=dev)
+                        # kappa_anchor (0.5.0): a weak pull of the constant amount toward the empty-droplet level.
+                        # A droplet with a cell holds the same volume of the suspension as an empty one. Where the cells have
+                        # a narrow range of depth the fit cannot split the background into a constant and a depth-proportional
+                        # part, and the pull settles the split. It must stay weak. In a test where the data fix the constant
+                        # amount at 0.4 (or 3.0), a strength of 0.01 reads 0.43 to 0.50 (2.9) and 0.1 reads 0.61 to 0.73 (2.0).
+                        anchor3 = (torch.tensor([float(kappa_anchor), 0.0, 0.0], dtype=f64, device=dev), torch.tensor([1.0, 0.0, 0.0], dtype=f64, device=dev)) if kappa_anchor > 0 else None
+                        anchor2 = (anchor3[0][:2], anchor3[1][:2]) if anchor3 is not None else None
                         fit, table = None, []
                         shape, kept_cells = None, None
                         B_start = theta[0] * A + theta[1] * A2 + theta[2] * D
@@ -674,7 +947,7 @@ def silent_budget(
                                 col = theta[1] * a * d / n_ref + theta[2] * dd
                                 Z = torch.stack([a, col], dim=1)
                                 fit = _robust_plane(y, Z, lab, mask.any(1)[lab], torch.stack([theta[0], torch.ones((), dtype=f64, device=dev)]),
-                                                    lo[:2].clone(), torch.tensor([kappa_max, 1e3], dtype=f64, device=dev), k)
+                                                    lo[:2].clone(), torch.tensor([kappa_max, 1e3], dtype=f64, device=dev), k, anchor=anchor2)
                                 if fit is not None:
                                     m_dp = fit["theta"][1]
                                     s_new = (theta[2] * m_dp).clamp(max=s_max)
@@ -683,7 +956,7 @@ def silent_budget(
                                     fit["theta"] = torch.stack([fit["theta"][0], (theta[1] * m_dp + spill).clamp(max=depth_max), s_new])
                             else:
                                 Z = torch.stack([a, a * d / n_ref, dd], dim=1)
-                                fit = _robust_plane(y, Z, lab, mask.any(1)[lab], theta, lo, hi, k, shrink=shrink)
+                                fit = _robust_plane(y, Z, lab, mask.any(1)[lab], theta, lo, hi, k, shrink=shrink, anchor=anchor3)
                             if fit is None:
                                 break
                             theta = fit["theta"]
@@ -705,6 +978,60 @@ def silent_budget(
                             fit = None
                         if fit is not None:
                             break
+                    if fit is not None and envelope and float(theta[0]) >= envelope_trigger:
+                        info_s["envelope"] = {"applied": False, "reason": "the pooled constant amount is at or above the trigger", "kappa_pooled": round(float(theta[0]), 4)}
+                    if fit is not None and envelope and float(theta[0]) < envelope_trigger:
+                        # The pooled fit put less than half (envelope_trigger) of the empty-droplet level into the cell droplets: the sign of
+                        # weakly expressed genes among the silent ones (the plane turned depth-proportional). Only then are the
+                        # amounts read cluster by cluster (_cluster_envelope). Where the pooled constant amount is plausible the
+                        # pooled fit stands: on two cell-line mixtures the lowest group of clusters was one species, and reading
+                        # the amounts from it removed 5 points less of the cross-species counts (2026-12-12). The trigger sits below
+                        # the floor: libraries with a trusted pooled fit have 0.6 to 1.5, the brain lanes 0.1 to 0.5, and with the
+                        # trigger at the floor one mixture whose pooled value is 0.71 to 0.73 lost 3.6 points at one of two seeds.
+                        B_now = theta[0] * A + theta[1] * A2 + theta[2] * D
+                        cand_now = big.unsqueeze(1) & (rate <= delta * rmax.unsqueeze(0)) & ((B_start if fixed_now else B_now) >= need)
+                        env = _cluster_envelope(csr, rows[sel], lab, k, X, A, A2, D, cand_now, theta, level, d, u_sel, e, soup64, chi, n_ref, big,
+                                                kappa_min, kappa_max, depth_max, ridge_frac=ridge_frac, share=envelope_share, floor=envelope_floor, rule=envelope_rule)
+                        if env is None:
+                            info_s["envelope"] = {"applied": False, "reason": "too few clusters, or no lowest group of two clusters with a tenth of the cells", "kappa_pooled": round(float(theta[0]), 4)}
+                        if env is not None and envelope_max_spread > 0 and env["record"]["spread"] > envelope_max_spread:
+                            # The cluster-by-cluster reading takes the depth-proportional amount from the cleanest clusters. That is
+                            # sound where the clusters agree and a few read high (weakly expressed genes among the silent ones: the
+                            # brain lanes, spread 1.8). Where the cells of a cluster have a narrow range of depth the amount of one
+                            # cluster is noise, the clusters differ 5- to 30-fold, and the lowest of them is far too low
+                            # (CellBender's simulator with 500 or 1000 counts in an empty droplet: 0.71 of the background removed).
+                            info_s["envelope"] = {"applied": False, "reason": "the clusters disagree on the depth-proportional amount", "spread": env["record"]["spread"],
+                                                  "max_spread": float(envelope_max_spread), "kappa_pooled": round(float(theta[0]), 4), "kappa_depth_pooled": round(float(theta[1]), 4),
+                                                  "kappa_depth_lowest_group": env["record"]["kappa_depth_lowest_group"]}
+                            env = None
+                        if env is not None:
+                            th2 = env["theta"]
+                            B2 = th2[0] * A + th2[1] * A2 + th2[2] * D
+                            rho2 = X / B2.clamp_min(1e-12)
+                            cand2 = big.unsqueeze(1) & (rate <= delta * rmax.unsqueeze(0)) & ((B_start if fixed_now else B2) >= need)
+                            grp = torch.zeros(k, dtype=torch.bool, device=dev)
+                            grp[env["members"]] = True
+                            # the level against the new fit, on the genes that set it (they sit at about 1 by construction)
+                            used = env["mask"] & grp.unsqueeze(1)
+                            lvl2 = None
+                            if int(used.sum()) >= 20:
+                                lvl2, _ = _leftmost_peak(torch.log10(rho2[used].clamp_min(1e-12)), frac=ridge_frac)
+                            lvl2 = 1.0 if lvl2 is None else min(max(lvl2, 0.8), 1.25)
+                            mask2 = cand2 & (rho2 <= lvl2 * 10.0**0.15)
+                            fit2 = None
+                            if int(mask2.any(1).sum()) >= min_groups:
+                                mk2 = mask2.to(f64)
+                                y2 = csr.masked_row_sums(rows[sel], lab, mask2)
+                                a2 = e[u_sel].to(f64) * (soup64 @ mk2.T)[u_sel, lab]
+                                Z2 = torch.stack([a2, a2 * d / n_ref, d * (mk2 @ chi)[lab]], dim=1)
+                                fit2 = _robust_plane(y2, Z2, lab, mask2.any(1)[lab], th2.clone(), th2.clone(), th2.clone(), k)
+                            env["record"]["applied"] = fit2 is not None
+                            env["record"]["level_after"] = round(float(lvl2), 3)
+                            if fit2 is not None:
+                                fit2["theta"] = th2
+                                theta, fit, level, B, mask = th2, fit2, float(lvl2), B2, mask2
+                                table = [{"cluster": c, "cells": int(sizes[c]), "candidates": int(cand2[c].sum()), "genes": int(mask2[c].sum())} for c in range(k)]
+                            info_s["envelope"] = env["record"]
                     if fit is not None:
                         cands.append({"lab": lab, "k": k, "theta": theta, "fit": fit, "table": table, "level": level, "need": need, "B": B,
                                       "mask": mask, "big": big, "n_ref": n_ref, "chi": chi, "info": info_s, "seed": sd,
@@ -751,6 +1078,26 @@ def silent_budget(
         for row in table:
             row["ratio"] = fit["ratio"].get(row["cluster"])
             row["used"] = row["genes"] > 0 and row["cluster"] not in fit["dropped"]
+        if amount_rule == "likelihood":
+            # 0.5.0: the amount at the lower edge of the candidate pairs, not at their peak (multires.background_scale)
+            from .multires import background_scale
+
+            one = torch.ones_like(d)
+            X0 = csr.group_sums(rows[sel], lab, k)
+            n0 = torch.zeros(k * U, dtype=f64, device=dev).index_add_(0, lab * U + u_sel, one).view(k, U)
+            n20 = torch.zeros(k * U, dtype=f64, device=dev).index_add_(0, lab * U + u_sel, d / n_ref).view(k, U)
+            N0 = torch.zeros(k, dtype=f64, device=dev).index_add_(0, lab, d)
+            B0 = float(theta[0]) * (n0 @ amb) + float(theta[1]) * (n20 @ amb) + float(theta[2]) * N0.unsqueeze(1) * chi.unsqueeze(0)
+            rate0 = X0 / N0.clamp_min(1.0).unsqueeze(1)
+            rmax0 = torch.where(big.unsqueeze(1), rate0, torch.zeros_like(rate0)).max(0).values
+            keep0 = torch.tensor([c not in fit["dropped"] for c in range(k)], device=dev)
+            pairs0 = (big & keep0).unsqueeze(1) & (rate0 <= delta * rmax0.unsqueeze(0)) & (B0 >= 1.0)
+            g_hat, slab_hat, share_hat, n_pairs = background_scale(X0, B0, delta * rmax0.unsqueeze(0) * N0.unsqueeze(1), pairs0, hi=amount_max, shape=amount_shape)
+            used = n_pairs >= amount_min_pairs
+            info["amount_likelihood"] = {"factor": round(g_hat, 3), "slab": slab_hat, "silent_share": None if share_hat is None else round(share_hat, 3),
+                                         "pairs": n_pairs, "applied": bool(used), "kappa_before": float(theta[0]), "kappa_depth_before": float(theta[1]), "s_before": float(theta[2])}
+            if used:
+                theta = torch.as_tensor([float(x) * g_hat for x in theta], dtype=f64, device=dev)
         kap, kap_d, s_fit = (float(x) for x in theta)
         info.update({"kappa": kap, "kappa_depth": kap_d, "s": s_fit, "depth_ref": n_ref, "cells_fitted": fit["n_cells"],
                      "cells_trimmed": fit["n_trimmed"], "silent_counts": fit["counts"], "clusters_dropped": fit["dropped"]})
@@ -833,6 +1180,24 @@ def silent_budget(
                 tested = (Bc >= need) & (Xc <= lv * 10.0**0.15 * Bc)
                 rare = (Bc < need) & fits_background
                 wide = (mask | (big.unsqueeze(1) & (rate_c <= delta * rmax_c.unsqueeze(0)) & (tested | rare))) & keep_c.unsqueeze(1)
+                soft_w = None
+                if soft:
+                    # 0.5.0: for the genes too rare to test by their level, a probability in place of the tail test
+                    # (multires.silent_probability). The model then scales the gene's expression in the cluster by
+                    # 1 - probability, where the yes or no call set it to zero or left it whole.
+                    from .multires import silent_probability
+
+                    cand_s = big.unsqueeze(1) & (rate_c <= delta * rmax_c.unsqueeze(0)) & keep_c.unsqueeze(1)
+                    judged = cand_s & (Bc < need) & (Xc >= 0.5) & ~mask
+                    mu_s = soft_slab * delta * rmax_c.unsqueeze(0) * Nc.unsqueeze(1)
+                    w_s, pi_s = silent_probability(Xc, lam, mu_s, judged, prior=soft_prior, shape=soft_shape)
+                    soft_w = torch.where(judged, w_s, wide.to(f64))
+                    was = wide & judged
+                    info["soft"] = {"pairs_judged": int(judged.sum()), "counts_judged": float((Xc * judged).sum()),
+                                    "pairs_silent_by_the_tail_test": int(was.sum()), "counts_silent_by_the_tail_test": float((Xc * was).sum()),
+                                    "counts_times_probability": float((Xc * w_s).sum()),
+                                    "probability_q10_q50_q90_of_tail_silent_pairs": [round(float(v), 3) for v in torch.quantile(w_s[was], torch.tensor([0.1, 0.5, 0.9], dtype=f64, device=dev))] if int(was.sum()) else None,
+                                    "prior_by_cluster_q10_q50_q90": [round(float(v), 3) for v in torch.quantile(pi_s[big & keep_c], torch.tensor([0.1, 0.5, 0.9], dtype=f64, device=dev))] if int((big & keep_c).sum()) else None}
                 inc = ok & (aw > 0)
                 if int(inc.sum()) >= 50:  # the wider set's expected counts, rescaled to what its cells show
                     scale = float(min(max(float(yw[inc].sum() / (muw[inc].sum() / scale).clamp_min(1e-9)), 0.25), 4.0))
@@ -843,7 +1208,7 @@ def silent_budget(
                 from .multires import shared_level
 
                 cand_c = (big & keep_c).unsqueeze(1) & (rate_c <= delta * rmax_c.unsqueeze(0))
-                member, phi = shared_level(Xc, lv * Bc, cand_c, need, broad_tail, factor_max)
+                member, phi = shared_level(Xc, lv * Bc, cand_c, need, broad_tail, factor_max, up_max=None if factor_up < 0 else factor_up, breadth=factor_breadth)
                 up, dn = phi > 1.25, phi < 0.8
                 info.update({"genes_with_shared_level_above_1.25": int(up.sum()), "genes_with_shared_level_below_0.8": int(dn.sum()),
                              "pairs_silent_by_shared_level": int((member & ~wide).sum()),
@@ -851,6 +1216,8 @@ def silent_budget(
                              "fitted_background_on_genes_with_a_level": float((lv * Bc * (phi != 1.0).unsqueeze(0)).sum()),
                              "the_same_at_their_levels": float((lv * Bc * phi.unsqueeze(0) * (phi != 1.0).unsqueeze(0)).sum())})
                 wide = wide | member
+                if soft_w is not None:
+                    soft_w = torch.maximum(soft_w, member.to(f64))
             # A cluster that is another cluster plus background-like RNA is not a cell type. Cells that carry several
             # times the usual background cluster apart (on a BD Rhapsody cell-line mixture, 80 mouse cells with 6% human
             # RNA made a cluster in which every human gene counted as expressed and was kept, 2026-11-18). The rule
@@ -894,6 +1261,8 @@ def silent_budget(
                     merged_into[c] = root
                 for c, root in merged_into.items():
                     wide[c], mask[c] = wide[root], mask[root]
+                    if soft_w is not None:
+                        soft_w[c] = soft_w[root]
                     keep_c[c] = True
                 info["clusters_given_a_larger_clusters_silent_genes"] = list(rec.values())
                 best_near = {}
@@ -904,6 +1273,8 @@ def silent_budget(
             states[-1]["mask"] = mask & keep_c.unsqueeze(1)
             states[-1]["phi"] = phi
             states[-1]["mask_broad"] = wide
+            if broad and soft_w is not None:
+                states[-1]["mask_soft"] = soft_w.to(torch.float32)
             states[-1]["rate"] = rate_c  # counts per unit depth, cells far above the fit left out (cell_multipliers: cluster match)
             strip = None
             if splice is not None:
@@ -930,6 +1301,8 @@ def silent_budget(
                     wide = wide & ~veto
                     strip = wide | sup
                     states[-1]["mask_broad"], states[-1]["mask_strip"] = wide, strip
+                    if "mask_soft" in states[-1]:
+                        states[-1]["mask_soft"] = torch.maximum(states[-1]["mask_soft"] * (~veto).to(torch.float32), sup.to(torch.float32))
             if tree:
                 # Multi-resolution silent sets (multires.py): every cluster is split into sub-clusters, and a
                 # sub-cluster overrules its cluster for a gene that a quarter or more of its cells carry. Doublets
@@ -972,6 +1345,8 @@ def silent_budget(
                                    "rate": Xf / N_f.clamp_min(1.0).unsqueeze(1), "parent": parent})
                 if strip is not None:
                     states[-1]["mask_strip"] = strip[parent] & ~over
+                if "mask_soft" in states[-1]:
+                    states[-1]["mask_soft"] = states[-1]["mask_soft"][parent] * (~over).to(torch.float32)
             if os.environ.get("GLYMPH_DEBUG_DUMP"):  # development only: the silent test, pair by pair (code/benchmark/diag_silent_pairs.py)
                 dbg = {"Xc": Xc, "Bc": Bc, "rate": rate_c, "rmax": rmax_c, "wide": wide, "tested_mask": mask, "keep_c": keep_c, "big": big,
                        "lv": float(lv), "level": float(level), "need": float(need), "theta": theta, "lab": lab, "sel": sel, "rows": rows_sel,

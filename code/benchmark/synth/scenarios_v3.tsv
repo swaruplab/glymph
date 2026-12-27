@@ -1,0 +1,25 @@
+name	source	args
+mtg_base	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 
+mtg_f02	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --f 0.02
+mtg_f05	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --f 0.05
+mtg_f20	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --f 0.20
+mtg_f40	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --f 0.40
+mtg_in0	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --sigma-in 0
+mtg_in8	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --sigma-in 0.8
+mtg_weak0	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --weak 0
+mtg_weak1	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --weak 1
+mtg_const	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --const 1.0
+mtg_depth	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --const 0
+mtg_swap3	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --swap 0.03
+mtg_cap05	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --capture 0.5
+mtg_cap2	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --capture 2
+mtg_n1k	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --n-cells 1000
+mtg_seed1	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --seed 1
+mtg_seed2	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --seed 2
+mtg_ecap25	smartseq_mtg	--const 0.3 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.25 
+mtg_c6d0	smartseq_mtg	--const 1.0 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --f 0.06
+mtg_c6d2	smartseq_mtg	--const 1.0 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.06 --f 0.08
+mtg_c15d0	smartseq_mtg	--const 1.0 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.15 --f 0.15
+mtg_c15d5	smartseq_mtg	--const 1.0 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.15 --f 0.2
+mtg_c30d0	smartseq_mtg	--const 1.0 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.3 --f 0.3
+mtg_c30d8	smartseq_mtg	--const 1.0 --mt-boost 15 --tail-n 300000 --curve CURVE --empties 8 --empty-cap 0.3 --f 0.38

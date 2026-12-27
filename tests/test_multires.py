@@ -128,3 +128,23 @@ if __name__ == "__main__":
     print(f"multi-resolution silent sets: {f} sub-clusters, {diag['genes_silent_after_setting_subclusters_aside']} genes silent after setting "
           f"sub-clusters aside, {diag['subcluster_gene_pairs_overruling_parent']} overruled, {diag['isolated_carrier_entries']} isolated carrier entries; "
           "embedding reproducible: ok")
+
+
+def test_silent_probability_is_graded():
+    """3 counts on 1 expected: the tail test strips all of them, the probability says 0.6. More counts, lower."""
+    import torch
+
+    from glymph.multires import silent_probability
+
+    X = torch.tensor([[1.0, 3.0, 5.0, 30.0]])
+    B = torch.ones(1, 4)
+    mu = torch.full((1, 4), 20.0)
+    w, pi = silent_probability(X, B, mu, torch.ones(1, 4, dtype=torch.bool), prior=0.5)
+    assert abs(float(w[0, 0]) - 0.92) < 0.02 and abs(float(w[0, 1]) - 0.59) < 0.02 and abs(float(w[0, 2]) - 0.07) < 0.02
+    assert float(w[0, 3]) < 1e-6 and bool((w[0, :-1] > w[0, 1:]).all())
+    # a rarely expressed gene (low mu) cannot be told from background: the probability stays near the prior
+    w2, _ = silent_probability(X[:, :2], B[:, :2], torch.full((1, 2), 0.2), torch.ones(1, 2, dtype=torch.bool), prior=0.5)
+    assert 0.3 < float(w2[0, 1]) < float(w2[0, 0]) < 0.7
+    # far above a large background, no underflow
+    w3, _ = silent_probability(torch.tensor([[2.0]]), torch.tensor([[25.0]]), torch.tensor([[0.01]]), torch.ones(1, 1, dtype=torch.bool), prior=0.5)
+    assert 0.0 <= float(w3) <= 1.0

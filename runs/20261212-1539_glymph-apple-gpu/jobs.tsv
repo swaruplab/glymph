@@ -1,0 +1,17 @@
+job_id	what	tool	unit	unit_names	note
+studio-tmux 20261212-1539_glymph-apple-gpu_stage	Copy of seven benchmark libraries and their CUDA outputs from HPC3	rsync	file		hpc3/ in the run scratch
+studio-tmux 20261212-1539_glymph-apple-gpu	Glymph on the Apple GPU (PyTorch), with MLX training, and on the CPU; scoring beside the CUDA outputs	Glymph	library		out/apple_* in the run scratch
+60544288	The Apple silicon branch on CUDA, seven libraries x seeds 0, 1, 2: parity with the benchmark at seed 0, and the seed-to-seed spread as the yardstick for Apple against CUDA	Glymph	library x seed		out/cuda_s<seed>/ in the HPC3 run folder
+studio-work-tmux 20261212-1539_glymph-apple-gpu	One library (bd_hgmm_mix2) on the office Studio, M1 Ultra: CPU, MLX training, PyTorch on the Apple GPU	Glymph	configuration		out/apple_* in the office Studio run scratch
+60544816	Control: the unchanged code of main (the benchmark folder src, md5 equal to main) on CUDA on the same day, seed 0, seven libraries	Glymph	library		out/cuda_main_s0/ in the HPC3 run folder
+60545453	Repeats of the branch on CUDA, seed 0, kidney_nuc2 and hgmm_20k_v31_HT (three repeats) [1 of 3]	Glymph	library		out/cuda_r<1-3>_s0/ in the HPC3 run folder
+60545454	Repeats of the branch on CUDA, seed 0, kidney_nuc2 and hgmm_20k_v31_HT (three repeats) [2 of 3]	Glymph	library		out/cuda_r<1-3>_s0/ in the HPC3 run folder
+60545455	Repeats of the branch on CUDA, seed 0, kidney_nuc2 and hgmm_20k_v31_HT (three repeats) [3 of 3]	Glymph	library		out/cuda_r<1-3>_s0/ in the HPC3 run folder
+60545456	Repeats of the code of main on CUDA, seed 0, kidney_nuc2 and hgmm_20k_v31_HT (two repeats) [1 of 2]	Glymph	library		out/cuda_main_r<1-2>_s0/ in the HPC3 run folder
+60545457	Repeats of the code of main on CUDA, seed 0, kidney_nuc2 and hgmm_20k_v31_HT (two repeats) [2 of 2]	Glymph	library		out/cuda_main_r<1-2>_s0/ in the HPC3 run folder
+60545579	Diagnostic: the calibration statistics on the CPU and on CUDA for the same trained model, branch code, parse_bm_hfd, kidney_nuc2, hgmm_10k_v3	Glymph	library		out/calibdev_branch/ in the HPC3 run folder
+60545580	The same diagnostic with the unchanged code of main	Glymph	library		out/calibdev_main/ in the HPC3 run folder
+60545819	The calibration diagnostic with a third call: CUDA with TF32 matrix products off, code of main	Glymph	library		out/calibdev_main_tf32/ in the HPC3 run folder
+studio-tmux 20261212-1539_glymph-apple-gpu_stage2	Copy of the CUDA seed, control and repeat outputs of this run from HPC3 to the home Studio (12 GB)	rsync	file		hpc3/20261212-1539_glymph-apple-gpu/ in the run scratch
+studio-tmux 20261212-1539_glymph-apple-gpu_score	Scoring of the four Apple GPU passes beside the CUDA outputs, started while the CPU runs continue	scoring scripts	library		early/ in the run scratch
+studio-tmux 20261212-1539_glymph-apple-gpu part2	One kidney_nuc2 run with every default, six more repeats with MLX training and six with PyTorch on the Apple GPU, then the scoring of every output	Glymph	run		out/apple_auto, out/apple_mlx_k<1-6>, out/apple_mps_k<1-6> in the run scratch

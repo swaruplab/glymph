@@ -1,0 +1,7 @@
+tool glymph (18984, 116192) example genes ['GRCh38_DDX11L1', 'GRCh38_WASH7P'] ['GRCh38_DDX11L1', 'GRCh38_WASH7P']
+tool cb_authors (18753, 116192) example genes ['GRCh38_DDX11L1', 'GRCh38_WASH7P'] ['GRCh38_DDX11L1', 'GRCh38_WASH7P']
+cells common 18751 kept 18658 mito genes 74
+human 454 mouse 18204 raw foreign share 0.28%
+tool ARS ERS ARS_pooled_counts ERS_pooled_counts
+SCORE MUX_01-1_raw 0.28 18658 glymph 0.560 0.962 0.530 0.956
+SCORE MUX_01-1_raw 0.28 18658 cb_authors 0.691 0.936 0.602 0.975

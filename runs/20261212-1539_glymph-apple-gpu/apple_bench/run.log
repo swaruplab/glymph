@@ -1,0 +1,56 @@
+==== Sat Dec 12 12:48:12 PST 2026 start
+12:58:40 apple_mps bd_hgmm_mix2: exit 0 "total_s": 292.505
+==== Sat Dec 12 13:06:01 PST 2026 start
+13:08:28 apple_mps bd_hgmm_mix2: exit 0 "total_s": 144.798
+13:10:41 apple_mps parse_igvf_BVLA: exit 0 "total_s": 131.893
+13:12:07 apple_mps kidney_nuc2: exit 0 "total_s": 84.025
+13:17:20 apple_mps hgmm_10k_v3: exit 0 "total_s": 310.588
+13:23:08 apple_mps hgmm_10k_5p_gemx: exit 0 "total_s": 346.346
+13:28:48 apple_mps hgmm_20k_v31_HT: exit 0 "total_s": 337.949
+13:39:59 apple_mps parse_bm_hfd: exit 0 "total_s": 668.343
+13:41:35 apple_mlx bd_hgmm_mix2: exit 0 "total_s": 93.714
+13:43:10 apple_mlx parse_igvf_BVLA: exit 0 "total_s": 93.993
+13:44:10 apple_mlx kidney_nuc2: exit 0 "total_s": 57.881
+13:47:42 apple_mlx hgmm_10k_v3: exit 0 "total_s": 210.565
+13:51:42 apple_mlx hgmm_10k_5p_gemx: exit 0 "total_s": 238.999
+13:55:54 apple_mlx hgmm_20k_v31_HT: exit 0 "total_s": 250.339
+14:04:04 apple_mlx parse_bm_hfd: exit 0 "total_s": 487.739
+14:06:34 apple_mps_rep2 bd_hgmm_mix2: exit 0 "total_s": 147.28
+14:08:58 apple_mps_rep2 parse_igvf_BVLA: exit 0 "total_s": 143.164
+14:10:27 apple_mps_rep2 kidney_nuc2: exit 0 "total_s": 86.821
+14:15:39 apple_mps_rep2 hgmm_10k_v3: exit 0 "total_s": 310.16
+14:21:35 apple_mps_rep2 hgmm_10k_5p_gemx: exit 0 "total_s": 354.153
+14:27:11 apple_mps_rep2 hgmm_20k_v31_HT: exit 0 "total_s": 334.43
+14:38:21 apple_mps_rep2 parse_bm_hfd: exit 0 "total_s": 667.912
+14:39:56 apple_mlx_rep2 bd_hgmm_mix2: exit 0 "total_s": 93.569
+14:41:29 apple_mlx_rep2 parse_igvf_BVLA: exit 0 "total_s": 91.667
+14:42:32 apple_mlx_rep2 kidney_nuc2: exit 0 "total_s": 61.164
+14:46:08 apple_mlx_rep2 hgmm_10k_v3: exit 0 "total_s": 213.979
+14:50:12 apple_mlx_rep2 hgmm_10k_5p_gemx: exit 0 "total_s": 242.995
+14:54:26 apple_mlx_rep2 hgmm_20k_v31_HT: exit 0 "total_s": 252.054
+15:02:53 apple_mlx_rep2 parse_bm_hfd: exit 0 "total_s": 505.564
+15:16:08 apple_cpu bd_hgmm_mix2: exit 0 "total_s": 792.379
+15:28:23 apple_cpu parse_igvf_BVLA: exit 0 "total_s": 733.463
+15:35:33 apple_cpu kidney_nuc2: exit 0 "total_s": 427.984
+15:35:33 bd_hgmm_mix2: --tool cuda=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph/bd_hgmm_mix2.h5ad --tool cuda_rep2=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph_rep2/bd_hgmm_mix2.h5ad --tool apple_cpu=out/apple_cpu/bd_hgmm_mix2.h5ad --tool apple_mlx=out/apple_mlx/bd_hgmm_mix2.h5ad --tool apple_mlx_rep2=out/apple_mlx_rep2/bd_hgmm_mix2.h5ad --tool apple_mps=out/apple_mps/bd_hgmm_mix2.h5ad --tool apple_mps_rep2=out/apple_mps_rep2/bd_hgmm_mix2.h5ad --tool cuda_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s0/bd_hgmm_mix2.h5ad --tool cuda_s1=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s1/bd_hgmm_mix2.h5ad --tool cuda_s2=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s2/bd_hgmm_mix2.h5ad --tool cuda_main_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_main_s0/bd_hgmm_mix2.h5ad
+==== Sat Dec 12 15:36:31 PST 2026 start of the second part
+15:37:32 apple_auto kidney_nuc2: exit 0 "total_s": 58.968
+15:38:30 apple_mlx_k1 kidney_nuc2: exit 0 "total_s": 56.498
+15:40:01 apple_mps_k1 kidney_nuc2: exit 0 "total_s": 89.68
+15:41:01 apple_mlx_k2 kidney_nuc2: exit 0 "total_s": 58.339
+15:42:32 apple_mps_k2 kidney_nuc2: exit 0 "total_s": 89.582
+15:43:33 apple_mlx_k3 kidney_nuc2: exit 0 "total_s": 59.531
+15:45:10 apple_mps_k3 kidney_nuc2: exit 0 "total_s": 95.128
+15:46:10 apple_mlx_k4 kidney_nuc2: exit 0 "total_s": 58.329
+15:47:35 apple_mps_k4 kidney_nuc2: exit 0 "total_s": 83.354
+15:48:38 apple_mlx_k5 kidney_nuc2: exit 0 "total_s": 61.44
+15:50:10 apple_mps_k5 kidney_nuc2: exit 0 "total_s": 90.631
+15:51:09 apple_mlx_k6 kidney_nuc2: exit 0 "total_s": 57.205
+15:52:38 apple_mps_k6 kidney_nuc2: exit 0 "total_s": 87.7
+15:52:38 bd_hgmm_mix2: --tool cuda=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph/bd_hgmm_mix2.h5ad --tool cuda_rep2=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph_rep2/bd_hgmm_mix2.h5ad --tool apple_cpu=out/apple_cpu/bd_hgmm_mix2.h5ad --tool apple_mlx=out/apple_mlx/bd_hgmm_mix2.h5ad --tool apple_mlx_rep2=out/apple_mlx_rep2/bd_hgmm_mix2.h5ad --tool apple_mps=out/apple_mps/bd_hgmm_mix2.h5ad --tool apple_mps_rep2=out/apple_mps_rep2/bd_hgmm_mix2.h5ad --tool cuda_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s0/bd_hgmm_mix2.h5ad --tool cuda_s1=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s1/bd_hgmm_mix2.h5ad --tool cuda_s2=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s2/bd_hgmm_mix2.h5ad --tool cuda_main_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_main_s0/bd_hgmm_mix2.h5ad
+15:53:35 parse_igvf_BVLA: --tool cuda=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph/parse_igvf_BVLA.h5ad --tool cuda_rep2=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph_rep2/parse_igvf_BVLA.h5ad --tool apple_cpu=out/apple_cpu/parse_igvf_BVLA.h5ad --tool apple_mlx=out/apple_mlx/parse_igvf_BVLA.h5ad --tool apple_mlx_rep2=out/apple_mlx_rep2/parse_igvf_BVLA.h5ad --tool apple_mps=out/apple_mps/parse_igvf_BVLA.h5ad --tool apple_mps_rep2=out/apple_mps_rep2/parse_igvf_BVLA.h5ad --tool cuda_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s0/parse_igvf_BVLA.h5ad --tool cuda_s1=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s1/parse_igvf_BVLA.h5ad --tool cuda_s2=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s2/parse_igvf_BVLA.h5ad --tool cuda_main_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_main_s0/parse_igvf_BVLA.h5ad
+15:54:05 kidney_nuc2: --tool cuda=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph/kidney_nuc2.h5ad --tool cuda_rep2=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph_rep2/kidney_nuc2.h5ad --tool apple_auto=out/apple_auto/kidney_nuc2.h5ad --tool apple_cpu=out/apple_cpu/kidney_nuc2.h5ad --tool apple_mlx=out/apple_mlx/kidney_nuc2.h5ad --tool apple_mlx_k1=out/apple_mlx_k1/kidney_nuc2.h5ad --tool apple_mlx_k2=out/apple_mlx_k2/kidney_nuc2.h5ad --tool apple_mlx_k3=out/apple_mlx_k3/kidney_nuc2.h5ad --tool apple_mlx_k4=out/apple_mlx_k4/kidney_nuc2.h5ad --tool apple_mlx_k5=out/apple_mlx_k5/kidney_nuc2.h5ad --tool apple_mlx_k6=out/apple_mlx_k6/kidney_nuc2.h5ad --tool apple_mlx_rep2=out/apple_mlx_rep2/kidney_nuc2.h5ad --tool apple_mps=out/apple_mps/kidney_nuc2.h5ad --tool apple_mps_k1=out/apple_mps_k1/kidney_nuc2.h5ad --tool apple_mps_k2=out/apple_mps_k2/kidney_nuc2.h5ad --tool apple_mps_k3=out/apple_mps_k3/kidney_nuc2.h5ad --tool apple_mps_k4=out/apple_mps_k4/kidney_nuc2.h5ad --tool apple_mps_k5=out/apple_mps_k5/kidney_nuc2.h5ad --tool apple_mps_k6=out/apple_mps_k6/kidney_nuc2.h5ad --tool apple_mps_rep2=out/apple_mps_rep2/kidney_nuc2.h5ad --tool cuda_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s0/kidney_nuc2.h5ad --tool cuda_s1=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s1/kidney_nuc2.h5ad --tool cuda_s2=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s2/kidney_nuc2.h5ad --tool cuda_main_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_main_s0/kidney_nuc2.h5ad --tool cuda_r1_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_r1_s0/kidney_nuc2.h5ad --tool cuda_r2_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_r2_s0/kidney_nuc2.h5ad --tool cuda_r3_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_r3_s0/kidney_nuc2.h5ad --tool cuda_main_r1_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_main_r1_s0/kidney_nuc2.h5ad --tool cuda_main_r2_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_main_r2_s0/kidney_nuc2.h5ad
+15:55:57 hgmm_10k_v3: --tool cuda=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph/hgmm_10k_v3.h5ad --tool cuda_rep2=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph_rep2/hgmm_10k_v3.h5ad --tool apple_mlx=out/apple_mlx/hgmm_10k_v3.h5ad --tool apple_mlx_rep2=out/apple_mlx_rep2/hgmm_10k_v3.h5ad --tool apple_mps=out/apple_mps/hgmm_10k_v3.h5ad --tool apple_mps_rep2=out/apple_mps_rep2/hgmm_10k_v3.h5ad --tool cuda_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s0/hgmm_10k_v3.h5ad --tool cuda_s1=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s1/hgmm_10k_v3.h5ad --tool cuda_s2=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s2/hgmm_10k_v3.h5ad --tool cuda_main_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_main_s0/hgmm_10k_v3.h5ad
+15:57:34 hgmm_10k_5p_gemx: --tool cuda=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph/hgmm_10k_5p_gemx.h5ad --tool cuda_rep2=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph_rep2/hgmm_10k_5p_gemx.h5ad --tool apple_mlx=out/apple_mlx/hgmm_10k_5p_gemx.h5ad --tool apple_mlx_rep2=out/apple_mlx_rep2/hgmm_10k_5p_gemx.h5ad --tool apple_mps=out/apple_mps/hgmm_10k_5p_gemx.h5ad --tool apple_mps_rep2=out/apple_mps_rep2/hgmm_10k_5p_gemx.h5ad --tool cuda_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s0/hgmm_10k_5p_gemx.h5ad --tool cuda_s1=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s1/hgmm_10k_5p_gemx.h5ad --tool cuda_s2=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s2/hgmm_10k_5p_gemx.h5ad --tool cuda_main_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_main_s0/hgmm_10k_5p_gemx.h5ad
+15:59:34 hgmm_20k_v31_HT: --tool cuda=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph/hgmm_20k_v31_HT.h5ad --tool cuda_rep2=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph_rep2/hgmm_20k_v31_HT.h5ad --tool apple_mlx=out/apple_mlx/hgmm_20k_v31_HT.h5ad --tool apple_mlx_rep2=out/apple_mlx_rep2/hgmm_20k_v31_HT.h5ad --tool apple_mps=out/apple_mps/hgmm_20k_v31_HT.h5ad --tool apple_mps_rep2=out/apple_mps_rep2/hgmm_20k_v31_HT.h5ad --tool cuda_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s0/hgmm_20k_v31_HT.h5ad --tool cuda_s1=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s1/hgmm_20k_v31_HT.h5ad --tool cuda_s2=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s2/hgmm_20k_v31_HT.h5ad --tool cuda_main_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_main_s0/hgmm_20k_v31_HT.h5ad --tool cuda_r1_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_r1_s0/hgmm_20k_v31_HT.h5ad --tool cuda_r2_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_r2_s0/hgmm_20k_v31_HT.h5ad --tool cuda_r3_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_r3_s0/hgmm_20k_v31_HT.h5ad --tool cuda_main_r1_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_main_r1_s0/hgmm_20k_v31_HT.h5ad --tool cuda_main_r2_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_main_r2_s0/hgmm_20k_v31_HT.h5ad
+16:03:21 parse_bm_hfd: --tool cuda=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph/parse_bm_hfd.h5ad --tool cuda_rep2=hpc3/20261118-2355_glymph-040rc2-bench/out/glymph_rep2/parse_bm_hfd.h5ad --tool apple_mlx=out/apple_mlx/parse_bm_hfd.h5ad --tool apple_mlx_rep2=out/apple_mlx_rep2/parse_bm_hfd.h5ad --tool apple_mps=out/apple_mps/parse_bm_hfd.h5ad --tool apple_mps_rep2=out/apple_mps_rep2/parse_bm_hfd.h5ad --tool cuda_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s0/parse_bm_hfd.h5ad --tool cuda_s1=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s1/parse_bm_hfd.h5ad --tool cuda_s2=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_s2/parse_bm_hfd.h5ad --tool cuda_main_s0=hpc3/20261212-1539_glymph-apple-gpu/out/cuda_main_s0/parse_bm_hfd.h5ad

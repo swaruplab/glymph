@@ -1,0 +1,4 @@
+dataset	tool	n_eval_cells	n_missing	n_multiplets_excluded	raw_cross_species_pct	cross_species_removed	median_cell_removal	own_retained	same_species_ratio	native_loss	n_above_raw	added_counts	n_negative	n_noninteger	contam_rmsle	contam_kendall	same_species_ratio_measured	native_loss_measured	contam_rmsle_measured	contam_kendall_measured	own_expected_measured_over_extrapolated	ambient_human_share	cell_threshold	n_masked_genes	masked_cross_pct
+MUX_01-1	raw	17014	0	171	0.15892	0	0	1	0	0	0	0	0	0	0.070294		0	0	0.069578		0.86618	0.022328	1625.3	6	4.274
+MUX_01-1	glymph	17014	0	171	0.15892	0.72936	0.75	0.95741	0.91173	0	0	0	0	0	0.038234	0.44482	1.0526	0.0022174	0.038117	0.52021	0.86618	0.022328	1625.3	6	4.274
+MUX_01-1	cb_authors	17014	0	171	0.15892	0.80921	0.83333	0.9775	0.48178	0	0	0	0	0	0.046725	0.37664	0.55621	0	0.044814	0.46655	0.86618	0.022328	1625.3	6	4.274

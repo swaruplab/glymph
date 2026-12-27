@@ -1,0 +1,217 @@
+dataset	tool	n_eval_cells	n_missing	removed_pct	groups_from	n_marker_groups	n_markers	n_above_raw	added_counts	n_negative	n_noninteger	marker_off_pct_before	marker_removed_off	marker_kept_on	tier	platform	kind	truth	development
+bd_demo_pbmc	raw	11370	0	0	clusters	7	79	0	0	0	0	0.063115	0	1	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	looked at
+bd_demo_pbmc	cellbender	11370	1	1.9865	clusters	7	79	0	0	0	0	0.063115	0.16339	0.99943	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	looked at
+bd_demo_pbmc	glymph	11370	0	2.1677	clusters	7	79	0	0	0	0	0.063115	0.16787	0.99942	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	looked at
+bd_demo_pbmc	glymph_041rc3	11370	2	2.029	clusters	7	79	0	0	0	0	0.063116	0.25671	0.99665	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	looked at
+bd_hgmm_mix1	raw	9899	0	0	labels	2	100	0	0	0	0	0.39047	0	1	t3_rhapsody	BD Rhapsody WTA	cells	species	looked at
+bd_hgmm_mix1	cellbender	9899	28	1.2567	labels	2	100	0	0	0	0	0.38752	0.14168	0.99548	t3_rhapsody	BD Rhapsody WTA	cells	species	looked at
+bd_hgmm_mix1	glymph	9899	119	1.2153	labels	2	100	0	0	0	0	0.37756	0.09031	0.99449	t3_rhapsody	BD Rhapsody WTA	cells	species	looked at
+bd_hgmm_mix1	glymph_041rc3	9899	119	1.0927	labels	2	100	0	0	0	0	0.37756	0.086988	0.99578	t3_rhapsody	BD Rhapsody WTA	cells	species	looked at
+bd_hgmm_mix2	raw	7983	0	0	labels	2	100	0	0	0	0	0.27672	0	1	t3_rhapsody	BD Rhapsody WTA	cells	species	held out
+bd_hgmm_mix2	cellbender	7983	29	1.0667	labels	2	100	0	0	0	0	0.27667	0.17314	0.99423	t3_rhapsody	BD Rhapsody WTA	cells	species	held out
+bd_hgmm_mix2	glymph	7983	0	1.3981	labels	2	100	0	0	0	0	0.27672	0.1477	0.99374	t3_rhapsody	BD Rhapsody WTA	cells	species	held out
+bd_hgmm_mix2	glymph_041rc3	7983	0	1.3929	labels	2	100	0	0	0	0	0.27672	0.147	0.99376	t3_rhapsody	BD Rhapsody WTA	cells	species	held out
+bd_ileum_Cart1	raw	15092	0	0	clusters	2	46	0	0	0	0	0.40106	0	1	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_Cart1	cellbender	15092	0	1.2681	clusters	2	46	0	0	0	0	0.40106	0.039874	1	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_Cart1	glymph	15092	0	5.3835	clusters	2	46	0	0	0	0	0.40106	0.12521	0.9972	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_Cart1	glymph_041rc3	15092	0	5.4191	clusters	2	46	0	0	0	0	0.40106	0.12553	0.99722	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_Cart2	raw	15299	0	0	clusters	5	101	0	0	0	0	0.37311	0	1	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_Cart2	cellbender	15299	0	1.1599	clusters	5	101	0	0	0	0	0.37311	0.040243	0.99997	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_Cart2	glymph	15299	0	9.0418	clusters	5	101	0	0	0	0	0.37311	0.20802	0.99398	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_Cart2	glymph_041rc3	15299	0	8.0712	clusters	5	101	0	0	0	0	0.37311	0.20569	0.99522	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_cartridge1	raw	4621	0	0	clusters	8	167	0	0	0	0	1.3227	0	1	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_cartridge1	cellbender	4621	0	0.84262	clusters	8	167	0	0	0	0	1.3227	0.053643	0.99944	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_cartridge1	glymph	4621	0	2.6315	clusters	8	167	0	0	0	0	1.3227	0.10888	0.99786	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_cartridge1	glymph_041rc3	4621	0	2.6233	clusters	8	167	0	0	0	0	1.3227	0.10866	0.99787	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_cartridge2	raw	10667	0	0	clusters	7	109	0	0	0	0	0.90513	0	1	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_cartridge2	cellbender	10667	0	1.2357	clusters	7	109	0	0	0	0	0.90513	0.080584	0.99962	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_cartridge2	glymph	10667	10	3.6416	clusters	7	109	0	0	0	0	0.90469	0.14923	0.99658	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_cartridge2	glymph_041rc3	10667	10	3.6402	clusters	7	109	0	0	0	0	0.90469	0.14921	0.99658	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_cartridge3	raw	13174	0	0	clusters	9	207	0	0	0	0	1.1642	0	1	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_cartridge3	cellbender	13174	0	1.4011	clusters	9	207	0	0	0	0	1.1642	0.059279	0.99997	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_cartridge3	glymph	13174	0	2.8674	clusters	9	207	0	0	0	0	1.1642	0.10326	0.99676	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_ileum_cartridge3	glymph_041rc3	13174	0	2.9403	clusters	9	207	0	0	0	0	1.1642	0.095785	0.99615	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out
+bd_liver	raw	13590	0	0	clusters	10	281	0	0	0	0	0.78546	0	1	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at
+bd_liver	cellbender	13590	4	2.4129	clusters	10	281	0	0	0	0	0.78548	0.084578	0.99933	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at
+bd_liver	glymph	13590	0	3.5285	clusters	10	281	0	0	0	0	0.78546	0.12063	0.99851	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at
+bd_liver	glymph_041rc3	13590	0	3.5324	clusters	10	281	0	0	0	0	0.78546	0.11987	0.99854	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at
+bd_lung	raw	26029	0	0	clusters	11	314	0	0	0	0	0.6521	0	1	t3_rhapsody	BD Rhapsody WTA	cells	none	held out
+bd_lung	cellbender	26029	0	4.1897	clusters	11	314	0	0	0	0	0.6521	0.10077	0.99953	t3_rhapsody	BD Rhapsody WTA	cells	none	held out
+bd_lung	glymph	26029	1	7.8691	clusters	11	314	0	0	0	0	0.65206	0.19158	0.99578	t3_rhapsody	BD Rhapsody WTA	cells	none	held out
+bd_lung	glymph_041rc3	26029	0	7.9015	clusters	11	314	0	0	0	0	0.6521	0.19142	0.99579	t3_rhapsody	BD Rhapsody WTA	cells	none	held out
+bd_pbmc_Donor1855	raw	88812	0	0	clusters	0	0	0	0	0	0				t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out
+bd_pbmc_Donor1855	cellbender	88812	56099	63.467	clusters	0	0	0	0	0	0				t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out
+bd_pbmc_Donor1855	glymph	88812	0	11.015	clusters	0	0	0	0	0	0				t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out
+bd_pbmc_Donor1855	glymph_041rc3	88812	0	10.367	clusters	0	0	0	0	0	0				t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out
+bd_pbmc_Donor2881	raw	79669	0	0	clusters	1	1	0	0	0	0	0.028259	0	1	t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out
+bd_pbmc_Donor2881	cellbender	79669	50286	59.906	clusters	1	1	0	0	0	0	0.027242	0.094942	0	t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out
+bd_pbmc_Donor2881	glymph	79669	0	10.328	clusters	1	1	0	0	0	0	0.028259	0.10985	0.99063	t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out
+bd_pbmc_Donor2881	glymph_041rc3	79669	0	10.185	clusters	1	1	0	0	0	0	0.028259	0.10953	0.99063	t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out
+bd_prostate	raw	15857	0	0	clusters	9	391	0	0	0	0	0.88962	0	1	t3_rhapsody	BD Rhapsody WTA	cells	none	held out
+bd_prostate	cellbender	15857	0	2.3542	clusters	9	391	0	0	0	0	0.88962	0.051312	0.99996	t3_rhapsody	BD Rhapsody WTA	cells	none	held out
+bd_prostate	glymph	15857	0	5.3415	clusters	9	391	0	0	0	0	0.88962	0.12351	0.99881	t3_rhapsody	BD Rhapsody WTA	cells	none	held out
+bd_prostate	glymph_041rc3	15857	0	5.3598	clusters	9	391	0	0	0	0	0.88962	0.12265	0.99881	t3_rhapsody	BD Rhapsody WTA	cells	none	held out
+bd_spleen	raw	8061	0	0	clusters	12	370	0	0	0	0	1.4213	0	1	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at
+bd_spleen	cellbender	8061	0	1.3003	clusters	12	370	0	0	0	0	1.4213	0.064932	0.99973	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at
+bd_spleen	glymph	8061	2	5.5982	clusters	12	370	0	0	0	0	1.4213	0.20077	0.99613	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at
+bd_spleen	glymph_041rc3	8061	2	5.6026	clusters	12	370	0	0	0	0	1.4213	0.20116	0.9961	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at
+hgmm_10k_3p_chromX	raw	8842	0	0	clusters	3	23	0	0	0	0	0.005626	0	1	t1_holdout	10x 3' v3.1	cells	species	held out
+hgmm_10k_3p_chromX	cellbender	8842	0	2.2624	clusters	3	23	0	0	0	0	0.005626	0.10332	0.99974	t1_holdout	10x 3' v3.1	cells	species	held out
+hgmm_10k_3p_chromX	glymph	8842	0	2.007	clusters	3	23	0	0	0	0	0.005626	0.08334	0.99898	t1_holdout	10x 3' v3.1	cells	species	held out
+hgmm_10k_3p_chromX	glymph_041rc3	8842	0	2.0047	clusters	3	23	0	0	0	0	0.005626	0.083651	0.99883	t1_holdout	10x 3' v3.1	cells	species	held out
+hgmm_10k_5p_gemx	raw	12591	0	0	clusters	4	68	0	0	0	0	0.015799	0	1	t1_holdout	10x 5' GEM-X	cells	species	held out
+hgmm_10k_5p_gemx	cellbender	12591	1	3.6641	clusters	4	68	0	0	0	0	0.015799	0.16098	0.99632	t1_holdout	10x 5' GEM-X	cells	species	held out
+hgmm_10k_5p_gemx	glymph	12591	0	2.5309	clusters	4	68	0	0	0	0	0.015799	0.12908	0.99779	t1_holdout	10x 5' GEM-X	cells	species	held out
+hgmm_10k_5p_gemx	glymph_041rc3	12591	0	2.4963	clusters	4	68	0	0	0	0	0.015799	0.12772	0.99802	t1_holdout	10x 5' GEM-X	cells	species	held out
+hgmm_10k_5pv2_ctrl	raw	9361	0	0	clusters	4	65	0	0	0	0	0.022946	0	1	t1_holdout	10x 5' v2	cells	species	looked at
+hgmm_10k_5pv2_ctrl	cellbender	9361	20	3.6978	clusters	4	65	0	0	0	0	0.022944	0.094719	0.99929	t1_holdout	10x 5' v2	cells	species	looked at
+hgmm_10k_5pv2_ctrl	glymph	9361	0	2.8454	clusters	4	65	0	0	0	0	0.022946	0.078317	0.99874	t1_holdout	10x 5' v2	cells	species	looked at
+hgmm_10k_5pv2_ctrl	glymph_041rc3	9361	0	2.8444	clusters	4	65	0	0	0	0	0.022946	0.077785	0.99875	t1_holdout	10x 5' v2	cells	species	looked at
+hgmm_10k_gemx_v4	raw	10956	0	0	clusters	4	94	0	0	0	0	0.07821	0	1	t1_tuning	10x GEM-X 3p v4	cells	species	tuned on
+hgmm_10k_gemx_v4	cellbender	10956	0	1.5151	clusters	4	94	0	0	0	0	0.07821	0.071503	0.99961	t1_tuning	10x GEM-X 3p v4	cells	species	tuned on
+hgmm_10k_gemx_v4	glymph	10956	0	2.1217	clusters	4	94	0	0	0	0	0.07821	0.063632	0.99934	t1_tuning	10x GEM-X 3p v4	cells	species	tuned on
+hgmm_10k_gemx_v4	glymph_041rc3	10956	0	2.1171	clusters	4	94	0	0	0	0	0.07821	0.063001	0.9994	t1_tuning	10x GEM-X 3p v4	cells	species	tuned on
+hgmm_10k_v3	raw	10563	0	0	clusters	2	28	0	0	0	0	0.0024255	0	1	t1_tuning	10x 3p v3	cells	species	tuned on
+hgmm_10k_v3	cellbender	10563	5	2.8898	clusters	2	28	0	0	0	0	0.0024253	0.16479	0.99846	t1_tuning	10x 3p v3	cells	species	tuned on
+hgmm_10k_v3	glymph	10563	0	3.1626	clusters	2	28	0	0	0	0	0.0024255	0.16126	0.99578	t1_tuning	10x 3p v3	cells	species	tuned on
+hgmm_10k_v3	glymph_041rc3	10563	0	3.1575	clusters	2	28	0	0	0	0	0.0024255	0.16141	0.99618	t1_tuning	10x 3p v3	cells	species	tuned on
+hgmm_10k_v3_DI	raw	11125	0	0	clusters	3	66	0	0	0	0	0.022734	0	1	t1_holdout	10x 3' v3.1	cells	species	held out
+hgmm_10k_v3_DI	cellbender	11125	0	2.2431	clusters	3	66	0	0	0	0	0.022734	0.096067	0.99983	t1_holdout	10x 3' v3.1	cells	species	held out
+hgmm_10k_v3_DI	glymph	11125	0	2.1153	clusters	3	66	0	0	0	0	0.022734	0.095985	0.99977	t1_holdout	10x 3' v3.1	cells	species	held out
+hgmm_10k_v3_DI	glymph_041rc3	11125	0	2.1131	clusters	3	66	0	0	0	0	0.022734	0.095071	0.99974	t1_holdout	10x 3' v3.1	cells	species	held out
+hgmm_12k_v2	raw	12665	0	0	clusters	1	50	0	0	0	0	0.016799	0	1	t1_tuning	10x 3p v2	cells	species	tuned on
+hgmm_12k_v2	cellbender	12665	0	2.4978	clusters	1	50	0	0	0	0	0.016799	0.092389	0.99994	t1_tuning	10x 3p v2	cells	species	tuned on
+hgmm_12k_v2	glymph	12665	0	3.7672	clusters	1	50	0	0	0	0	0.016799	0.13925	0.99978	t1_tuning	10x 3p v2	cells	species	tuned on
+hgmm_12k_v2	glymph_041rc3	12665	0	3.7695	clusters	1	50	0	0	0	0	0.016799	0.14095	0.99987	t1_tuning	10x 3p v2	cells	species	tuned on
+hgmm_1k_3p_LT	raw	708	0	0	none	0	0	0	0	0	0				t1_holdout	10x 3' v3.1 LT	cells	species	held out
+hgmm_1k_3p_LT	cellbender	708	0	2.0137	none	0	0	0	0	0	0				t1_holdout	10x 3' v3.1 LT	cells	species	held out
+hgmm_1k_3p_LT	glymph	708	0	1.7432	none	0	0	0	0	0	0				t1_holdout	10x 3' v3.1 LT	cells	species	held out
+hgmm_1k_3p_LT	glymph_041rc3	708	0	1.7445	none	0	0	0	0	0	0				t1_holdout	10x 3' v3.1 LT	cells	species	held out
+hgmm_1k_v2	raw	1019	0	0	none	0	0	0	0	0	0				t1_holdout	10x 3' v2	cells	species	held out
+hgmm_1k_v2	cellbender	1019	0	1.1423	none	0	0	0	0	0	0				t1_holdout	10x 3' v2	cells	species	held out
+hgmm_1k_v2	glymph	1019	0	1.9159	none	0	0	0	0	0	0				t1_holdout	10x 3' v2	cells	species	held out
+hgmm_1k_v2	glymph_041rc3	1019	0	1.917	none	0	0	0	0	0	0				t1_holdout	10x 3' v2	cells	species	held out
+hgmm_1k_v3	raw	999	0	0	none	0	0	0	0	0	0				t1_tuning	10x 3p v3	cells	species	tuned on
+hgmm_1k_v3	cellbender	999	0	1.1262	none	0	0	0	0	0	0				t1_tuning	10x 3p v3	cells	species	tuned on
+hgmm_1k_v3	glymph	999	0	0.82045	none	0	0	0	0	0	0				t1_tuning	10x 3p v3	cells	species	tuned on
+hgmm_1k_v3	glymph_041rc3	999	0	0.8211	none	0	0	0	0	0	0				t1_tuning	10x 3p v3	cells	species	tuned on
+hgmm_20k_5pv2_HT	raw	18280	0	0	clusters	3	47	0	0	0	0	0.0071421	0	1	t1_holdout	10x 5' v2 HT	cells	species	held out
+hgmm_20k_5pv2_HT	cellbender	18280	0	2.8612	clusters	3	47	0	0	0	0	0.0071421	0.11221	0.99881	t1_holdout	10x 5' v2 HT	cells	species	held out
+hgmm_20k_5pv2_HT	glymph	18280	0	2.261	clusters	3	47	0	0	0	0	0.0071421	0.090109	0.99859	t1_holdout	10x 5' v2 HT	cells	species	held out
+hgmm_20k_5pv2_HT	glymph_041rc3	18280	0	2.2495	clusters	3	47	0	0	0	0	0.0071421	0.08919	0.9984	t1_holdout	10x 5' v2 HT	cells	species	held out
+hgmm_20k_v31_HT	raw	16273	0	0	clusters	3	60	0	0	0	0	0.034387	0	1	t1_tuning	10x 3p v3.1 HT	cells	species	tuned on
+hgmm_20k_v31_HT	cellbender	16273	0	2.4396	clusters	3	60	0	0	0	0	0.034387	0.054301	0.99996	t1_tuning	10x 3p v3.1 HT	cells	species	tuned on
+hgmm_20k_v31_HT	glymph	16273	0	2.6907	clusters	3	60	0	0	0	0	0.034387	0.057038	0.99983	t1_tuning	10x 3p v3.1 HT	cells	species	tuned on
+hgmm_20k_v31_HT	glymph_041rc3	16273	0	2.6907	clusters	3	60	0	0	0	0	0.034387	0.057663	0.99981	t1_tuning	10x 3p v3.1 HT	cells	species	tuned on
+hgmm_5k_3p_multiplex	raw	4344	0	0	clusters	2	17	0	0	0	0	0.0068753	0	1	t1_holdout	10x 3' v3.1	cells	species	held out
+hgmm_5k_3p_multiplex	cellbender	4344	0	1.2835	clusters	2	17	0	0	0	0	0.0068753	0.03253	0.99944	t1_holdout	10x 3' v3.1	cells	species	held out
+hgmm_5k_3p_multiplex	glymph	4344	0	2.0067	clusters	2	17	0	0	0	0	0.0068753	0.037874	0.99944	t1_holdout	10x 3' v3.1	cells	species	held out
+hgmm_5k_3p_multiplex	glymph_041rc3	4344	0	2.0009	clusters	2	17	0	0	0	0	0.0068753	0.037499	0.99927	t1_holdout	10x 3' v3.1	cells	species	held out
+hgmm_5k_v3	raw	5171	0	0	clusters	2	44	0	0	0	0	0.0049267	0	1	t1_tuning	10x 3p v3	cells	species	tuned on
+hgmm_5k_v3	cellbender	5171	36	1.9892	clusters	2	44	0	0	0	0	0.0049188	0.13213	0.99984	t1_tuning	10x 3p v3	cells	species	tuned on
+hgmm_5k_v3	glymph	5171	1	2.1677	clusters	2	44	0	0	0	0	0.0049267	0.13947	0.99789	t1_tuning	10x 3p v3	cells	species	tuned on
+hgmm_5k_v3	glymph_041rc3	5171	1	2.1624	clusters	2	44	0	0	0	0	0.0049267	0.13639	0.99786	t1_tuning	10x 3p v3	cells	species	tuned on
+hgmm_6k_v2	raw	7387	0	0	clusters	2	4	0	0	0	0	0.067084	0	1	t1_tuning	10x 3p v2	cells	species	tuned on
+hgmm_6k_v2	cellbender	7387	7	2.2955	clusters	2	4	0	0	0	0	0.067088	0.017058	0.99734	t1_tuning	10x 3p v2	cells	species	tuned on
+hgmm_6k_v2	glymph	7387	0	3.4763	clusters	2	4	0	0	0	0	0.067084	0.025877	0.99965	t1_tuning	10x 3p v2	cells	species	tuned on
+hgmm_6k_v2	glymph_041rc3	7387	0	3.4755	clusters	2	4	0	0	0	0	0.067084	0.025708	0.99965	t1_tuning	10x 3p v2	cells	species	tuned on
+jurkat_32d	raw	6222	0	0	labels	2	100	0	0	0	0	0.52825	0	1	t1_holdout	10x 3' v2	cells	species	looked at
+jurkat_32d	cellbender	6222	128	2.5676	labels	2	100	0	0	0	0	0.52536	0.75918	0.98697	t1_holdout	10x 3' v2	cells	species	looked at
+jurkat_32d	glymph	6222	0	4.4709	labels	2	100	0	0	0	0	0.52825	0.97872	0.97167	t1_holdout	10x 3' v2	cells	species	looked at
+jurkat_32d	glymph_041rc3	6222	3	4.1674	labels	2	100	0	0	0	0	0.52809	0.95021	0.97469	t1_holdout	10x 3' v2	cells	species	looked at
+kidney_nuc2	raw	59249	0	0	clusters	0	0	0	0	0	0				t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on
+kidney_nuc2	cellbender	59249	41760	40.388	clusters	0	0	0	0	0	0				t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on
+kidney_nuc2	glymph	59249	32637	39.249	clusters	0	0	0	0	0	0				t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on
+kidney_nuc2	glymph_041rc3	59249	32205	40.881	clusters	0	0	0	0	0	0				t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on
+kidney_nuc3	raw	20129	0	0	clusters	6	72	0	0	0	0	0.1069	0	1	t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on
+kidney_nuc3	cellbender	20129	9401	31.585	clusters	6	72	0	0	0	0	0.10749	0.21151	0.99943	t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on
+kidney_nuc3	glymph	20129	687	32.196	clusters	6	72	0	0	0	0	0.10693	0.32166	0.99692	t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on
+kidney_nuc3	glymph_041rc3	20129	678	32.215	clusters	6	72	0	0	0	0	0.10696	0.32237	0.99686	t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on
+kidney_rep1	raw	21819	0	0	clusters	8	236	0	0	0	0	0.36614	0	1	t2_kidney	10x 3p v3.1	cells	genotype	tuned on
+kidney_rep1	cellbender	21819	842	6.8748	clusters	8	236	0	0	0	0	0.3623	0.10605	0.99948	t2_kidney	10x 3p v3.1	cells	genotype	tuned on
+kidney_rep1	glymph	21819	290	6.6166	clusters	8	236	0	0	0	0	0.36515	0.15079	0.99786	t2_kidney	10x 3p v3.1	cells	genotype	tuned on
+kidney_rep1	glymph_041rc3	21819	289	6.6159	clusters	8	236	0	0	0	0	0.36514	0.14843	0.99786	t2_kidney	10x 3p v3.1	cells	genotype	tuned on
+kidney_rep2	raw	28187	0	0	clusters	7	246	0	0	0	0	0.48566	0	1	t2_kidney	10x 3p v3.1	cells	genotype	tuned on
+kidney_rep2	cellbender	28187	1551	14.565	clusters	7	246	0	0	0	0	0.47995	0.1296	0.99955	t2_kidney	10x 3p v3.1	cells	genotype	tuned on
+kidney_rep2	glymph	28187	579	15.37	clusters	7	246	0	0	0	0	0.48208	0.19755	0.99394	t2_kidney	10x 3p v3.1	cells	genotype	tuned on
+kidney_rep2	glymph_041rc3	28187	552	15.389	clusters	7	246	0	0	0	0	0.48273	0.19802	0.99392	t2_kidney	10x 3p v3.1	cells	genotype	tuned on
+kidney_rep3	raw	6546	0	0	clusters	6	200	0	0	0	0	0.27499	0	1	t2_kidney	10x 3p v3.1	cells	genotype	tuned on
+kidney_rep3	cellbender	6546	71	3.7905	clusters	6	200	0	0	0	0	0.27388	0.10917	0.99939	t2_kidney	10x 3p v3.1	cells	genotype	tuned on
+kidney_rep3	glymph	6546	43	4.9023	clusters	6	200	0	0	0	0	0.27431	0.13345	0.99852	t2_kidney	10x 3p v3.1	cells	genotype	tuned on
+kidney_rep3	glymph_041rc3	6546	45	4.9039	clusters	6	200	0	0	0	0	0.2743	0.13328	0.99854	t2_kidney	10x 3p v3.1	cells	genotype	tuned on
+neat_barnyard	raw	1308	0	0	labels	1	12	0	0	0	0	0.00087483	0	1	t1_nuclei	10x Multiome GEX	nuclei	species	looked at
+neat_barnyard	cellbender	1308	0	0.9166	labels	1	12	0	0	0	0	0.00087483	0.07563	0.99805	t1_nuclei	10x Multiome GEX	nuclei	species	looked at
+neat_barnyard	glymph	1308	0	7.8563	labels	1	12	0	0	0	0	0.00087483	0.19328	0.99438	t1_nuclei	10x Multiome GEX	nuclei	species	looked at
+neat_barnyard	glymph_041rc3	1308	0	7.8168	labels	1	12	0	0	0	0	0.00087483	0.18067	0.99438	t1_nuclei	10x Multiome GEX	nuclei	species	looked at
+parse_bm_hfd	raw	72204	0	0	labels	5	5	0	0	0	0	0.0011666	0	1	t4_parse	Parse Evercode WT	cells	none	looked at
+parse_bm_hfd	cellbender	72204	63082	42.131	labels	5	5	0	0	0	0	0.0009445	0.73418	0.99946	t4_parse	Parse Evercode WT	cells	none	looked at
+parse_bm_hfd	glymph	72204	15	9.1014	labels	5	5	0	0	0	0	0.0011664	0.55587	0.90048	t4_parse	Parse Evercode WT	cells	none	looked at
+parse_bm_hfd	glymph_041rc3	72204	30	9.1303	labels	5	5	0	0	0	0	0.0011662	0.60957	0.9553	t4_parse	Parse Evercode WT	cells	none	looked at
+parse_hgmm_sub1	raw	2439	0	0	clusters	0	0	0	0	0	0				t4_parse	Parse Evercode WT Mini	cells	species	looked at
+parse_hgmm_sub1	cellbender	2439	0	0.75201	clusters	0	0	0	0	0	0				t4_parse	Parse Evercode WT Mini	cells	species	looked at
+parse_hgmm_sub1	glymph	2439	0	2.2534	clusters	0	0	0	0	0	0				t4_parse	Parse Evercode WT Mini	cells	species	looked at
+parse_hgmm_sub1	glymph_041rc3	2439	0	2.27	clusters	0	0	0	0	0	0				t4_parse	Parse Evercode WT Mini	cells	species	looked at
+parse_hgmm_sub2	raw	2831	0	0	clusters	0	0	0	0	0	0				t4_parse	Parse Evercode WT Mini	cells	species	looked at
+parse_hgmm_sub2	cellbender	2831	0	0.8764	clusters	0	0	0	0	0	0				t4_parse	Parse Evercode WT Mini	cells	species	looked at
+parse_hgmm_sub2	glymph	2831	0	5.3152	clusters	0	0	0	0	0	0				t4_parse	Parse Evercode WT Mini	cells	species	looked at
+parse_hgmm_sub2	glymph_041rc3	2831	0	5.2732	clusters	0	0	0	0	0	0				t4_parse	Parse Evercode WT Mini	cells	species	looked at
+parse_igvf_AXHN	raw	11359	0	0	labels	5	202	0	0	0	0	0.22158	0	1	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_AXHN	cellbender	11359	0	1.0069	labels	5	202	0	0	0	0	0.22158	0.12294	0.99432	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_AXHN	glymph	11359	0	1.6068	labels	5	202	0	0	0	0	0.22158	0.1092	0.99083	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_AXHN	glymph_041rc3	11359	0	1.6067	labels	5	202	0	0	0	0	0.22158	0.10856	0.99068	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_BVLA	raw	11793	0	0	labels	5	203	0	0	0	0	0.19777	0	1	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_BVLA	cellbender	11793	0	0.95975	labels	5	203	0	0	0	0	0.19777	0.13248	0.99484	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_BVLA	glymph	11793	0	1.7557	labels	5	203	0	0	0	0	0.19777	0.13058	0.98869	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_BVLA	glymph_041rc3	11793	0	1.6225	labels	5	203	0	0	0	0	0.19777	0.12372	0.99024	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_EDTJ	raw	10811	0	0	labels	5	196	0	0	0	0	0.2804	0	1	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_EDTJ	cellbender	10811	0	1.0797	labels	5	196	0	0	0	0	0.2804	0.12496	0.99307	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_EDTJ	glymph	10811	0	1.5542	labels	5	196	0	0	0	0	0.2804	0.12734	0.98949	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_EDTJ	glymph_041rc3	10811	0	1.5515	labels	5	196	0	0	0	0	0.2804	0.12812	0.98961	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_LDUV	raw	10678	0	0	labels	5	191	0	0	0	0	0.31652	0	1	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_LDUV	cellbender	10678	0	0.92567	labels	5	191	0	0	0	0	0.31652	0.12355	0.9937	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_LDUV	glymph	10678	1	1.5606	labels	5	191	0	0	0	0	0.31651	0.15616	0.98898	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_LDUV	glymph_041rc3	10678	0	1.6133	labels	5	191	0	0	0	0	0.31652	0.15193	0.99204	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_NOOZ	raw	11346	0	0	labels	5	199	0	0	0	0	0.31022	0	1	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	looked at
+parse_igvf_NOOZ	cellbender	11346	0	1.0013	labels	5	199	0	0	0	0	0.31022	0.12517	0.99338	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	looked at
+parse_igvf_NOOZ	glymph	11346	0	1.4763	labels	5	199	0	0	0	0	0.31022	0.1115	0.99045	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	looked at
+parse_igvf_NOOZ	glymph_041rc3	11346	0	1.473	labels	5	199	0	0	0	0	0.31022	0.11287	0.99058	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	looked at
+parse_igvf_PIQO	raw	10519	0	0	labels	5	194	0	0	0	0	0.27658	0	1	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_PIQO	cellbender	10519	0	0.82266	labels	5	194	0	0	0	0	0.27658	0.11456	0.99427	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_PIQO	glymph	10519	0	1.3013	labels	5	194	0	0	0	0	0.27658	0.12135	0.99475	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_PIQO	glymph_041rc3	10519	0	1.2987	labels	5	194	0	0	0	0	0.27658	0.12425	0.99451	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_QPLV	raw	12180	0	0	labels	5	204	0	0	0	0	0.19861	0	1	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_QPLV	cellbender	12180	0	1.2759	labels	5	204	0	0	0	0	0.19861	0.14485	0.99354	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_QPLV	glymph	12180	0	1.571	labels	5	204	0	0	0	0	0.19861	0.11682	0.99062	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_QPLV	glymph_041rc3	12180	0	1.5752	labels	5	204	0	0	0	0	0.19861	0.11764	0.99058	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_UXZO	raw	11446	0	0	labels	5	189	0	0	0	0	0.23123	0	1	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_UXZO	cellbender	11446	0	1.2003	labels	5	189	0	0	0	0	0.23123	0.13106	0.99432	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_UXZO	glymph	11446	0	1.8361	labels	5	189	0	0	0	0	0.23123	0.1286	0.99057	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+parse_igvf_UXZO	glymph_041rc3	11446	0	1.842	labels	5	189	0	0	0	0	0.23123	0.1284	0.99067	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out
+pfc_ga22	raw	11924	0	0	clusters	1	21	0	0	0	0	0.025715	0	1	t5_notruth	10x 3' v3	nuclei	none	looked at
+pfc_ga22	cellbender	11924	46	5.5883	clusters	1	21	0	0	0	0	0.025709	0.094575	0.9995	t5_notruth	10x 3' v3	nuclei	none	looked at
+pfc_ga22	glymph	11924	1	15.784	clusters	1	21	0	0	0	0	0.025716	0.31651	0.997	t5_notruth	10x 3' v3	nuclei	none	looked at
+pfc_ga22	glymph_041rc3	11924	1	15.836	clusters	1	21	0	0	0	0	0.025716	0.31563	0.99713	t5_notruth	10x 3' v3	nuclei	none	looked at
+xeno_HSC_1	raw	1646	0	0	clusters	7	129	0	0	0	0	0.38805	0	1	t2_xeno	10x 3'	cells	species	looked at
+xeno_HSC_1	cellbender	1646	0	0.69288	clusters	7	129	0	0	0	0	0.38805	0.30694	0.99811	t2_xeno	10x 3'	cells	species	looked at
+xeno_HSC_1	glymph	1646	0	1.3962	clusters	7	129	0	0	0	0	0.38805	0.31232	0.99707	t2_xeno	10x 3'	cells	species	looked at
+xeno_HSC_1	glymph_041rc3	1646	0	1.4045	clusters	7	129	0	0	0	0	0.38805	0.31229	0.99705	t2_xeno	10x 3'	cells	species	looked at
+xeno_HSC_2	raw	1226	0	0	none	0	0	0	0	0	0				t2_xeno	10x 3'	cells	species	held out
+xeno_HSC_2	cellbender	1226	0	0.80305	none	0	0	0	0	0	0				t2_xeno	10x 3'	cells	species	held out
+xeno_HSC_2	glymph	1226	0	1.2822	none	0	0	0	0	0	0				t2_xeno	10x 3'	cells	species	held out
+xeno_HSC_2	glymph_041rc3	1226	0	1.1101	none	0	0	0	0	0	0				t2_xeno	10x 3'	cells	species	held out
+xeno_HSC_3	raw	1824	0	0	clusters	7	195	0	0	0	0	0.76288	0	1	t2_xeno	10x 3'	cells	species	looked at
+xeno_HSC_3	cellbender	1824	0	0.77562	clusters	7	195	0	0	0	0	0.76288	0.22175	0.99779	t2_xeno	10x 3'	cells	species	looked at
+xeno_HSC_3	glymph	1824	0	1.7647	clusters	7	195	0	0	0	0	0.76288	0.24963	0.99756	t2_xeno	10x 3'	cells	species	looked at
+xeno_HSC_3	glymph_041rc3	1824	0	1.7903	clusters	7	195	0	0	0	0	0.76288	0.24928	0.99756	t2_xeno	10x 3'	cells	species	looked at
+xeno_noHSC_1	raw	1745	0	0	clusters	8	58	0	0	0	0	0.10689	0	1	t2_xeno	10x 3'	cells	species	held out
+xeno_noHSC_1	cellbender	1745	0	0.587	clusters	8	58	0	0	0	0	0.10689	0.12783	0.99985	t2_xeno	10x 3'	cells	species	held out
+xeno_noHSC_1	glymph	1745	0	3.0139	clusters	8	58	0	0	0	0	0.10689	0.19847	0.99826	t2_xeno	10x 3'	cells	species	held out
+xeno_noHSC_1	glymph_041rc3	1745	0	3.0594	clusters	8	58	0	0	0	0	0.10689	0.19916	0.99812	t2_xeno	10x 3'	cells	species	held out
+xeno_noHSC_2	raw	3334	0	0	clusters	11	220	0	0	0	0	1.3551	0	1	t2_xeno	10x 3'	cells	species	held out
+xeno_noHSC_2	cellbender	3334	0	1.4945	clusters	11	220	0	0	0	0	1.3551	0.062068	0.99942	t2_xeno	10x 3'	cells	species	held out
+xeno_noHSC_2	glymph	3334	0	3.4082	clusters	11	220	0	0	0	0	1.3551	0.10119	0.99768	t2_xeno	10x 3'	cells	species	held out
+xeno_noHSC_2	glymph_041rc3	3334	0	3.4162	clusters	11	220	0	0	0	0	1.3551	0.10133	0.99759	t2_xeno	10x 3'	cells	species	held out
+xeno_noHSC_3	raw	2107	0	0	clusters	8	147	0	0	0	0	0.34392	0	1	t2_xeno	10x 3'	cells	species	held out
+xeno_noHSC_3	cellbender	2107	0	0.64282	clusters	8	147	0	0	0	0	0.34392	0.19384	0.99956	t2_xeno	10x 3'	cells	species	held out
+xeno_noHSC_3	glymph	2107	0	2.6389	clusters	8	147	0	0	0	0	0.34392	0.32644	0.9955	t2_xeno	10x 3'	cells	species	held out
+xeno_noHSC_3	glymph_041rc3	2107	0	2.6398	clusters	8	147	0	0	0	0	0.34392	0.32612	0.99548	t2_xeno	10x 3'	cells	species	held out

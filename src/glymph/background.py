@@ -236,6 +236,56 @@ def hazard_dips(N: np.ndarray, low: float = 5.0, bin_width: float = 0.05, min_ab
     return dips
 
 
+def higher_peak(N: np.ndarray, lo: float, hi: float, low: float = 5.0, bin_width: float = 0.05):
+    """Depth of the tallest separate peak of the depth histogram strictly between lo and hi, or None.
+
+    Used to check a plateau: between the depth where cells are said to start (lo) and the gap under the
+    cells beyond doubt (hi) there should be no second population. A peak counts when it rises at least
+    twofold from the lowest point between lo and itself and falls again before hi.
+    """
+    if hi <= lo * 10.0 ** (4 * bin_width):
+        return None
+    x = np.log10(N[N >= low])
+    if x.size < 2000:
+        return None
+    edges = np.arange(np.log10(low), x.max() + bin_width, bin_width)
+    h, _ = np.histogram(x, bins=edges)
+    hs = np.convolve(h.astype(np.float64), np.array([1.0, 2.0, 3.0, 2.0, 1.0]) / 9.0, mode="same")
+    mid = 0.5 * (edges[:-1] + edges[1:])
+    a, b = int(np.searchsorted(mid, np.log10(lo))), int(np.searchsorted(mid, np.log10(hi)))
+    best = None
+    for i in range(max(a + 1, 1), min(b, hs.size - 1)):
+        if hs[i] >= hs[i - 1] and hs[i] > hs[i + 1] and hs[i] >= 2.0 * (hs[a:i].min() + 1.0) and hs[i] >= 2.0 * (hs[i : b + 1].min() + 1.0):
+            if best is None or hs[i] > best[0]:
+                best = (float(hs[i]), float(10.0 ** mid[i]))
+    return None if best is None else best[1]
+
+
+def peak_below_valley(N: np.ndarray, lo: float, low: float = 5.0, bin_width: float = 0.05, fall: float = 2.0, rise: float = 1.5):
+    """Depth of the tallest peak above lo that a valley separates from a deeper population, or None.
+
+    For empty wells that lie so close under the cells that the depth hazard shows no gap between them. The
+    peak must rise at least twofold from the lowest point between lo and itself, fall at least fall-fold to
+    the valley, and the histogram must rise again at least rise-fold beyond it. The caller checks that the peak
+    looks cell-free: a small cell type under a larger one has the same shape.
+    """
+    x = np.log10(N[N >= low])
+    if x.size < 2000:
+        return None
+    edges = np.arange(np.log10(low), x.max() + bin_width, bin_width)
+    h, _ = np.histogram(x, bins=edges)
+    hs = np.convolve(h.astype(np.float64), np.array([1.0, 2.0, 3.0, 2.0, 1.0]) / 9.0, mode="same")
+    mid = 0.5 * (edges[:-1] + edges[1:])
+    a, best = max(int(np.searchsorted(mid, np.log10(lo))), 0), None
+    for i in range(a + 1, hs.size - 2):
+        if not (hs[i] >= hs[i - 1] and hs[i] > hs[i + 1] and hs[i] >= 2.0 * (hs[a:i].min() + 1.0)):
+            continue
+        floor = np.minimum.accumulate(hs[i + 1 :])
+        if ((hs[i] >= fall * (floor + 1.0)) & (hs[i + 1 :] >= rise * (floor + 1.0))).any() and (best is None or hs[i] > best[0]):
+            best = (float(hs[i]), float(10.0 ** mid[i]))
+    return None if best is None else best[1]
+
+
 def hazard_knee(N: np.ndarray, low: float = 5.0, floor: float = 50.0):
     """The lowest gap at or above floor counts: where cells end and background begins. None if no gap."""
     cand = [d for d in hazard_dips(N, low) if d["T"] >= floor]
@@ -300,6 +350,21 @@ def _profile(X: sp.csr_matrix, rows: np.ndarray) -> np.ndarray:
     return np.asarray(X[rows].sum(axis=0)).ravel().astype(np.float64)
 
 
+def _threshold_warnings(n_over: int, max_barcodes: int, n_cells: int, confident: float, n_confident: int, hidden_peak: float | None = None) -> list:
+    """Plain-language signs that the cell and background thresholds are wrong for this library."""
+    out = []
+    if n_over > max_barcodes:
+        out.append(f"{n_over:,} barcodes lie above the background window, more than max_barcodes ({max_barcodes:,}): the shallowest were left out. "
+                   "Either the library is larger than that, or the background threshold is too low.")
+    if n_confident >= 200 and n_cells > 10 * n_confident:
+        out.append(f"{n_cells:,} barcodes pass the cell threshold, but only {n_confident:,} are above the gap at {confident:.0f} counts: "
+                   "the threshold may lie inside the background. Look at the barcode rank plot (--plot), and set --expected-cells if it is wrong.")
+    if hidden_peak is not None:
+        out.append(f"the barcodes called cells hold a separate peak near {hidden_peak:.0f} counts that looks cell-free (one shared profile): these may be the empty "
+                   "partitions. Look at the barcode rank plot (--plot), and set --expected-cells if the cell threshold is too low.")
+    return out
+
+
 def estimate_priors(
     X: sp.csr_matrix,
     unit=None,
@@ -331,17 +396,44 @@ def estimate_priors(
     #            tables, split-pool data): the lowest dip of the depth hazard.
     #   order of magnitude   neither; also used when the caller fixes a threshold or gives cell calls.
     auto = not expected_cells and not empty_level and cell_calls is None
-    mix, knee, rejected, level_stat = None, None, None, np.median
+    mix, knee, rejected, level_stat, hidden_peak = None, None, None, np.median, None
     dips = hazard_dips(N, low_count) if auto else []
     if auto:
         mix = plateau_mixture(N, low_count)
         if mix is not None:
+            # The tallest peak can be the wrong one. Some Rhapsody tables keep hundreds of thousands of barcodes with
+            # about ten counts, and that peak is taller than the one of the empty wells (about 300 counts) above it: all
+            # empty wells were then called cells, and almost nothing was removed (mouse brain nuclei, 2026-12-25). The
+            # sign is a second population between the threshold and the gap under the cells. Then look again above it.
+            # Below the first gap any second population is background. Above it, it could be small cells, so there it
+            # must also look cell-free (one shared profile).
+            upper_peak = None
+            for k, gap in enumerate(sorted(d["T"] for d in dips if d["T"] > mix["T"])):
+                pk = higher_peak(N, mix["T"], gap, low_count)
+                if pk is not None and (k == 0 or peak_dispersion(X, N, pk / 1.25, pk * 1.25, seed=seed) <= 1.5):
+                    upper_peak = pk
+            if upper_peak is None:
+                # empty wells right under the cells, with a valley between them that is no gap (mouse brain nuclei, 2026-12-26)
+                pk = peak_below_valley(N, mix["T"], low_count)
+                if pk is not None and peak_dispersion(X, N, pk / 1.25, pk * 1.25, seed=seed) <= 1.5:
+                    upper_peak = pk
+            if upper_peak is not None:
+                rejected = {"P": float(mix["P"]), "cell_threshold": float(mix["T"]), "higher_peak": upper_peak}
+                mix = plateau_mixture(N, mix["T"])
+                if mix is not None and not (upper_peak / 1.5 <= mix["P"] <= upper_peak * 1.5):
+                    mix = None  # not that peak: leave it to the gap
+        if mix is not None:
             disp = peak_dispersion(X, N, mix["P"] * 10.0 ** (-mix["sd0"]), mix["P"] * 10.0 ** mix["sd0"], seed=seed)
             mix["dispersion"] = disp
             if np.isfinite(disp) and disp > 2.0:
-                rejected, mix = {"P": float(mix["P"]), "dispersion": float(disp)}, None
+                rejected, mix = {**(rejected or {}), "P": float(mix["P"]), "dispersion": float(disp)}, None
+        if mix is not None:  # the same sign, too weak to act on: say so
+            pk = peak_below_valley(N, mix["T"], low_count, fall=1.15, rise=1.15)
+            if pk is not None and peak_dispersion(X, N, pk / 1.25, pk * 1.25, seed=seed) <= 1.5:
+                hidden_peak = pk
         if mix is None:
-            cand = [d for d in dips if d["T"] >= 50.0]
+            lowest = max(50.0, rejected.get("higher_peak", 0.0) if rejected else 0.0)
+            cand = [d for d in dips if d["T"] >= lowest]
             knee = min(cand, key=lambda d: d["T"]) if cand else None
     if mix is not None:
         T, P, hi = mix["T"], mix["P"], mix["hi"]
@@ -384,6 +476,7 @@ def estimate_priors(
     # Barcodes the model sees: everything above the background window, plus a sample of
     # plateau barcodes that teach it the ambient level and act as negative examples.
     upper = np.flatnonzero(N > hi)
+    n_over = int(upper.size)
     if upper.size > max_barcodes:
         upper = upper[np.argsort(-N[upper], kind="stable")[:max_barcodes]]
     plateau = np.flatnonzero((N >= plateau_floor) & (N <= hi))
@@ -459,6 +552,8 @@ def estimate_priors(
         "n_background_barcodes": int(bg.size),
         "n_plateau_barcodes": int(plateau.size),
         "n_analyzed": int(analyzed.size),
+        "n_above_background": n_over,
+        "warnings": _threshold_warnings(n_over, max_barcodes, n_cells, confident, int((N >= confident).sum()), hidden_peak),
         "n_train_empties": int(emp.size),
         "n_genes": int(genes.size),
         "soup_umis_per_unit": soup_umis,

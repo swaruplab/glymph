@@ -1,0 +1,220 @@
+diff --git a/src/glymph/api.py b/src/glymph/api.py
+index 5b483d7..1faec7e 100644
+--- a/src/glymph/api.py
++++ b/src/glymph/api.py
+@@ -24,7 +24,7 @@ from .background import Priors, estimate_priors
+ from .model import GlymphNet
+ from .sparse import DeviceCSR, f64_device
+ from .exclusion import cell_multipliers, silent_budget
+-from .thinning import apportion, gene_budget, gene_budget_blocked, gene_cell_budget
++from .thinning import apportion, gene_budget, gene_budget_blocked, gene_cell_budget, native_spread, spread_tilt
+ 
+ 
+ @dataclass
+@@ -115,6 +115,7 @@ class Config:
+     # deviations of that number. It only acts on rare genes (thinning._limited). 0: no limit, as up to 0.4.0rc3.
+     gene_limit: float = 2.0
+     gene_limit_sd: float = 1.0
++    native_spread: bool = True  # which cells give up a gene's background takes the spread of real expression between similar cells into account (thinning.spread_tilt); False: real counts are Poisson, as up to 0.4.0rc3
+     swap_start: float = 2e-4  # starting value of the swapped fraction in the silent-gene fit (negative: the learned value, as before 0.3.2)
+     silent_wide_level: float = -1.0  # the wider silent set is tested against this multiple of the fitted background (negative: the ridge level, the default; 1.0 was tested for 0.3.2 and lost removal on Parse)
+     strength: float = 1.0
+@@ -504,6 +505,8 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
+     cols = {k: torch.zeros(n, device=device) for k in ("cell_prob", "eps", "removed", "exp_amb", "exp_swp")}
+     totals = torch.zeros(n, device=device)
+     z_all = None
++    native = torch.zeros_like(csr.data) if (share_all is not None and cfg.native_spread) else None
++    sums = torch.zeros(5, csr.shape[1], dtype=torch.float64, device=f64_device(device)) if native is not None else None
+     sprof = getattr(model, "splice_prof", None) if (u is not None and cfg.splice and cfg.splice_output) else None
+     moved = [0.0, 0.0, 0.0]
+     if sprof is not None:
+@@ -512,8 +515,15 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
+         b = torch.arange(i, min(i + 4096, n), device=device)
+         x, nz = csr.dense(b)
+         r, c_, v, pos = nz
+-        post = model.posterior(x, nz, unit[b], pool[b], prior_logit[b], model.lk(b), model.sc(b))
++        post = model.posterior(x, nz, unit[b], pool[b], prior_logit[b], model.lk(b), model.sc(b), spread=native is not None)
+         share = post.share_amb + post.share_swp
++        if native is not None:
++            native[pos] = post.native
++            k = post.cell_prob >= cfg.cell_prob_cutoff
++            xk, nk = x[k], post.native_all[k]
++            mk = nk + post.background_all[k]
++            for j, t in enumerate(((xk * xk).sum(0), (xk * mk).sum(0), mk.sum(0), (mk * mk).sum(0), (nk * nk).sum(0))):
++                sums[j] += t.to(sums.device).double()
+         if sprof is not None:
+             # each entry's background share, updated by how many of its molecules are unspliced (splice.py)
+             pp = pool[b][r]
+@@ -549,6 +559,11 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
+         lens = csr.indptr[1:] - csr.indptr[:-1]
+         is_cell = cols["cell_prob"] >= cfg.cell_prob_cutoff
+         removed = torch.zeros(n, device=device)
++        tilt = None
++        if native is not None:
++            size = native_spread(*sums).to(csr.data.dtype).to(device)
++            tilt = spread_tilt(csr.data, native, size[csr.indices.long()])
++            del native
+         groups = (is_cell & (totals >= cell_threshold), is_cell & (totals < cell_threshold))
+         cap = cfg.fpr_background_cap if cfg.fpr_background_cap >= 0 else None
+         if csr.data.numel() <= 2 * cfg.cell_totals_max_entries:
+@@ -561,9 +576,9 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
+                 v = csr.data[idx]
+                 g = csr.indices[idx].long()
+                 if cfg.keep_cell_totals and idx.numel() <= cfg.cell_totals_max_entries:
+-                    m = gene_cell_budget(g, row[idx], v, share_all[idx], csr.shape[1], n, cfg.strength, cfg.fpr, cap=cap, limit=limit)
++                    m = gene_cell_budget(g, row[idx], v, share_all[idx], csr.shape[1], n, cfg.strength, cfg.fpr, cap=cap, limit=limit, tilt=None if tilt is None else tilt[idx])
+                 else:
+-                    m = gene_budget_blocked(g, v, share_all[idx], csr.shape[1], cfg.strength, cfg.fpr, cap=cap, limit=limit)
++                    m = gene_budget_blocked(g, v, share_all[idx], csr.shape[1], cfg.strength, cfg.fpr, cap=cap, limit=limit, tilt=None if tilt is None else tilt[idx])
+                 new_data[idx] = v - m  # entries of non-cell barcodes stay at zero: all background
+                 removed.index_add_(0, row[idx], m)
+         else:
+@@ -590,12 +605,13 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
+                     if idx.numel() == 0:
+                         continue
+                     lim = None if limits[which] is None else limits[which][g0:g1]
++                    ti = None if tilt is None else tilt[idx]
+                     v, g, sh = csr.data[idx], csr.indices[idx].long() - g0, share_all[idx]
+                     try:
+-                        m = gene_budget(g, v, sh, g1 - g0, cfg.strength, cfg.fpr, cap=cap, limit=lim)
++                        m = gene_budget(g, v, sh, g1 - g0, cfg.strength, cfg.fpr, cap=cap, limit=lim, tilt=ti)
+                     except torch.OutOfMemoryError:
+                         _free_cache(device)
+-                        m = gene_budget(g.cpu(), v.cpu(), sh.cpu(), g1 - g0, cfg.strength, cfg.fpr, cap=cap, limit=lim).to(device)
++                        m = gene_budget(g.cpu(), v.cpu(), sh.cpu(), g1 - g0, cfg.strength, cfg.fpr, cap=cap, limit=lim, tilt=None if ti is None else ti.cpu()).to(device)
+                     new_data[idx] = v - m
+                     removed.index_add_(0, torch.searchsorted(csr.indptr, idx, right=True) - 1, m)
+                     del idx, v, g, sh, m
+diff --git a/src/glymph/model.py b/src/glymph/model.py
+index c8bb258..ec4ebb3 100644
+--- a/src/glymph/model.py
++++ b/src/glymph/model.py
+@@ -268,14 +268,24 @@ class GlymphNet(nn.Module):
+ 
+     # ---- posterior summaries for the output stage ---------------------------------
+     @torch.no_grad()
+-    def posterior(self, x, nz, unit, pool, prior_logit, log_kappa=None, cluster=None):
++    def posterior(self, x, nz, unit, pool, prior_logit, log_kappa=None, cluster=None, spread: bool = False):
+         N, ls, lc, cond, z_mu, _, eps_m, eps_ls, y_logit, _ = self._encode(x, nz, unit, pool, prior_logit, log_kappa)
+         eps = torch.exp(eps_m + 0.5 * torch.exp(eps_ls) ** 2)
+         e, s = self.e()[unit], self.s()[pool]
+         log_chi = self._native(z_mu, cond, cluster)
+-        _, lp, _, lp_amb, lp_swp = self._cell_mixture(N, e, s, eps, log_chi, nz, ls, lc, pool)
++        d, lp, lp_nat, lp_amb, lp_swp = self._cell_mixture(N, e, s, eps, log_chi, nz, ls, lc, pool)
+         share_amb = torch.exp(lp_amb - lp)
+         share_swp = torch.exp(lp_swp - lp)
+-        return SimpleNamespace(
++        out = SimpleNamespace(
+             cell_prob=torch.sigmoid(y_logit), eps=eps, z=z_mu, N=N, share_amb=share_amb, share_swp=share_swp
+         )
++        if spread:
++            # For the spread of real expression (api.denoise): the expected counts of every gene in every cell, zeros
++            # included, split into real expression and background, and the real part at the nonzero entries.
++            tot = d + eps * e + s * N
++            bg = (eps * e).unsqueeze(1) * torch.exp(self.log_soup)[unit] + (s * N).unsqueeze(1) * torch.exp(self.log_chibar)[pool]
++            if self.log_phi is not None:
++                bg = bg * torch.exp(self.log_phi)[pool]
++            out.native_all, out.background_all = d.unsqueeze(1) * torch.exp(log_chi), bg
++            out.native = torch.exp(lp_nat) * tot[nz[0]]
++        return out
+diff --git a/src/glymph/thinning.py b/src/glymph/thinning.py
+index 3d891a8..bf9b506 100644
+--- a/src/glymph/thinning.py
++++ b/src/glymph/thinning.py
+@@ -105,6 +105,29 @@ def _allowance(g, v, p, n_genes: int, fpr: float, cap):
+     return extra * factor.to(extra.dtype).to(extra.device)[g]
+ 
+ 
++def native_spread(sx2, sxm, sm, sm2, sn2, lo: float = 0.05, hi: float = 1e3):
++    """Size (1 / overdispersion) of each gene's real expression around the decoder's expectation.
++
++    From sums over the called cells, zeros included: counts squared, counts times expected counts, expected counts,
++    expected counts squared, and the squared expected real part. A variance of m + n^2 / size, with n the real part
++    of m, gives size = sum n^2 / (sum (x - m)^2 - sum m). hi (nearly Poisson) where there is no excess.
++    """
++    excess = sx2 - 2.0 * sxm + sm2 - sm
++    return torch.where(excess > 0, sn2 / excess.clamp_min(1e-12), torch.full_like(sn2, hi)).clamp(lo, hi)
++
++
++def spread_tilt(v, native, size):
++    """Log factor on the odds that a count of an entry is background, for real expression that is spread out.
++
++    The model's shares take the real counts of an entry as Poisson around the decoder's rate n. The decoder gives the
++    average of similar cells, and a gene can be off in some of them (Xist in the male nuclei of a cluster that holds
++    both sexes). With a negative binomial of the given size, the odds that one of v counts is background are those of
++    the Poisson times (size + n) / (size + v - 1): higher where a cell shows far less than its kind, lower where it
++    shows more. It only moves removal between cells: the totals per gene and per cell do not use it.
++    """
++    return torch.log((size + native) / (size + v - 1.0))
++
++
+ def _limited(g, w, n_genes: int, limit):
+     """Per-entry expected removal w, scaled down in the genes whose sum exceeds limit (None: no limit).
+ 
+@@ -120,7 +143,7 @@ def _limited(g, w, n_genes: int, limit):
+     return w * f.to(w.dtype).to(w.device)[g]
+ 
+ 
+-def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0.0, iters: int = 44, cap=None, limit=None):
++def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0.0, iters: int = 44, cap=None, limit=None, tilt=None):
+     """Per-gene background budget, allocated to the most probable entries.
+ 
+     g, v, share: gene index, count and posterior background share of every nonzero entry of
+@@ -154,7 +177,7 @@ def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0
+     and a gene with no expected background gives up nothing.
+     """
+     p = (share * strength).clamp(1e-6, 1.0 - 1e-6)  # float32-safe: 1 - 1e-9 would round to 1 and give infinite odds
+-    o = p / (1.0 - p)
++    o = p / (1.0 - p) if tilt is None else p / (1.0 - p) * torch.exp(tilt)
+     target = _whole(torch.round(_sum64(n_genes, g, _limited(g, v * p + _allowance(g, v, p, n_genes, fpr, cap), n_genes, limit))), v.device)
+     lo = torch.full((n_genes,), -40.0, device=v.device)  # log t: everything removed
+     hi = torch.full((n_genes,), 40.0, device=v.device)  # log t: nothing removed
+@@ -180,7 +203,7 @@ def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0
+     return torch.minimum(c + extra, v)
+ 
+ 
+-def gene_budget_blocked(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0.0, max_entries: int = 20_000_000, cap=None, limit=None):
++def gene_budget_blocked(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0.0, max_entries: int = 20_000_000, cap=None, limit=None, tilt=None):
+     """gene_budget over blocks of genes, so peak memory does not grow with the library.
+ 
+     Each gene's budget is independent of every other gene's, so the allocation can be done for a
+@@ -189,7 +212,7 @@ def gene_budget_blocked(g, v, share, n_genes: int, strength: float = 1.0, fpr: f
+     If a block still does not fit, it is done on the CPU.
+     """
+     if g.numel() <= max_entries:
+-        return gene_budget(g, v, share, n_genes, strength, fpr, cap=cap, limit=limit)
++        return gene_budget(g, v, share, n_genes, strength, fpr, cap=cap, limit=limit, tilt=tilt)
+     counts = torch.bincount(g, minlength=n_genes)
+     edges, acc, start = [0], 0, 0
+     for j, n in enumerate(counts.tolist()):
+@@ -204,17 +227,18 @@ def gene_budget_blocked(g, v, share, n_genes: int, strength: float = 1.0, fpr: f
+         if idx.numel() == 0:
+             continue
+         lim = None if limit is None else limit[g0:g1]
++        ti = None if tilt is None else tilt[idx]
+         try:
+-            out[idx] = gene_budget(g[idx] - g0, v[idx], share[idx], g1 - g0, strength, fpr, cap=cap, limit=lim)
++            out[idx] = gene_budget(g[idx] - g0, v[idx], share[idx], g1 - g0, strength, fpr, cap=cap, limit=lim, tilt=ti)
+         except torch.OutOfMemoryError:
+             _free(v.device)
+-            out[idx] = gene_budget((g[idx] - g0).cpu(), v[idx].cpu(), share[idx].cpu(), g1 - g0, strength, fpr, cap=cap, limit=lim).to(v.device)
++            out[idx] = gene_budget((g[idx] - g0).cpu(), v[idx].cpu(), share[idx].cpu(), g1 - g0, strength, fpr, cap=cap, limit=lim, tilt=None if ti is None else ti.cpu()).to(v.device)
+         del idx
+     return out
+ 
+ 
+ def gene_cell_budget(g, r, v, share, n_genes: int, n_cells: int, strength: float = 1.0, fpr: float = 0.0,
+-                     outer: int = 3, iters: int = 40, cap=None, limit=None):
++                     outer: int = 3, iters: int = 40, cap=None, limit=None, tilt=None):
+     """Gene budget that also keeps each cell's own background total.
+ 
+     gene_budget fixes how many counts each gene gives up across the library and takes them from
+@@ -233,6 +257,8 @@ def gene_cell_budget(g, r, v, share, n_genes: int, n_cells: int, strength: float
+     """
+     p = (share * strength).clamp(1e-6, 1.0 - 1e-6)
+     logit = torch.log(p) - torch.log1p(-p)
++    if tilt is not None:
++        logit = logit + tilt
+     w = _limited(g, v * p + _allowance(g, v, p, n_genes, fpr, cap), n_genes, limit)  # allowance capped per gene, see gene_budget
+     target_g = _whole(torch.round(_sum64(n_genes, g, w)), v.device)
+     target_c = _whole(_sum64(n_cells, r, w), v.device)

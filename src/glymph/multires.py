@@ -343,7 +343,8 @@ def tree_silent(csr, rows, fine, parent, k, depth, unit, e, soup, chi, theta, n_
 
 @torch.no_grad()
 def shared_level(X, B, cand, need: float, tail: float = 0.05, factor_max: float = 3.0, min_clusters: int = 2,
-                 min_expected: float = 10.0, window: float = 10.0**0.15, prior: float = 3.0):
+                 min_expected: float = 10.0, window: float = 10.0**0.15, prior: float = 3.0, up_max: float | None = None,
+                 breadth: float = 0.0, breadth_clusters: int = 3):
     """Silent at a level that the clusters share: the gene's own background level, read across clusters.
 
     The fitted background gives every gene the soup's share (and the average cell's, for the swapped part). Gene by
@@ -364,6 +365,11 @@ def shared_level(X, B, cand, need: float, tail: float = 0.05, factor_max: float 
     A multiple below 1 changes nothing for the silent test (such a gene passes it anyway); it is returned because
     it is the gene's background level in the cells that do express it, too (mitochondrial genes on BD Rhapsody
     sit at 0.5 to 0.7 of the fit in every cluster of the other species).
+
+    up_max (0.5.0): the largest multiple accepted, when it differs from factor_max. 1.0 keeps only the levels below
+    the fit, which cannot add removal. breadth: a level above the fit also needs the agreement of this share of the
+    gene's candidate clusters, and of breadth_clusters of them at least. A gene that is weakly expressed in some
+    cell types agrees in two clusters easily, and in most of them rarely.
 
     Returns (member [k, G] bool: the pairs silent at the shared level; factor [G]: the multiple, 1 where none).
     """
@@ -387,7 +393,101 @@ def shared_level(X, B, cand, need: float, tail: float = 0.05, factor_max: float 
     L = chain.sum(0)
     idx = (L - 1).clamp_min(0).unsqueeze(0)
     factor = pooled.gather(0, idx)[0]
-    good = (L >= min_clusters) & (cb.gather(0, idx)[0] >= min_expected) & (factor <= factor_max)
+    good = (L >= min_clusters) & (cb.gather(0, idx)[0] >= min_expected) & (factor <= (factor_max if up_max is None else up_max))
+    if breadth > 0:
+        n_cand = cs.sum(0)
+        wide_enough = (L >= breadth_clusters) & (L.to(f64) >= breadth * n_cand.to(f64))
+        good = good & ((factor <= 1.0) | wide_enough)
     member = torch.zeros_like(cand).scatter(0, order, chain) & good.unsqueeze(0)
     return member, torch.where(good, factor.clamp_min(1.0 / factor_max), torch.ones_like(factor))
 
+
+
+def silent_probability(X, B, mu, pairs, prior: float = -1.0, shape: float = 0.0, rounds: int = 20):
+    """Probability that a gene is silent in a cluster, from the cluster's counts X of the gene, the fitted background B
+    and mu, the counts the gene would have there if the cluster expressed it at a low level (0.5.0).
+
+    Two explanations of X are compared:
+      silent     X ~ Poisson(B)                      (shape > 0: negative binomial with that shape, for a
+                                                      background level that differs from gene to gene)
+      expressed  X ~ Poisson(B + S), S exponential with mean mu, which has the closed form
+                 (1 - q) q^X exp(-B) sum_{j <= X} (B / q)^j / j!   with q = mu / (1 + mu)
+    The share of silent pairs in a cluster (the prior) is fitted by EM over the cluster's pairs that hold a count,
+    unless a prior is given. The yes or no test that this replaces (Poisson tail of 0.05) calls 3 counts on 1
+    expected silent and strips all 3, and calls 4 counts expressed and keeps all 4.
+
+    X, B, mu: [k, G]. pairs: [k, G] bool, the pairs to judge. Returns (w [k, G] in 0..1, 0 outside pairs; the prior
+    of each cluster [k])."""
+    f64 = torch.float64
+    X, B, mu = X.to(f64), B.to(f64).clamp_min(1e-12), mu.to(f64).clamp_min(1e-6)
+    q = mu / (1.0 + mu)
+    t = B / q
+    Q = torch.special.gammaincc(X + 1.0, t)
+    log_sum = torch.where(Q > 1e-280, t + torch.log(Q.clamp_min(1e-300)),
+                          X * torch.log(t) - torch.lgamma(X + 1.0) - torch.log1p(-(X / t).clamp_max(0.999)))
+    log_m1 = torch.log1p(-q) + X * torch.log(q) - B + log_sum
+    if shape > 0:
+        a = torch.tensor(float(shape), dtype=f64, device=X.device)
+        log_m0 = torch.lgamma(X + a) - torch.lgamma(a) - torch.lgamma(X + 1.0) + a * torch.log(a / (a + B)) + X * torch.log(B / (a + B))
+    else:
+        log_m0 = -B + X * torch.log(B) - torch.lgamma(X + 1.0)
+    lbf = (log_m0 - log_m1).clamp(-60.0, 60.0)
+    k = X.shape[0]
+    if prior > 0:
+        pi = torch.full((k,), float(prior), dtype=f64, device=X.device)
+    else:
+        pi = torch.full((k,), 0.5, dtype=f64, device=X.device)
+        use = (pairs & (X >= 0.5)).to(f64)
+        n_use = use.sum(1)
+        for _ in range(rounds):
+            w = torch.sigmoid(torch.logit(pi).unsqueeze(1) + lbf)
+            pi = torch.where(n_use >= 20, (w * use).sum(1) / n_use.clamp_min(1.0), pi).clamp(0.02, 0.98)
+    w = torch.sigmoid(torch.logit(pi).unsqueeze(1) + lbf)
+    return torch.where(pairs, w, torch.zeros_like(w)), pi
+
+
+def background_scale(X, B, mu, pairs, lo: float = 0.3, hi: float = 1.25, step: float = 0.025, slabs=(0.1, 0.25, 0.5, 1.0), rounds: int = 15, shape: float = 0.0):
+    """Factor on the fitted background of the candidate silent pairs, read with a two-part likelihood (0.5.0).
+
+    The ridge rule reads the amount at the lowest peak of observed over fitted counts. Where many candidate pairs carry
+    weak true expression, that peak moves up and the depth-proportional part is read too high (on a simulated library
+    with no depth-proportional background the fit gave 5% of depth). Here every pair is one of two things:
+        silent:            X ~ Poisson(g B)
+        weakly expressed:  X ~ Poisson(g B + m),  m ~ Exponential(mean = slab * mu)
+    with B the fitted background and mu the count the pair would hold at the candidate rate. g, slab and the share of
+    silent pairs are fitted by maximum likelihood (grid on g and slab, EM on the share). Expression can only add counts,
+    so g sits at the lower edge of the pairs and not at their peak. With Poisson silent pairs that edge is read too low
+    when the background of single genes spreads around the fit (first runs, 2026-12-26: a 10x mixture read 0.475);
+    `shape` gives the silent pairs that spread.
+
+    X, B, mu [k, G]; pairs [k, G] bool. Returns (g, slab, share of silent pairs, pairs used).
+    """
+    x, b, m0 = X[pairs].to(torch.float64), B[pairs].to(torch.float64).clamp_min(1e-12), mu[pairs].to(torch.float64).clamp_min(1e-9)
+    n = int(x.numel())
+    if n == 0:
+        return 1.0, None, None, 0
+    lg = torch.lgamma(x + 1.0)
+    best = (-float("inf"), 1.0, None, None)
+    for slab in slabs:
+        m = slab * m0
+        q = m / (1.0 + m)
+        for i in range(int(round((hi - lo) / step)) + 1):
+            g = lo + i * step
+            bb = g * b
+            if shape > 0:  # silent pairs spread more than Poisson: the background of one gene inside cells is not exactly the fit (negative binomial, this shape)
+                l0 = torch.lgamma(x + shape) - math.lgamma(shape) - lg + shape * (math.log(shape) - torch.log(shape + bb)) + x * (torch.log(bb) - torch.log(shape + bb))
+            else:
+                l0 = x * torch.log(bb) - bb - lg
+            t = bb / q
+            Q = torch.special.gammaincc(x + 1.0, t)
+            ls = torch.where(Q > 1e-280, t + torch.log(Q.clamp_min(1e-300)), x * torch.log(t) - lg - torch.log1p(-(x / t).clamp_max(0.999)))
+            l1 = torch.log1p(-q) + x * torch.log(q) - bb + ls
+            pi = 0.5
+            for _ in range(rounds):
+                a, c = math.log(pi) + l0, math.log1p(-pi) + l1
+                ll = torch.logaddexp(a, c)
+                pi = float(torch.exp(a - ll).mean().clamp(0.01, 0.99))
+            val = float(torch.logaddexp(math.log(pi) + l0, math.log1p(-pi) + l1).sum())
+            if val > best[0]:
+                best = (val, g, slab, pi)
+    return float(best[1]), best[2], best[3], n
