@@ -1,0 +1,116 @@
+rc3	bd_ileum_Cart1	plateau	99.8	34235	23.6	31.5	594.3	17095	147052	null	null
+rc3	bd_hgmm_mix2	plateau	111.9	14363	21.1	44.6	2978.3	7120	66342	null	null
+rc3	bd_ileum_Cart2	plateau	125.6	32709	26.5	31.5	748.1	16795	161612	null	null
+rc3	bd_hgmm_mix1	knee	2365.8	9080	40.0	629.5	2365.8	9080	20184	null	null
+rc3	bd_demo_pbmc	plateau	223.3	35572	47.2	79.2	1492.7	11370	156310	null	null
+rc3	own_nuclei_lane_2	knee	839.4	25828	153.0	445.6	839.4	25828	62448	{"P": 118.8917337997309, "dispersion": 2.3205301601175794}	null
+rc3	bd_ileum_cartridge3	knee	374.9	14655	35.0	199.1	374.9	14655	33802	{"P": 1331.011599856902, "dispersion": 12.718967463846962}	null
+rc3	bd_ileum_cartridge1	knee	666.8	5519	42.0	354.0	666.8	5519	13206	null	null
+rc3	bd_ileum_cartridge2	knee	472.0	11542	44.0	281.2	472.0	11542	26190	{"P": 2368.0473960680947, "dispersion": 17.96933921151661}	null
+rc3	own_nuclei_lane_1	plateau	15.8	258674	10.6	10.6	748.1	42016	275313	null	null
+rc3	bd_liver	plateau	125.6	42068	42.1	62.9	941.8	13590	127148	null	null
+rc3	bd_lung	plateau	561.0	30780	118.6	223.3	839.4	26029	107966	null	null
+rc3	own_nuclei_lane_3	plateau	99.8	157283	21.2	35.4	149.3	152913	269077	null	null
+rc3	bd_spleen	knee	748.1	8061	34.0	397.2	748.1	8061	16910	{"P": 2653.901417258165, "dispersion": 4.691240671090537}	null
+rc3	bd_pbmc_Donor1855	knee	149.3	88812	9.0	70.6	149.3	88812	144797	null	null
+rc3	bd_prostate	plateau	445.6	23470	74.8	125.6	1185.7	15857	111378	null	null
+rc3	bd_pbmc_Donor2881	knee	149.3	79669	18.0	88.9	149.3	79669	133350	null	null
+rc3	hgmm_1k_3p_LT	plateau	1581.1	748	264.5	997.6	2654.4	708	5791	null	null
+rc3	hgmm_10k_3p_chromX	plateau	445.6	13062	268.0	315.5	2978.3	8842	55666	null	null
+rc3	hgmm_12k_v2	plateau	397.2	16541	210.1	210.1	3749.5	12665	73897	null	null
+rc3	hgmm_10k_5pv2_ctrl	plateau	1774.1	10781	829.7	829.7	3749.5	9361	68402	null	null
+rc3	hgmm_10k_5p_gemx	plateau	1581.1	13957	590.7	590.7	2978.3	12591	124362	null	null
+rc3	hgmm_1k_v2	plateau	281.2	1174	37.8	37.8	1879.2	1019	84753	null	null
+rc3	hgmm_10k_gemx_v4	plateau	561.0	24440	334.5	445.6	8394.0	10956	60870	null	null
+rc3	hgmm_1k_v3	plateau	88.9	2661	42.4	42.4	1674.8	999	76694	null	null
+rc3	hgmm_10k_v3	plateau	2505.9	10563	422.6	422.6	2505.9	10563	92936	null	null
+rc3	hgmm_10k_v3_DI	plateau	1255.9	12664	594.0	594.0	5296.3	11125	72535	null	null
+rc3	jurkat_32d	plateau	629.5	6277	84.2	84.2	1056.7	6120	81298	null	null
+rc3	hgmm_5k_v3	plateau	889.1	5314	189.8	189.8	1492.7	5171	87405	null	null
+rc3	hgmm_5k_3p_multiplex	plateau	354.0	11517	212.6	250.6	8394.0	4344	51992	null	null
+rc3	hgmm_6k_v2	plateau	561.0	8036	209.9	209.9	1674.8	7387	78948	null	null
+rc3	kidney_nuc2	plateau	1255.9	17206	597.6	792.4	1255.9	17206	57474	null	null
+rc3	hgmm_20k_5pv2_HT	plateau	1119.4	23989	525.3	525.3	3341.7	18280	126939	null	null
+rc3	hgmm_20k_v31_HT	plateau	561.0	26312	337.1	397.2	3749.5	16273	109121	null	null
+rc3	kidney_nuc3	plateau	2233.4	5020	470.8	470.8	2654.4	4358	80621	null	null
+rc3	kidney_rep3	plateau	889.1	8100	266.2	397.2	1674.8	6049	47076	null	null
+rc3	neat_barnyard	plateau	177.4	2703	74.3	74.3	4720.3	1410	58212	null	null
+rc3	parse_callus	order of magnitude	4886.3	3702	1879.2	1628.8	4886.3	3702	12136	{"P": 1056.2154849476726, "dispersion": 4.326683890275688}	null
+rc3	kidney_rep1	plateau	997.6	24617	375.0	629.5	1330.4	22169	62764	null	null
+rc3	parse_hgmm_sub1	knee	334.2	3738	28.0	199.1	334.2	3738	9138	null	null
+rc3	kidney_rep2	plateau	2811.7	20447	935.7	935.7	2811.7	20447	89825	null	null
+rc3	parse_hgmm_sub2	plateau	111.9	7054	21.1	44.6	529.6	3660	37740	null	null
+rc3	parse_igvf_AXHN	knee	334.2	11359	28.0	125.6	334.2	11359	34222	null	null
+rc3	parse_igvf_BVLA	knee	334.2	11793	30.0	140.9	334.2	11793	33848	null	null
+rc3	parse_igvf_EDTJ	knee	374.9	10811	28.0	125.6	374.9	10811	33764	null	null
+rc3	parse_igvf_LDUV	knee	374.9	10678	25.0	111.9	374.9	10678	35050	null	null
+rc3	parse_igvf_NOOZ	knee	334.2	11346	26.0	111.9	334.2	11346	35998	null	null
+rc3	parse_igvf_PIQO	knee	374.9	10519	25.0	111.9	374.9	10519	34766	null	null
+rc3	parse_igvf_QPLV	knee	297.8	12180	30.0	140.9	297.8	12180	32994	null	null
+rc3	xeno_HSC_1	plateau	70.6	4602	23.7	44.6	1492.7	1646	17240	null	null
+rc3	parse_igvf_UXZO	knee	297.8	11446	25.0	111.9	297.8	11446	34864	null	null
+rc3	xeno_HSC_2	plateau	111.9	2192	21.0	21.0	748.1	1226	70498	null	null
+rc3	xeno_HSC_3	plateau	177.4	3838	29.7	29.7	1330.4	1824	76202	null	null
+rc3	pfc_ga22	plateau	561.0	12188	187.9	187.9	748.1	11924	66851	null	null
+rc3	xeno_noHSC_2	plateau	199.1	3953	33.3	33.3	420.7	3334	65692	null	null
+rc3	xeno_noHSC_1	plateau	354.0	4573	59.1	59.1	2365.8	1745	72736	null	null
+rc3	xeno_noHSC_3	plateau	99.8	5518	23.7	56.1	1330.4	2107	23088	null	null
+rc3	parse_bm_hfd	plateau	397.2	87910	47.3	88.9	1185.7	72204	300000	null	null
+a2	bd_ileum_Cart2	plateau	125.6	32709	26.5	31.5	748.1	16795	161612	null	[]
+a2	bd_ileum_Cart1	plateau	99.8	34235	23.6	31.5	594.3	17095	147052	null	[]
+a2	bd_hgmm_mix2	plateau	111.9	14363	21.1	44.6	2978.3	7120	66342	null	[]
+a2	bd_hgmm_mix1	knee	2365.8	9080	40.0	629.5	2365.8	9080	20184	null	[]
+a2	bd_demo_pbmc	plateau	223.3	35572	47.2	79.2	1492.7	11370	156310	null	[]
+a2	own_nuclei_lane_2	knee	839.4	25828	153.0	445.6	839.4	25828	62448	{"P": 118.8917337997309, "dispersion": 2.3205301601175794}	[]
+a2	own_nuclei_lane_1	knee	748.1	42016	264.0	498.7	748.1	42016	89056	{"P": 10.600100057534616, "cell_threshold": 15.81138830084191, "higher_peak": 297.83107176450636}	[]
+a2	bd_ileum_cartridge2	knee	472.0	11542	44.0	281.2	472.0	11542	26190	{"P": 2368.0473960680947, "dispersion": 17.96933921151661}	[]
+a2	bd_ileum_cartridge3	knee	374.9	14655	35.0	199.1	374.9	14655	33802	{"P": 1331.011599856902, "dispersion": 12.718967463846962}	[]
+a2	bd_ileum_cartridge1	knee	666.8	5519	42.0	354.0	666.8	5519	13206	null	[]
+a2	bd_liver	plateau	125.6	42068	42.1	62.9	941.8	13590	127148	null	[]
+a2	own_nuclei_lane_3	plateau	1774.1	56134	471.3	471.3	1774.1	56134	155530	{"P": 21.156613020910516, "cell_threshold": 99.76311574844424, "higher_peak": 472.03043814296365}	[]
+a2	bd_lung	plateau	561.0	30780	118.6	223.3	839.4	26029	107966	null	[]
+a2	bd_pbmc_Donor1855	knee	149.3	88812	9.0	70.6	149.3	88812	144797	null	[]
+a2	bd_spleen	knee	748.1	8061	34.0	397.2	748.1	8061	16910	{"P": 2653.901417258165, "dispersion": 4.691240671090537}	[]
+a2	bd_prostate	plateau	445.6	23470	74.8	125.6	1185.7	15857	111378	null	[]
+a2	bd_pbmc_Donor2881	knee	149.3	79669	18.0	88.9	149.3	79669	133350	null	[]
+a2	hgmm_10k_5pv2_ctrl	plateau	1774.1	10781	829.7	829.7	3749.5	9361	68402	null	[]
+a2	hgmm_1k_3p_LT	plateau	1581.1	748	264.5	997.6	2654.4	708	5791	null	[]
+a2	hgmm_10k_3p_chromX	plateau	445.6	13062	268.0	315.5	2978.3	8842	55666	null	[]
+a2	hgmm_10k_5p_gemx	plateau	1581.1	13957	590.7	590.7	2978.3	12591	124362	null	[]
+a2	hgmm_10k_gemx_v4	plateau	561.0	24440	334.5	445.6	8394.0	10956	60870	null	[]
+a2	hgmm_12k_v2	plateau	397.2	16541	210.1	210.1	3749.5	12665	73897	null	[]
+a2	hgmm_10k_v3	plateau	2505.9	10563	422.6	422.6	2505.9	10563	92936	null	[]
+a2	hgmm_1k_v2	plateau	281.2	1174	37.8	37.8	1879.2	1019	84753	null	[]
+a2	hgmm_1k_v3	plateau	88.9	2661	42.4	42.4	1674.8	999	76694	null	[]
+a2	hgmm_10k_v3_DI	plateau	1255.9	12664	594.0	594.0	5296.3	11125	72535	null	[]
+a2	hgmm_5k_v3	plateau	889.1	5314	189.8	189.8	1492.7	5171	87405	null	[]
+a2	jurkat_32d	plateau	629.5	6277	84.2	84.2	1056.7	6120	81298	null	[]
+a2	hgmm_20k_5pv2_HT	plateau	1119.4	23989	525.3	525.3	3341.7	18280	126939	null	[]
+a2	hgmm_5k_3p_multiplex	plateau	354.0	11517	212.6	250.6	8394.0	4344	51992	null	[]
+a2	hgmm_6k_v2	plateau	561.0	8036	209.9	209.9	1674.8	7387	78948	null	[]
+a2	kidney_nuc2	plateau	1255.9	17206	597.6	792.4	1255.9	17206	57474	null	[]
+a2	kidney_nuc3	plateau	2233.4	5020	470.8	470.8	2654.4	4358	80621	null	[]
+a2	hgmm_20k_v31_HT	plateau	561.0	26312	337.1	397.2	3749.5	16273	109121	null	[]
+a2	kidney_rep3	plateau	889.1	8100	266.2	397.2	1674.8	6049	47076	null	[]
+a2	parse_callus	order of magnitude	4886.3	3702	1879.2	1628.8	4886.3	3702	12136	{"P": 1056.2154849476726, "dispersion": 4.326683890275688}	[]
+a2	neat_barnyard	plateau	177.4	2703	74.3	74.3	4720.3	1410	58212	null	[]
+a2	kidney_rep1	plateau	997.6	24617	375.0	629.5	1330.4	22169	62764	null	[]
+a2	kidney_rep2	plateau	2811.7	20447	935.7	935.7	2811.7	20447	89825	null	[]
+a2	parse_hgmm_sub1	knee	334.2	3738	28.0	199.1	334.2	3738	9138	null	[]
+a2	parse_hgmm_sub2	plateau	111.9	7054	21.1	44.6	529.6	3660	37740	null	[]
+a2	parse_igvf_AXHN	knee	334.2	11359	28.0	125.6	334.2	11359	34222	null	[]
+a2	parse_igvf_BVLA	knee	334.2	11793	30.0	140.9	334.2	11793	33848	null	[]
+a2	parse_igvf_EDTJ	knee	374.9	10811	28.0	125.6	374.9	10811	33764	null	[]
+a2	parse_igvf_LDUV	knee	374.9	10678	25.0	111.9	374.9	10678	35050	null	[]
+a2	parse_igvf_NOOZ	knee	334.2	11346	26.0	111.9	334.2	11346	35998	null	[]
+a2	parse_igvf_PIQO	knee	374.9	10519	25.0	111.9	374.9	10519	34766	null	[]
+a2	parse_igvf_QPLV	knee	297.8	12180	30.0	140.9	297.8	12180	32994	null	[]
+a2	xeno_HSC_1	plateau	70.6	4602	23.7	44.6	1492.7	1646	17240	null	[]
+a2	parse_igvf_UXZO	knee	297.8	11446	25.0	111.9	297.8	11446	34864	null	[]
+a2	pfc_ga22	plateau	561.0	12188	187.9	187.9	748.1	11924	66851	null	[]
+a2	xeno_HSC_2	plateau	111.9	2192	21.0	21.0	748.1	1226	70498	null	[]
+a2	xeno_HSC_3	plateau	177.4	3838	29.7	29.7	1330.4	1824	76202	null	[]
+a2	xeno_noHSC_1	plateau	354.0	4573	59.1	59.1	2365.8	1745	72736	null	[]
+a2	xeno_noHSC_2	plateau	199.1	3953	33.3	33.3	420.7	3334	65692	null	[]
+a2	xeno_noHSC_3	plateau	99.8	5518	23.7	56.1	1330.4	2107	23088	null	[]
+a2	parse_bm_hfd	plateau	397.2	87910	47.3	88.9	1185.7	72204	300000	null	["578,336 barcodes lie above the background window, more than max_barcodes (250,000): the shallowest were left out. Either the library is larger than that, or the background threshold is too low."]

@@ -1,0 +1,163 @@
+dataset	tool	wall_s	peak_rss_gb	cpu_user_s	cpu_sys_s	cpu_pct	cpu_core_s	node	cores_granted	gpu_model	gpu_peak_mem_gb	gpu_mean_util_pct	gpu_mem_before_gb	tier	platform	kind	truth	development	n_eval_cells
+bd_demo_pbmc	cellbender	3008.78	13.8273	2997.25	964.71	131	3961.96	hpc3-gpu-k54-04	8	NVIDIA A30	7.73535	31.9362	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	looked at	11370
+bd_hgmm_mix1	cellbender	2311.51	10.6776	2448.74	217.61	115	2666.35	hpc3-gpu-l54-07	8	NVIDIA A30	10.3428	41.0631	0	t3_rhapsody	BD Rhapsody WTA	cells	species	looked at	9899
+bd_hgmm_mix2	cellbender	2122.7	14.5499	2235.1	219.59	115	2454.69	hpc3-gpu-k54-03	8	NVIDIA A30	10.6084	41.371	0	t3_rhapsody	BD Rhapsody WTA	cells	species	held out	7983
+bd_ileum_Cart1	cellbender	2147.11	13.1455	2220.23	296.75	117	2516.98	hpc3-gpu-24-07	8	NVIDIA A30	8.65527	42.243	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	15092
+bd_ileum_Cart2	cellbender	2494.92	16.0562	2985.84	132.35	124	3118.19	hpc3-gpu-l54-07	8	NVIDIA A30	10.0205	36.9543	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	15299
+bd_ileum_cartridge1	cellbender	2001.42	6.79859	1283.48	993.14	113	2276.62	hpc3-gpu-l54-02	8	NVIDIA A30	4.79199	17.6104	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	4621
+bd_ileum_cartridge2	cellbender	1744.77	7.63419	2118.05	85.99	126	2204.04	hpc3-gpu-k54-03	8	NVIDIA A30	5.0752	36.606	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	10667
+bd_ileum_cartridge3	cellbender	1423.55	5.61559	1579.15	73.29	116	1652.44	hpc3-gpu-k54-02	8	NVIDIA A30	3.97559	52.1208	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	13174
+bd_liver	cellbender	2728.94	15.9272	2877.73	450.35	121	3328.08	hpc3-gpu-l54-00	8	NVIDIA A30	11.7607	48.4388	0	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at	13590
+bd_lung	cellbender	4131	16.6716	4013.86	901.33	118	4915.19	hpc3-gpu-l54-01	8	NVIDIA A30	9.18066	42.6147	0	t3_rhapsody	BD Rhapsody WTA	cells	none	held out	26029
+bd_pbmc_Donor1855	cellbender	3544.32	11.9868	2683.87	1456.6	116	4140.47	hpc3-gpu-k54-05	8	NVIDIA A30	6.49707	28.4526	0	t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out	88812
+bd_pbmc_Donor2881	cellbender	2776.5	14.8094	2209.79	1040.38	117	3250.17	hpc3-gpu-24-06	8	NVIDIA A30	8.77441	31.7581	0	t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out	79669
+bd_prostate	cellbender	3029.85	14.1901	3192.19	415.28	119	3607.47	hpc3-gpu-k54-02	8	NVIDIA A30	9.26855	45.695	0	t3_rhapsody	BD Rhapsody WTA	cells	none	held out	15857
+bd_spleen	cellbender	1058.49	8.99295	1105.24	56.04	109	1161.28	hpc3-gpu-k54-02	8	NVIDIA A30	5.88965	40.3755	0	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at	8061
+hgmm_10k_3p_chromX	cellbender	3559.64	14.3256	2179.7	1656.09	107	3835.79	hpc3-gpu-k54-05	8	NVIDIA A30	8.54004	17.327	0	t1_holdout	10x 3' v3.1	cells	species	held out	8842
+hgmm_10k_5p_gemx	cellbender	4330	18.1072	3971.92	787.55	109	4759.47	hpc3-gpu-24-08	8	NVIDIA A30	9.40137	33.0591	0	t1_holdout	10x 5' GEM-X	cells	species	held out	12591
+hgmm_10k_5pv2_ctrl	cellbender	2670.45	16.6034	2600.6	332.18	109	2932.78	hpc3-gpu-24-05	8	NVIDIA A30	8.33496	25.6497	0	t1_holdout	10x 5' v2	cells	species	looked at	9361
+hgmm_10k_gemx_v4	cellbender	5509	23.8638	5147.16	1256.33	116	6403.49	hpc3-gpu-k54-04	8	NVIDIA A30	9.16895	29.7027	0	t1_tuning	10x GEM-X 3p v4	cells	species	tuned on	10956
+hgmm_10k_v3	cellbender	3170.51	15.4985	3128.53	580.35	116	3708.88	hpc3-gpu-k54-03	8	NVIDIA A30	9.08691	24.1595	0	t1_tuning	10x 3p v3	cells	species	tuned on	10563
+hgmm_10k_v3_DI	cellbender	3905	19.7001	3241.92	998.4	108	4240.32	hpc3-gpu-24-06	8	NVIDIA A30	7.7959	16.9754	0	t1_holdout	10x 3' v3.1	cells	species	held out	11125
+hgmm_12k_v2	cellbender	3394.28	16.238	3054.37	925	117	3979.37	hpc3-gpu-l54-02	8	NVIDIA A30	8.46777	22.2027	0	t1_tuning	10x 3p v2	cells	species	tuned on	12665
+hgmm_1k_3p_LT	cellbender	326.1	3.71313	311.31	25.27	103	336.58	hpc3-gpu-24-06	8	NVIDIA A30	4.87402	17.6341	0	t1_holdout	10x 3' v3.1 LT	cells	species	held out	708
+hgmm_1k_v2	cellbender	482.41	3.91906	484.08	13.26	103	497.34	hpc3-gpu-k54-05	8	NVIDIA A30	4.58105	40.1777	0	t1_holdout	10x 3' v2	cells	species	held out	1019
+hgmm_1k_v3	cellbender	523.09	4.70418	498.46	43.1	103	541.56	hpc3-gpu-24-05	8	NVIDIA A30	5.01074	37.3588	0	t1_tuning	10x 3p v3	cells	species	tuned on	999
+hgmm_20k_5pv2_HT	cellbender	6932	25.0365	5339.67	2210.94	108	7550.61	hpc3-gpu-24-08	8	NVIDIA A30	8.81348	25.7808	0	t1_holdout	10x 5' v2 HT	cells	species	held out	18280
+hgmm_20k_v31_HT	cellbender	5599	22.4299	4940.17	1519.14	115	6459.31	hpc3-gpu-k54-03	8	NVIDIA A30	8.55566	23.9004	0	t1_tuning	10x 3p v3.1 HT	cells	species	tuned on	16273
+hgmm_5k_3p_multiplex	cellbender	2738.99	13.4147	1879.09	1079.51	108	2958.6	hpc3-gpu-24-06	8	NVIDIA A30	9.76855	24.5124	0	t1_holdout	10x 3' v3.1	cells	species	held out	4344
+hgmm_5k_v3	cellbender	1368.98	16.2201	1339.7	137.79	107	1477.49	hpc3-gpu-k54-02	8	NVIDIA A30	11.54	29.7139	0	t1_tuning	10x 3p v3	cells	species	tuned on	5171
+hgmm_6k_v2	cellbender	1730.99	13.8064	1660.82	256.11	110	1916.93	hpc3-gpu-l54-08	8	NVIDIA A30	8.47754	29.2656	0	t1_tuning	10x 3p v2	cells	species	tuned on	7387
+jurkat_32d	cellbender	2293.96	9.97151	1438.65	1114.47	111	2553.12	hpc3-gpu-k54-04	8	NVIDIA A30	7.65332	22.646	0	t1_holdout	10x 3' v2	cells	species	looked at	6222
+kidney_nuc2	cellbender	1916.5	13.9361	1894.89	279.31	113	2174.2	hpc3-gpu-k54-05	8	NVIDIA A30	9.12207	40.1418	0	t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on	59249
+kidney_nuc3	cellbender	941.98	10.1313	1008.48	78.3	115	1086.78	hpc3-gpu-24-06	8	NVIDIA A30	6.5752	32.6667	0	t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on	20129
+kidney_rep1	cellbender	4145	15.2848	2785.03	1900.03	113	4685.06	hpc3-gpu-24-07	8	NVIDIA A30	7.6748	21.0791	0	t2_kidney	10x 3p v3.1	cells	genotype	tuned on	21819
+kidney_rep2	cellbender	3492.65	19.2564	3949.19	511.81	127	4461	hpc3-gpu-l54-07	8	NVIDIA A30	7.04199	27.3257	0	t2_kidney	10x 3p v3.1	cells	genotype	tuned on	28187
+kidney_rep3	cellbender	1080.8	10.1591	1192.22	128.62	122	1320.84	hpc3-gpu-24-05	8	NVIDIA A30	6.43262	35.1608	0	t2_kidney	10x 3p v3.1	cells	genotype	tuned on	6546
+neat_barnyard	cellbender	834.34	6.01353	836	67.88	108	903.88	hpc3-gpu-k54-04	8	NVIDIA A30	6.64941	39.9593	0	t1_nuclei	10x Multiome GEX	nuclei	species	looked at	1308
+parse_bm_hfd	cellbender	3552.88	34.2579	2893.73	909.5	107	3803.23	hpc3-gpu-l54-01	8	NVIDIA A30	8.00098	9.99381	0	t4_parse	Parse Evercode WT	cells	none	looked at	72204
+parse_hgmm_sub1	cellbender	786.32	6.17827	784.16	78.59	109	862.75	hpc3-gpu-l54-08	8	NVIDIA A30	5.50684	43.9949	0	t4_parse	Parse Evercode WT Mini	cells	species	looked at	2439
+parse_hgmm_sub2	cellbender	878.62	7.38992	838.63	104.82	107	943.45	hpc3-gpu-l54-01	8	NVIDIA A30	6.65723	40.6773	0	t4_parse	Parse Evercode WT Mini	cells	species	looked at	2831
+parse_igvf_AXHN	cellbender	2290.27	11.2469	2168.92	477.5	115	2646.42	hpc3-gpu-24-07	8	NVIDIA A30	8.66504	45.5061	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	11359
+parse_igvf_BVLA	cellbender	2436.9	11.7219	2758.19	361.09	128	3119.28	hpc3-gpu-l54-02	8	NVIDIA A30	9.02246	45.4676	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	11793
+parse_igvf_EDTJ	cellbender	2296.9	10.67	2667.24	253.64	127	2920.88	hpc3-gpu-l54-02	8	NVIDIA A30	8.35645	44.6232	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	10811
+parse_igvf_LDUV	cellbender	2044.8	10.5643	2200.91	196.43	117	2397.34	hpc3-gpu-l54-08	8	NVIDIA A30	8.44434	52.3392	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	10678
+parse_igvf_NOOZ	cellbender	2147.9	11.1316	2303.31	214.56	117	2517.87	hpc3-gpu-k54-05	8	NVIDIA A30	8.34863	52.8957	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	looked at	11346
+parse_igvf_PIQO	cellbender	2038.14	10.4711	2219.64	116.97	114	2336.61	hpc3-gpu-k54-02	8	NVIDIA A30	8.40723	52.7272	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	10519
+parse_igvf_QPLV	cellbender	2094.21	11.7449	2124.14	298.64	115	2422.78	hpc3-gpu-l54-00	8	NVIDIA A30	8.60645	48.6069	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	12180
+parse_igvf_UXZO	cellbender	2007.31	10.8642	2155.41	101.81	112	2257.22	hpc3-gpu-k54-01	8	NVIDIA A30	8.24707	52.7062	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	11446
+pfc_ga22	cellbender	1691.19	11.7457	1773.32	168.11	114	1941.43	hpc3-gpu-l54-08	8	NVIDIA A30	7.61816	37.0106	0	t5_notruth	10x 3' v3	nuclei	none	looked at	11924
+xeno_HSC_1	cellbender	748.86	3.4458	785.73	61.93	113	847.66	hpc3-gpu-l54-02	8	NVIDIA A30	4.03809	45.0747	0	t2_xeno	10x 3'	cells	species	looked at	1646
+xeno_HSC_2	cellbender	472.14	2.70042	482.96	14.01	105	496.97	hpc3-gpu-l54-00	8	NVIDIA A30	3.5791	49.1899	0	t2_xeno	10x 3'	cells	species	held out	1226
+xeno_HSC_3	cellbender	793.79	3.61291	890.44	58.12	119	948.56	hpc3-gpu-l54-02	8	NVIDIA A30	4.06348	44.6751	0	t2_xeno	10x 3'	cells	species	looked at	1824
+xeno_noHSC_1	cellbender	982.12	4.63638	1037.7	42	109	1079.7	hpc3-gpu-24-07	8	NVIDIA A30	4.96191	55.2159	0	t2_xeno	10x 3'	cells	species	held out	1745
+xeno_noHSC_2	cellbender	701.41	4.92606	727.12	29.14	107	756.26	hpc3-gpu-k54-01	8	NVIDIA A30	4.38965	47.1624	0	t2_xeno	10x 3'	cells	species	held out	3334
+xeno_noHSC_3	cellbender	866.63	4.76364	908.34	35.15	108	943.49	hpc3-gpu-k54-01	8	NVIDIA A30	5.04785	53.7581	0	t2_xeno	10x 3'	cells	species	held out	2107
+bd_demo_pbmc	glymph	146.33	3.8087	140.01	3.43	98	143.44	hpc3-gpu-l54-01	6	NVIDIA A30	6.29395	79.1757	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	looked at	11370
+bd_hgmm_mix1	glymph	96.96	3.61608	93.12	3.13	99	96.25	hpc3-gpu-k54-03	6	NVIDIA A30	6.79199	70.1429	0	t3_rhapsody	BD Rhapsody WTA	cells	species	looked at	9899
+bd_hgmm_mix2	glymph	100.43	3.57305	95.63	2.88	98	98.51	hpc3-gpu-k54-01	6	NVIDIA A30	6.71973	72.451	0	t3_rhapsody	BD Rhapsody WTA	cells	species	held out	7983
+bd_ileum_Cart1	glymph	172.36	3.38037	173.01	3.18	102	176.19	hpc3-gpu-l54-02	6	NVIDIA A30	5.17676	44.0115	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	15092
+bd_ileum_Cart2	glymph	115.26	3.33408	109.52	3.1	97	112.62	hpc3-gpu-l54-08	6	NVIDIA A30	6.59473	78.8966	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	15299
+bd_ileum_cartridge1	glymph	53.25	2.53184	48.95	2.07	95	51.02	hpc3-gpu-l54-08	6	NVIDIA A30	3.70605	70.7778	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	4621
+bd_ileum_cartridge2	glymph	76.83	2.57987	74.52	2.48	100	77	hpc3-gpu-l54-07	6	NVIDIA A30	3.70215	41.1282	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	10667
+bd_ileum_cartridge3	glymph	50.24	2.4546	45.88	2.07	95	47.95	hpc3-gpu-24-07	6	NVIDIA A30	3.87598	62	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	13174
+bd_liver	glymph	159.3	3.31851	155.15	3.2	99	158.35	hpc3-gpu-24-07	6	NVIDIA A30	6.33887	85.225	0	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at	13590
+bd_lung	glymph	168.53	4.68225	162.49	4.1	98	166.59	hpc3-gpu-k54-01	6	NVIDIA A30	9.15527	79.0941	0	t3_rhapsody	BD Rhapsody WTA	cells	none	held out	26029
+bd_pbmc_Donor1855	glymph	110.46	4.47986	106.22	4.02	99	110.24	hpc3-gpu-l54-01	6	NVIDIA A30	10.167	70.5	0	t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out	88812
+bd_pbmc_Donor2881	glymph	157.24	3.91711	155.67	3.92	101	159.59	hpc3-gpu-k54-03	6	NVIDIA A30	8.19434	42.9747	0	t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out	79669
+bd_prostate	glymph	161.93	3.92462	161.93	3.73	102	165.66	hpc3-gpu-l54-07	6	NVIDIA A30	6.7959	73.7284	0	t3_rhapsody	BD Rhapsody WTA	cells	none	held out	15857
+bd_spleen	glymph	57.57	2.7611	53.44	2.34	96	55.78	hpc3-gpu-l54-01	6	NVIDIA A30	4.00098	68.3103	0	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at	8061
+hgmm_10k_3p_chromX	glymph	147.21	5.32739	140.49	4.54	98	145.03	hpc3-gpu-l54-01	6	NVIDIA A30	9.70996	73.2027	0	t1_holdout	10x 3' v3.1	cells	species	held out	8842
+hgmm_10k_5p_gemx	glymph	230.47	8.29228	221.33	6.63	98	227.96	hpc3-gpu-k54-01	6	NVIDIA A30	15.1416	76.1638	0	t1_holdout	10x 5' GEM-X	cells	species	held out	12591
+hgmm_10k_5pv2_ctrl	glymph	188.72	6.52685	187.7	5.34	102	193.04	hpc3-gpu-l54-07	6	NVIDIA A30	12.6846	75	0	t1_holdout	10x 5' v2	cells	species	looked at	9361
+hgmm_10k_gemx_v4	glymph	201.12	7.65386	192.43	7.14	99	199.57	hpc3-gpu-24-07	6	NVIDIA A30	15.751	71.8713	0	t1_tuning	10x GEM-X 3p v4	cells	species	tuned on	10956
+hgmm_10k_v3	glymph	216.54	6.0846	209.7	5.22	99	214.92	hpc3-gpu-k54-01	6	NVIDIA A30	11.7939	80.4404	0	t1_tuning	10x 3p v3	cells	species	tuned on	10563
+hgmm_10k_v3_DI	glymph	243.47	8.07313	242.09	6.99	102	249.08	hpc3-gpu-l54-07	6	NVIDIA A30	16.8623	75.6967	0	t1_holdout	10x 3' v3.1	cells	species	held out	11125
+hgmm_12k_v2	glymph	125.29	5.03973	119.72	4.28	98	124	hpc3-gpu-l54-01	6	NVIDIA A30	10.1494	72.0794	0	t1_tuning	10x 3p v2	cells	species	tuned on	12665
+hgmm_1k_3p_LT	glymph	61.85	2.28582	56.83	1.73	94	58.56	hpc3-gpu-l54-01	6	NVIDIA A30	5.4209	78.5806	0	t1_holdout	10x 3' v3.1 LT	cells	species	held out	708
+hgmm_1k_v2	glymph	141.33	2.46574	141.49	2.05	101	143.54	hpc3-gpu-l54-02	6	NVIDIA A30	5.05371	67.6901	0	t1_holdout	10x 3' v2	cells	species	held out	1019
+hgmm_1k_v3	glymph	114.32	2.11994	110.15	1.91	98	112.06	hpc3-gpu-l54-01	6	NVIDIA A30	6.94824	84.1207	0	t1_tuning	10x 3p v3	cells	species	tuned on	999
+hgmm_20k_5pv2_HT	glymph	254.38	9.66292	243.82	7.4	98	251.22	hpc3-gpu-l54-08	6	NVIDIA A30	20.2549	75.7109	0	t1_holdout	10x 5' v2 HT	cells	species	held out	18280
+hgmm_20k_v31_HT	glymph	234.98	8.73548	225.1	8.06	99	233.16	hpc3-gpu-24-07	6	NVIDIA A30	19.165	73.0424	0	t1_tuning	10x 3p v3.1 HT	cells	species	tuned on	16273
+hgmm_5k_3p_multiplex	glymph	146.83	4.5352	140.9	4.06	98	144.96	hpc3-gpu-24-07	6	NVIDIA A30	8.62793	77.2568	0	t1_holdout	10x 3' v3.1	cells	species	held out	4344
+hgmm_5k_v3	glymph	166.66	3.81385	165.85	3.66	101	169.51	hpc3-gpu-k54-03	6	NVIDIA A30	6.34473	78.6786	0	t1_tuning	10x 3p v3	cells	species	tuned on	5171
+hgmm_6k_v2	glymph	159.31	4.52768	159.36	3.87	102	163.23	hpc3-gpu-k54-03	6	NVIDIA A30	7.56348	63.7	0	t1_tuning	10x 3p v2	cells	species	tuned on	7387
+jurkat_32d	glymph	95.44	3.12814	91.6	2.46	98	94.06	hpc3-gpu-k54-01	6	NVIDIA A30	6.18262	78	0	t1_holdout	10x 3' v2	cells	species	looked at	6222
+kidney_nuc2	glymph	68.51	3.96008	63.66	3.36	97	67.02	hpc3-gpu-24-08	6	NVIDIA A30	5.43652	64.8	0	t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on	59249
+kidney_nuc3	glymph	75.52	3.63147	70.04	2.95	96	72.99	hpc3-gpu-k54-01	6	NVIDIA A30	5.22559	68.3421	0	t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on	20129
+kidney_rep1	glymph	101.91	4.13846	97.73	3.84	99	101.57	hpc3-gpu-24-08	6	NVIDIA A30	7.91504	67.1569	0	t2_kidney	10x 3p v3.1	cells	genotype	tuned on	21819
+kidney_rep2	glymph	112.22	5.29904	107.42	4.59	99	112.01	hpc3-gpu-24-06	6	NVIDIA A30	9.88965	66.1579	0	t2_kidney	10x 3p v3.1	cells	genotype	tuned on	28187
+kidney_rep3	glymph	69.24	3.05422	66.77	3.07	100	69.84	hpc3-gpu-24-06	6	NVIDIA A30	4.2041	68.6857	0	t2_kidney	10x 3p v3.1	cells	genotype	tuned on	6546
+neat_barnyard	glymph	106.59	2.61864	103.25	2.31	99	105.56	hpc3-gpu-24-07	6	NVIDIA A30	8.12598	82.9444	0	t1_nuclei	10x Multiome GEX	nuclei	species	looked at	1308
+parse_bm_hfd	glymph	450.78	19.022	443.44	11.91	101	455.35	hpc3-gpu-l54-08	6	NVIDIA A30	21.3076	68.031	0	t4_parse	Parse Evercode WT	cells	none	looked at	72204
+parse_hgmm_sub1	glymph	69.9	2.10064	65.37	1.93	96	67.3	hpc3-gpu-l54-01	6	NVIDIA A30	5.35059	77.6286	0	t4_parse	Parse Evercode WT Mini	cells	species	looked at	2439
+parse_hgmm_sub2	glymph	88.92	2.65709	93.99	2.38	108	96.37	hpc3-gpu-l54-07	6	NVIDIA A30	6.40723	70.2	0	t4_parse	Parse Evercode WT Mini	cells	species	looked at	2831
+parse_igvf_AXHN	glymph	93.39	2.89293	90.06	2.81	99	92.87	hpc3-gpu-24-06	6	NVIDIA A30	7.33496	77.6809	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	11359
+parse_igvf_BVLA	glymph	95.87	3.19185	91.32	2.72	98	94.04	hpc3-gpu-l54-00	6	NVIDIA A30	7.35645	77.4167	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	11793
+parse_igvf_EDTJ	glymph	86.04	3.09448	81.39	2.78	97	84.17	hpc3-gpu-24-07	6	NVIDIA A30	7.09863	73.8182	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	10811
+parse_igvf_LDUV	glymph	92.32	3.09304	91.01	2.89	101	93.9	hpc3-gpu-24-06	6	NVIDIA A30	7.11621	77.8936	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	10678
+parse_igvf_NOOZ	glymph	97.12	2.78778	94.06	2.87	99	96.93	hpc3-gpu-l54-08	6	NVIDIA A30	7.97754	79.0816	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	looked at	11346
+parse_igvf_PIQO	glymph	94.66	3.06268	93.56	2.5	101	96.06	hpc3-gpu-24-08	6	NVIDIA A30	7.11035	78.2708	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	10519
+parse_igvf_QPLV	glymph	97.27	2.84285	92.39	2.97	98	95.36	hpc3-gpu-l54-08	6	NVIDIA A30	7.30176	79.3265	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	12180
+parse_igvf_UXZO	glymph	98.19	2.73318	94.92	2.73	99	97.65	hpc3-gpu-l54-01	6	NVIDIA A30	7.29785	76.52	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	11446
+pfc_ga22	glymph	84.24	4.09591	77.2	3.57	95	80.77	hpc3-gpu-24-07	6	NVIDIA A30	6.5498	67.8605	0	t5_notruth	10x 3' v3	nuclei	none	looked at	11924
+xeno_HSC_1	glymph	55.5	2.27081	50.18	1.67	93	51.85	hpc3-gpu-k54-01	6	NVIDIA A30	4.9209	76.2857	0	t2_xeno	10x 3'	cells	species	looked at	1646
+xeno_HSC_2	glymph	64.38	2.12851	59.83	1.61	95	61.44	hpc3-gpu-l54-01	6	NVIDIA A30	4.19629	80.2121	0	t2_xeno	10x 3'	cells	species	held out	1226
+xeno_HSC_3	glymph	106.77	2.42084	107.3	1.93	102	109.23	hpc3-gpu-l54-02	6	NVIDIA A30	6.0498	51.4815	0	t2_xeno	10x 3'	cells	species	looked at	1824
+xeno_noHSC_1	glymph	76.51	2.42885	73.11	1.97	98	75.08	hpc3-gpu-l54-08	6	NVIDIA A30	6.22754	80.8462	0	t2_xeno	10x 3'	cells	species	held out	1745
+xeno_noHSC_2	glymph	76.82	2.44185	73.64	1.84	98	75.48	hpc3-gpu-l54-01	6	NVIDIA A30	5.78223	76.5897	0	t2_xeno	10x 3'	cells	species	held out	3334
+xeno_noHSC_3	glymph	60.32	2.37248	57.03	1.79	97	58.82	hpc3-gpu-l54-08	6	NVIDIA A30	5.4834	71.8065	0	t2_xeno	10x 3'	cells	species	held out	2107
+bd_demo_pbmc	glymph_rc3	145.87	3.8526	141.43	3.56	99	144.99	hpc3-gpu-24-06	6	NVIDIA A30	6.29395	80.9452	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	looked at	11370
+bd_hgmm_mix1	glymph_rc3	92.4	3.60673	89.16	3.06	99	92.22	hpc3-gpu-24-07	6	NVIDIA A30	6.9873	71.2553	0	t3_rhapsody	BD Rhapsody WTA	cells	species	looked at	9899
+bd_hgmm_mix2	glymph_rc3	97.38	3.55068	94.13	2.87	99	97	hpc3-gpu-l54-08	6	NVIDIA A30	6.71973	76.3878	0	t3_rhapsody	BD Rhapsody WTA	cells	species	held out	7983
+bd_ileum_Cart1	glymph_rc3	99.13	3.00036	96.51	3.14	100	99.65	hpc3-gpu-k54-02	6	NVIDIA A30	5.17676	76.64	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	15092
+bd_ileum_Cart2	glymph_rc3	113.36	3.27555	109.37	3.24	99	112.61	hpc3-gpu-k54-02	6	NVIDIA A30	6.59473	79.0351	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	15299
+bd_ileum_cartridge1	glymph_rc3	52.06	2.5419	48.63	2.17	97	50.8	hpc3-gpu-18-04	6	NVIDIA A30	3.70605	69.9259	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	4621
+bd_ileum_cartridge2	glymph_rc3	48	2.19434	45.33	2.25	99	47.58	hpc3-gpu-k54-01	6	NVIDIA A30	3.7002	70.0833	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	10667
+bd_ileum_cartridge3	glymph_rc3	47.69	2.38901	45.08	1.99	98	47.07	hpc3-gpu-k54-02	6	NVIDIA A30	3.87793	67.1667	0	t3_rhapsody	BD Rhapsody WTA + AbSeq	cells	none	held out	13174
+bd_liver	glymph_rc3	152.64	3.64161	150.62	3.1	100	153.72	hpc3-gpu-24-06	6	NVIDIA A30	6.33887	84.5195	0	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at	13590
+bd_lung	glymph_rc3	167.11	5.04886	162.56	4.07	99	166.63	hpc3-gpu-18-04	6	NVIDIA A30	9.15527	79.6667	0	t3_rhapsody	BD Rhapsody WTA	cells	none	held out	26029
+bd_pbmc_Donor1855	glymph_rc3	109.06	4.52841	106.41	3.99	101	110.4	hpc3-gpu-k54-01	6	NVIDIA A30	10.167	69.2727	0	t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out	88812
+bd_pbmc_Donor2881	glymph_rc3	94.45	4.23135	91.44	3.68	100	95.12	hpc3-gpu-24-05	6	NVIDIA A30	8.19434	71	0	t3_rhapsody	BD Rhapsody WTA + AbSeq (V1 beads)	cells	none	held out	79669
+bd_prostate	glymph_rc3	144.62	4.24222	141.14	3.48	100	144.62	hpc3-gpu-k54-01	6	NVIDIA A30	7.02246	81.2877	0	t3_rhapsody	BD Rhapsody WTA	cells	none	held out	15857
+bd_spleen	glymph_rc3	76.22	2.75223	74.79	2.45	101	77.24	hpc3-gpu-l54-07	6	NVIDIA A30	4.00098	53.6667	0	t3_rhapsody	BD Rhapsody WTA	cells	none	looked at	8061
+hgmm_10k_3p_chromX	glymph_rc3	140.02	5.25645	134.39	4.96	99	139.35	hpc3-gpu-k54-02	6	NVIDIA A30	9.70996	70.5915	0	t1_holdout	10x 3' v3.1	cells	species	held out	8842
+hgmm_10k_5p_gemx	glymph_rc3	228.81	7.88648	221.49	6.81	99	228.3	hpc3-gpu-k54-02	6	NVIDIA A30	15.1416	76.7739	0	t1_holdout	10x 5' GEM-X	cells	species	held out	12591
+hgmm_10k_5pv2_ctrl	glymph_rc3	215.38	6.14805	187.52	5.32	89	192.84	hpc3-gpu-24-07	6	NVIDIA A30	12.6846	68.3333	0	t1_holdout	10x 5' v2	cells	species	looked at	9361
+hgmm_10k_gemx_v4	glymph_rc3	225.93	7.66585	219.49	6.59	100	226.08	hpc3-gpu-k54-01	6	NVIDIA A30	15.71	76.7257	0	t1_tuning	10x GEM-X 3p v4	cells	species	tuned on	10956
+hgmm_10k_v3	glymph_rc3	216.1	6.11033	215.72	5.17	102	220.89	hpc3-gpu-k54-04	6	NVIDIA A30	11.999	80.211	0	t1_tuning	10x 3p v3	cells	species	tuned on	10563
+hgmm_10k_v3_DI	glymph_rc3	243.55	7.75067	235.8	6.83	99	242.63	hpc3-gpu-24-07	6	NVIDIA A30	16.8643	75.3525	0	t1_holdout	10x 3' v3.1	cells	species	held out	11125
+hgmm_12k_v2	glymph_rc3	125.01	5.02059	119.94	4.51	99	124.45	hpc3-gpu-k54-05	6	NVIDIA A30	10.5068	72.7302	0	t1_tuning	10x 3p v2	cells	species	tuned on	12665
+hgmm_1k_3p_LT	glymph_rc3	60.43	2.3266	57.21	1.78	97	58.99	hpc3-gpu-k54-05	6	NVIDIA A30	5.4209	79.2581	0	t1_holdout	10x 3' v3.1 LT	cells	species	held out	708
+hgmm_1k_v2	glymph_rc3	109.09	2.18032	106.68	1.91	99	108.59	hpc3-gpu-k54-02	6	NVIDIA A30	5.05371	87.0182	0	t1_holdout	10x 3' v2	cells	species	held out	1019
+hgmm_1k_v3	glymph_rc3	109.6	2.40706	106.78	2.1	99	108.88	hpc3-gpu-l54-08	6	NVIDIA A30	6.94629	86.9818	0	t1_tuning	10x 3p v3	cells	species	tuned on	999
+hgmm_20k_5pv2_HT	glymph_rc3	254.91	9.25947	245.82	7.79	99	253.61	hpc3-gpu-k54-02	6	NVIDIA A30	20.2549	75.3125	0	t1_holdout	10x 5' v2 HT	cells	species	held out	18280
+hgmm_20k_v31_HT	glymph_rc3	232.24	8.3889	223.63	7.56	99	231.19	hpc3-gpu-k54-05	6	NVIDIA A30	19.165	73.5812	0	t1_tuning	10x 3p v3.1 HT	cells	species	tuned on	16273
+hgmm_5k_3p_multiplex	glymph_rc3	147.03	4.43408	142.92	4.05	99	146.97	hpc3-gpu-k54-02	6	NVIDIA A30	8.62598	77.8378	0	t1_holdout	10x 3' v3.1	cells	species	held out	4344
+hgmm_5k_v3	glymph_rc3	160.61	4.10446	156.55	3.27	99	159.82	hpc3-gpu-l54-08	6	NVIDIA A30	6.34473	83.9136	0	t1_tuning	10x 3p v3	cells	species	tuned on	5171
+hgmm_6k_v2	glymph_rc3	125.05	4.4672	120.78	3.72	99	124.5	hpc3-gpu-l54-08	6	NVIDIA A30	7.56348	77.7619	0	t1_tuning	10x 3p v2	cells	species	tuned on	7387
+jurkat_32d	glymph_rc3	95.43	3.05996	93.99	2.6	101	96.59	hpc3-gpu-k54-02	6	NVIDIA A30	6.18262	80.4792	0	t1_holdout	10x 3' v2	cells	species	looked at	6222
+kidney_nuc2	glymph_rc3	71.08	3.93334	66.21	3.4	97	69.61	hpc3-gpu-k54-02	6	NVIDIA A30	5.43652	65.4722	0	t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on	59249
+kidney_nuc3	glymph_rc3	73.96	3.63142	70.05	2.82	98	72.87	hpc3-gpu-k54-02	6	NVIDIA A30	5.22559	70.5135	0	t2_kidney	10x 3p v3.1	nuclei	genotype	tuned on	20129
+kidney_rep1	glymph_rc3	100.36	4.39819	96.23	3.85	99	100.08	hpc3-gpu-k54-01	6	NVIDIA A30	7.91504	65.3137	0	t2_kidney	10x 3p v3.1	cells	genotype	tuned on	21819
+kidney_rep2	glymph_rc3	119.78	5.43293	114.44	4.6	99	119.04	hpc3-gpu-k54-01	6	NVIDIA A30	9.74902	69.8667	0	t2_kidney	10x 3p v3.1	cells	genotype	tuned on	28187
+kidney_rep3	glymph_rc3	72.19	2.85421	69.14	2.62	99	71.76	hpc3-gpu-k54-02	6	NVIDIA A30	4.2041	72.7838	0	t2_kidney	10x 3p v3.1	cells	genotype	tuned on	6546
+neat_barnyard	glymph_rc3	113.71	2.23372	112.37	2.22	100	114.59	hpc3-gpu-24-06	6	NVIDIA A30	8.12598	86.807	0	t1_nuclei	10x Multiome GEX	nuclei	species	looked at	1308
+parse_bm_hfd	glymph_rc3	496.51	18.6494	501.35	12.61	103	513.96	hpc3-gpu-l54-09	6	NVIDIA A30	21.3076	62.6305	0	t4_parse	Parse Evercode WT	cells	none	looked at	72204
+parse_hgmm_sub1	glymph_rc3	68.33	2.39024	65.66	1.99	99	67.65	hpc3-gpu-k54-01	6	NVIDIA A30	5.35059	78.4	0	t4_parse	Parse Evercode WT Mini	cells	species	looked at	2439
+parse_hgmm_sub2	glymph_rc3	79.17	2.2618	78.17	2.19	101	80.36	hpc3-gpu-k54-02	6	NVIDIA A30	6.40723	78.375	0	t4_parse	Parse Evercode WT Mini	cells	species	looked at	2831
+parse_igvf_AXHN	glymph_rc3	97.2	3.09252	94.4	2.63	99	97.03	hpc3-gpu-k54-02	6	NVIDIA A30	7.65723	78.5918	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	11359
+parse_igvf_BVLA	glymph_rc3	94.11	3.19286	90.95	2.63	99	93.58	hpc3-gpu-24-08	6	NVIDIA A30	7.35449	76.0208	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	11793
+parse_igvf_EDTJ	glymph_rc3	87.25	3.09508	84.09	2.63	99	86.72	hpc3-gpu-24-07	6	NVIDIA A30	7.09863	76.2273	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	10811
+parse_igvf_LDUV	glymph_rc3	101.57	2.88424	101.16	3.79	103	104.95	hpc3-gpu-l54-09	6	NVIDIA A30	7.11621	71.098	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	10678
+parse_igvf_NOOZ	glymph_rc3	94.75	3.11479	98.89	2.62	107	101.51	hpc3-gpu-k54-04	6	NVIDIA A30	7.20801	77.2708	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	looked at	11346
+parse_igvf_PIQO	glymph_rc3	101.48	2.86018	102.73	2.99	104	105.72	hpc3-gpu-l54-09	6	NVIDIA A30	7.11035	73.5686	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	10519
+parse_igvf_QPLV	glymph_rc3	94.52	2.83074	91.17	2.7	99	93.87	hpc3-gpu-24-07	6	NVIDIA A30	7.30176	78.2917	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	12180
+parse_igvf_UXZO	glymph_rc3	97.3	3.0606	95.83	2.53	101	98.36	hpc3-gpu-24-07	6	NVIDIA A30	7.29785	76.0408	0	t4_parse	Parse Evercode WT v2	nuclei	tissue_by_well	held out	11446
+pfc_ga22	glymph_rc3	84.74	3.7699	79.82	3.6	98	83.42	hpc3-gpu-24-06	6	NVIDIA A30	6.54785	68.6977	0	t5_notruth	10x 3' v3	nuclei	none	looked at	11924
+xeno_HSC_1	glymph_rc3	54	2.29032	50.19	1.88	96	52.07	hpc3-gpu-k54-01	6	NVIDIA A30	4.9209	78.1852	0	t2_xeno	10x 3'	cells	species	looked at	1646
+xeno_HSC_2	glymph_rc3	61.13	2.27271	57.98	1.65	97	59.63	hpc3-gpu-k54-05	6	NVIDIA A30	4.19629	82.0645	0	t2_xeno	10x 3'	cells	species	held out	1226
+xeno_HSC_3	glymph_rc3	70.49	2.04429	68.22	1.89	99	70.11	hpc3-gpu-k54-02	6	NVIDIA A30	6.04785	80.1667	0	t2_xeno	10x 3'	cells	species	looked at	1824
+xeno_noHSC_1	glymph_rc3	75.7	2.36079	73.6	2.01	99	75.61	hpc3-gpu-24-06	6	NVIDIA A30	6.22754	81.6316	0	t2_xeno	10x 3'	cells	species	held out	1745
+xeno_noHSC_2	glymph_rc3	74.2	2.42256	72.5	1.95	100	74.45	hpc3-gpu-24-07	6	NVIDIA A30	5.78223	80.1579	0	t2_xeno	10x 3'	cells	species	held out	3334
+xeno_noHSC_3	glymph_rc3	58.55	2.36016	56.18	1.9	99	58.08	hpc3-gpu-k54-01	6	NVIDIA A30	5.4834	77.0333	0	t2_xeno	10x 3'	cells	species	held out	2107

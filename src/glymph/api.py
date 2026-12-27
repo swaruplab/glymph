@@ -11,6 +11,7 @@ import math
 import os
 import subprocess
 import time
+import warnings
 from dataclasses import asdict, dataclass
 
 import anndata as ad
@@ -110,6 +111,11 @@ class Config:
     # mixtures), where it gave the same native loss as CellBender; 0.01 matched CellBender's removal but lost more.
     fpr: float = 0.003  # false-positive budget: extra removal allowed per gene as a share of its native counts. 0.3% is where same-species removal equals its expected value on the 15 development mixtures with 0.4.0 (1.00 by the benchmark's extrapolation, 1.02 with the split measured inside cells; 0.4% gave 1.08 and 1.10 once the swapped fraction was read from gene contrast, 2026-11-18). 0.4% was the value for 0.3.0 to 0.3.2.
     fpr_background_cap: float = -1.0  # a gene's false-positive allowance is at most this share of its expected background (negative: no limit, the default; 0.2 was tested for 0.3.2 and under-cleaned BD Rhapsody)
+    # A gene gives up at most gene_limit times the background the called cells can hold of it, plus gene_limit_sd standard
+    # deviations of that number. It is for rare genes (thinning._limited, gene_limit_below). 0: no limit, as up to 0.4.0rc3.
+    gene_limit: float = 2.0
+    gene_limit_sd: float = 2.0
+    gene_limit_below: float = 10.0  # the limit holds only for genes with less expected background than this many counts; with more, the gene's own counts decide (0: every gene). On a split-pool mixture whose calibrated amounts are too low by a factor of three the limit held back common genes, and cross-species removal fell from 89 to 75%; the other 14 development mixtures do not change (2026-12-26)
     swap_start: float = 2e-4  # starting value of the swapped fraction in the silent-gene fit (negative: the learned value, as before 0.3.2)
     silent_wide_level: float = -1.0  # the wider silent set is tested against this multiple of the fitted background (negative: the ridge level, the default; 1.0 was tested for 0.3.2 and lost removal on Parse)
     strength: float = 1.0
@@ -472,6 +478,26 @@ def posterior_drift(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, c
 
 
 @torch.no_grad()
+@torch.no_grad()
+def _gene_limit(model: GlymphNet, cells, totals, eps, unit, pool, cfg: Config):
+    """Most background counts the given cells can hold, per gene: the calibrated amounts times the background profiles."""
+    if cfg.gene_limit <= 0 or cells.numel() == 0:
+        return None
+    dev = f64_device(cells.device)
+    amb = (eps[cells] * model.e()[unit[cells]]).to(dev).double()
+    swp = (model.s()[pool[cells]] * totals[cells]).to(dev).double()
+    soup, chibar = torch.exp(model.log_soup).to(dev).double(), torch.exp(model.log_chibar).to(dev).double()
+    U, P = soup.shape[0], chibar.shape[0]
+    M = torch.zeros(soup.shape[1], device=dev, dtype=torch.float64)
+    a = torch.zeros(P * U, device=dev, dtype=torch.float64).index_add_(0, (pool[cells] * U + unit[cells]).to(dev), amb).view(P, U)
+    b = torch.zeros(P, device=dev, dtype=torch.float64).index_add_(0, pool[cells].to(dev), swp)
+    for p in range(P):
+        m = a[p] @ soup + b[p] * chibar[p]
+        M += m if model.log_phi is None else m * torch.exp(model.log_phi[p]).to(dev).double()
+    lim = cfg.gene_limit * M + cfg.gene_limit_sd * torch.sqrt(M)
+    return torch.where(M < cfg.gene_limit_below, lim, torch.full_like(lim, float("inf"))) if cfg.gene_limit_below > 0 else lim
+
+
 def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Config, cell_threshold: float = 0.0, u=None) -> dict:
     """Posterior pass and thinning. Returns the new data vector in the CSR's own order."""
     device, n = csr.device, csr.shape[0]
@@ -530,15 +556,16 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
         if csr.data.numel() <= 2 * cfg.cell_totals_max_entries:
             row = torch.repeat_interleave(torch.arange(n, device=device), lens)
             for group in groups:
+                limit = _gene_limit(model, torch.nonzero(group, as_tuple=True)[0], totals, cols["eps"], unit, pool, cfg)
                 idx = torch.nonzero(group[row], as_tuple=True)[0]
                 if idx.numel() == 0:
                     continue
                 v = csr.data[idx]
                 g = csr.indices[idx].long()
                 if cfg.keep_cell_totals and idx.numel() <= cfg.cell_totals_max_entries:
-                    m = gene_cell_budget(g, row[idx], v, share_all[idx], csr.shape[1], n, cfg.strength, cfg.fpr, cap=cap)
+                    m = gene_cell_budget(g, row[idx], v, share_all[idx], csr.shape[1], n, cfg.strength, cfg.fpr, cap=cap, limit=limit)
                 else:
-                    m = gene_budget_blocked(g, v, share_all[idx], csr.shape[1], cfg.strength, cfg.fpr, cap=cap)
+                    m = gene_budget_blocked(g, v, share_all[idx], csr.shape[1], cfg.strength, cfg.fpr, cap=cap, limit=limit)
                 new_data[idx] = v - m  # entries of non-cell barcodes stay at zero: all background
                 removed.index_add_(0, row[idx], m)
         else:
@@ -550,6 +577,7 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
             code[groups[1]] = 2
             entry_code = torch.repeat_interleave(code, lens)
             del code
+            limits = {w: _gene_limit(model, torch.nonzero(gr, as_tuple=True)[0], totals, cols["eps"], unit, pool, cfg) for w, gr in zip((1, 2), groups)}
             edges, acc = [0], 0
             for j, cnt in enumerate(csr.col_nnz.tolist()):
                 if acc > 0 and acc + cnt > 20_000_000:
@@ -563,12 +591,13 @@ def denoise(model: GlymphNet, csr: DeviceCSR, unit, pool, prior_logit, cfg: Conf
                     idx = torch.nonzero(in_block & (entry_code == which), as_tuple=True)[0]
                     if idx.numel() == 0:
                         continue
+                    lim = None if limits[which] is None else limits[which][g0:g1]
                     v, g, sh = csr.data[idx], csr.indices[idx].long() - g0, share_all[idx]
                     try:
-                        m = gene_budget(g, v, sh, g1 - g0, cfg.strength, cfg.fpr, cap=cap)
+                        m = gene_budget(g, v, sh, g1 - g0, cfg.strength, cfg.fpr, cap=cap, limit=lim)
                     except torch.OutOfMemoryError:
                         _free_cache(device)
-                        m = gene_budget(g.cpu(), v.cpu(), sh.cpu(), g1 - g0, cfg.strength, cfg.fpr, cap=cap).to(device)
+                        m = gene_budget(g.cpu(), v.cpu(), sh.cpu(), g1 - g0, cfg.strength, cfg.fpr, cap=cap, limit=lim).to(device)
                     new_data[idx] = v - m
                     removed.index_add_(0, torch.searchsorted(csr.indptr, idx, right=True) - 1, m)
                     del idx, v, g, sh, m
@@ -644,6 +673,9 @@ def remove_background(
         X, unit, pool, calls, cfg.expected_cells, cfg.empty_level, cfg.low_count, cfg.max_barcodes, seed=cfg.seed
     )
     log(f"[glymph] priors: {pri.diagnostics}")
+    for w in pri.diagnostics["warnings"]:
+        warnings.warn(w, stacklevel=2)
+        log(f"[glymph] WARNING: {w}")
     timer.mark("priors_s")
 
     Xa = X[pri.analyzed][:, pri.genes].tocsr()

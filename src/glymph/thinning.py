@@ -105,7 +105,22 @@ def _allowance(g, v, p, n_genes: int, fpr: float, cap):
     return extra * factor.to(extra.dtype).to(extra.device)[g]
 
 
-def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0.0, iters: int = 44, cap=None):
+def _limited(g, w, n_genes: int, limit):
+    """Per-entry expected removal w, scaled down in the genes whose sum exceeds limit (None: no limit).
+
+    limit[g] is the most background the called cells can hold of gene g, from the calibrated ambient amounts and
+    the background profile (api._gene_limit). For a rare gene the posterior cannot do this by itself: the decoder
+    underestimates what is seen a handful of times, so those counts look like background, and up to 0.4.0rc3 genes
+    with 1 to 3 counts lost 10 to 13% of them where the background accounts for 1 to 3% (2026-12-26).
+    """
+    if limit is None:
+        return w
+    s = _sum64(n_genes, g, w)
+    f = torch.where(s > 0, (limit.to(s.device).to(s.dtype) / s.clamp_min(1e-12)).clamp(max=1.0), torch.ones_like(s))
+    return w * f.to(w.dtype).to(w.device)[g]
+
+
+def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0.0, iters: int = 44, cap=None, limit=None):
     """Per-gene background budget, allocated to the most probable entries.
 
     g, v, share: gene index, count and posterior background share of every nonzero entry of
@@ -140,7 +155,7 @@ def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0
     """
     p = (share * strength).clamp(1e-6, 1.0 - 1e-6)  # float32-safe: 1 - 1e-9 would round to 1 and give infinite odds
     o = p / (1.0 - p)
-    target = _whole(torch.round(_sum64(n_genes, g, v * p + _allowance(g, v, p, n_genes, fpr, cap))), v.device)
+    target = _whole(torch.round(_sum64(n_genes, g, _limited(g, v * p + _allowance(g, v, p, n_genes, fpr, cap), n_genes, limit))), v.device)
     lo = torch.full((n_genes,), -40.0, device=v.device)  # log t: everything removed
     hi = torch.full((n_genes,), 40.0, device=v.device)  # log t: nothing removed
     vp1 = v + 1.0
@@ -165,7 +180,7 @@ def gene_budget(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0
     return torch.minimum(c + extra, v)
 
 
-def gene_budget_blocked(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0.0, max_entries: int = 20_000_000, cap=None):
+def gene_budget_blocked(g, v, share, n_genes: int, strength: float = 1.0, fpr: float = 0.0, max_entries: int = 20_000_000, cap=None, limit=None):
     """gene_budget over blocks of genes, so peak memory does not grow with the library.
 
     Each gene's budget is independent of every other gene's, so the allocation can be done for a
@@ -174,7 +189,7 @@ def gene_budget_blocked(g, v, share, n_genes: int, strength: float = 1.0, fpr: f
     If a block still does not fit, it is done on the CPU.
     """
     if g.numel() <= max_entries:
-        return gene_budget(g, v, share, n_genes, strength, fpr, cap=cap)
+        return gene_budget(g, v, share, n_genes, strength, fpr, cap=cap, limit=limit)
     counts = torch.bincount(g, minlength=n_genes)
     edges, acc, start = [0], 0, 0
     for j, n in enumerate(counts.tolist()):
@@ -188,17 +203,18 @@ def gene_budget_blocked(g, v, share, n_genes: int, strength: float = 1.0, fpr: f
         idx = torch.nonzero((g >= g0) & (g < g1), as_tuple=True)[0]
         if idx.numel() == 0:
             continue
+        lim = None if limit is None else limit[g0:g1]
         try:
-            out[idx] = gene_budget(g[idx] - g0, v[idx], share[idx], g1 - g0, strength, fpr, cap=cap)
+            out[idx] = gene_budget(g[idx] - g0, v[idx], share[idx], g1 - g0, strength, fpr, cap=cap, limit=lim)
         except torch.OutOfMemoryError:
             _free(v.device)
-            out[idx] = gene_budget((g[idx] - g0).cpu(), v[idx].cpu(), share[idx].cpu(), g1 - g0, strength, fpr, cap=cap).to(v.device)
+            out[idx] = gene_budget((g[idx] - g0).cpu(), v[idx].cpu(), share[idx].cpu(), g1 - g0, strength, fpr, cap=cap, limit=lim).to(v.device)
         del idx
     return out
 
 
 def gene_cell_budget(g, r, v, share, n_genes: int, n_cells: int, strength: float = 1.0, fpr: float = 0.0,
-                     outer: int = 3, iters: int = 40, cap=None):
+                     outer: int = 3, iters: int = 40, cap=None, limit=None):
     """Gene budget that also keeps each cell's own background total.
 
     gene_budget fixes how many counts each gene gives up across the library and takes them from
@@ -217,7 +233,7 @@ def gene_cell_budget(g, r, v, share, n_genes: int, n_cells: int, strength: float
     """
     p = (share * strength).clamp(1e-6, 1.0 - 1e-6)
     logit = torch.log(p) - torch.log1p(-p)
-    w = v * p + _allowance(g, v, p, n_genes, fpr, cap)  # allowance capped per gene, see gene_budget
+    w = _limited(g, v * p + _allowance(g, v, p, n_genes, fpr, cap), n_genes, limit)  # allowance capped per gene, see gene_budget
     target_g = _whole(torch.round(_sum64(n_genes, g, w)), v.device)
     target_c = _whole(_sum64(n_cells, r, w), v.device)
     a = torch.zeros(n_cells, device=v.device)
