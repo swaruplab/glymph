@@ -49,3 +49,32 @@ def test_empty_wells_close_under_the_cells():
 def test_warning_when_the_valley_is_too_shallow_to_act_on():
     d = estimate_priors(_library(60000, 30000, 40000, empty=(420, 0.42), cell=(2100, 0.5))).diagnostics
     assert d["empty_level"] < 20 and any("cell-free" in w for w in d["warnings"])
+
+
+
+def _tissue_library(tail, wells, cells, seed=0, genes=300, shape="cut", width=1.6, well=(200, 0.3), cell=(3000, 0.6)):
+    """Nuclei from tissue in wells: a tail of barcodes with about ten counts, wells with a bead and no nucleus, nuclei.
+
+    shape "cut": the table is cut at 10 counts and the tail decays above it as a power law.
+    shape "broad": the tail is a broad hump around 12 counts.
+    """
+    rng = np.random.default_rng(seed)
+    low = 10.0 * np.exp(rng.exponential(width, tail)) if shape == "cut" else np.maximum(rng.lognormal(np.log(12), width, tail), 5)
+    depth = np.concatenate([low, rng.lognormal(np.log(well[0]), well[1], wells), rng.lognormal(np.log(cell[0]), cell[1], cells)])
+    soup, types = rng.dirichlet(np.ones(genes)), rng.dirichlet(np.ones(genes) * 0.2, 5)
+    X = np.vstack([rng.multinomial(int(d), soup if i < tail + wells else 0.1 * soup + 0.9 * types[rng.integers(0, 5)]) for i, d in enumerate(depth)])
+    return sp.csr_matrix(X.astype(np.float32))
+
+
+def test_head_of_a_tail_is_not_a_plateau():
+    """A peak that implies more cells than empty partitions is the head of a tail. The wells above it are the plateau."""
+    d = estimate_priors(_tissue_library(60000, 20000, 3000)).diagnostics
+    assert d["rejected_plateau"]["P"] < 20 and d["rejected_plateau"]["cells_per_empty"] > 1
+    assert 140 < d["empty_level"] < 280 and 400 < d["cell_threshold"] < 1500 and d["n_cells_prior"] < 9000
+
+
+def test_gap_under_the_empty_wells_is_not_the_cell_threshold():
+    """A tail too broad to read as a plateau leaves the gap under the wells. The wells are found from that gap."""
+    d = estimate_priors(_tissue_library(150000, 15000, 3000, shape="broad", width=1.0, well=(150, 0.25), cell=(1500, 0.6))).diagnostics
+    assert d["threshold_method"] == "plateau" and d["rejected_plateau"]["gap"] < 100
+    assert 110 < d["empty_level"] < 200 and 2500 < d["n_cells_prior"] < 3500
