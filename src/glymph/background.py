@@ -236,12 +236,14 @@ def hazard_dips(N: np.ndarray, low: float = 5.0, bin_width: float = 0.05, min_ab
     return dips
 
 
-def higher_peak(N: np.ndarray, lo: float, hi: float, low: float = 5.0, bin_width: float = 0.05):
+def higher_peak(N: np.ndarray, lo: float, hi: float, low: float = 5.0, bin_width: float = 0.05, base: float | None = None):
     """Depth of the tallest separate peak of the depth histogram strictly between lo and hi, or None.
 
     Used to check a plateau: between the depth where cells are said to start (lo) and the gap under the
     cells beyond doubt (hi) there should be no second population. A peak counts when it rises at least
-    twofold from the lowest point between lo and itself and falls again before hi.
+    twofold from the lowest point between base and itself and falls again before hi. base is lo unless
+    given: the centre of the plateau under test is the better start, because its threshold can already lie
+    on the rising side of the second population.
     """
     if hi <= lo * 10.0 ** (4 * bin_width):
         return None
@@ -253,12 +255,26 @@ def higher_peak(N: np.ndarray, lo: float, hi: float, low: float = 5.0, bin_width
     hs = np.convolve(h.astype(np.float64), np.array([1.0, 2.0, 3.0, 2.0, 1.0]) / 9.0, mode="same")
     mid = 0.5 * (edges[:-1] + edges[1:])
     a, b = int(np.searchsorted(mid, np.log10(lo))), int(np.searchsorted(mid, np.log10(hi)))
+    a0 = a if base is None else min(a, int(np.searchsorted(mid, np.log10(max(base, low)))))
     best = None
     for i in range(max(a + 1, 1), min(b, hs.size - 1)):
-        if hs[i] >= hs[i - 1] and hs[i] > hs[i + 1] and hs[i] >= 2.0 * (hs[a:i].min() + 1.0) and hs[i] >= 2.0 * (hs[i : b + 1].min() + 1.0):
+        if hs[i] >= hs[i - 1] and hs[i] > hs[i + 1] and hs[i] >= 2.0 * (hs[a0:i].min() + 1.0) and hs[i] >= 2.0 * (hs[i : b + 1].min() + 1.0):
             if best is None or hs[i] > best[0]:
                 best = (float(hs[i]), float(10.0 ** mid[i]))
     return None if best is None else best[1]
+
+
+def valley_between(N: np.ndarray, lo: float, hi: float, low: float = 5.0, bin_width: float = 0.05) -> float:
+    """Depth of the lowest point of the smoothed depth histogram between lo and hi."""
+    x = np.log10(N[N >= low])
+    edges = np.arange(np.log10(low), x.max() + bin_width, bin_width)
+    h, _ = np.histogram(x, bins=edges)
+    hs = np.convolve(h.astype(np.float64), np.array([1.0, 2.0, 3.0, 2.0, 1.0]) / 9.0, mode="same")
+    mid = 0.5 * (edges[:-1] + edges[1:])
+    a, b = int(np.searchsorted(mid, np.log10(max(lo, low)))), int(np.searchsorted(mid, np.log10(hi)))
+    if b <= a:
+        return float(lo)
+    return float(10.0 ** edges[a + int(np.argmin(hs[a : b + 1]))])
 
 
 def peak_below_valley(N: np.ndarray, lo: float, low: float = 5.0, bin_width: float = 0.05, fall: float = 2.0, rise: float = 1.5):
@@ -350,6 +366,15 @@ def _profile(X: sp.csr_matrix, rows: np.ndarray) -> np.ndarray:
     return np.asarray(X[rows].sum(axis=0)).ravel().astype(np.float64)
 
 
+def _plateau_above(N: np.ndarray, starts) -> dict | None:
+    """The first plateau found from one of the start depths that holds more empty partitions than cells, or None."""
+    for lo in starts:
+        m = plateau_mixture(N, float(lo))
+        if m is not None and m["n_cells"] < m["n_empty"]:
+            return m
+    return None
+
+
 def _threshold_warnings(n_over: int, max_barcodes: int, n_cells: int, confident: float, n_confident: int, hidden_peak: float | None = None) -> list:
     """Plain-language signs that the cell and background thresholds are wrong for this library."""
     out = []
@@ -422,6 +447,29 @@ def estimate_priors(
                 mix = plateau_mixture(N, mix["T"])
                 if mix is not None and not (upper_peak / 1.5 <= mix["P"] <= upper_peak * 1.5):
                     mix = None  # not that peak: leave it to the gap
+            else:
+                # Two more signs, for wells with debris of frozen tissue, which scatter more than pure ambient RNA (1.3 to 2.0
+                # at 150 to 470 counts) and so fail the test above (nuclei in wells, 2026-12-28). In both the
+                # peak above is used only when it gives the ordinary picture: fewer cells than empty partitions, and fewer
+                # cells for each empty partition than the plateau under test. If not, that plateau stays.
+                ratio, above = mix["n_cells"] / mix["n_empty"], None
+                gaps = sorted(d["T"] for d in dips if d["T"] > mix["T"])
+                if ratio > 1.0:
+                    # More cells than empty partitions: the head of a tail, not a plateau. On every platform with a plateau
+                    # most partitions that hold a bead hold no cell. Search from the threshold, then from each gap above it:
+                    # a weak peak only stands out from its own valley.
+                    above = _plateau_above(N, [mix["T"]] + gaps)
+                elif gaps:
+                    # The threshold can lie on the rising side of the wells. Then their peak does not rise twofold from the
+                    # threshold, but it does from the valley above the plateau.
+                    pk = higher_peak(N, mix["T"], gaps[0], low_count, base=mix["P"])
+                    if pk is not None:
+                        above = _plateau_above(N, [valley_between(N, mix["P"], pk, low_count)])
+                        if above is not None and not (pk / 1.5 <= above["P"] <= pk * 1.5):
+                            above = None
+                if above is not None and above["n_cells"] / above["n_empty"] < ratio:
+                    rejected = {"P": float(mix["P"]), "cell_threshold": float(mix["T"]), "higher_peak": float(above["P"]), "cells_per_empty": float(ratio)}
+                    mix = above
         if mix is not None:
             disp = peak_dispersion(X, N, mix["P"] * 10.0 ** (-mix["sd0"]), mix["P"] * 10.0 ** mix["sd0"], seed=seed)
             mix["dispersion"] = disp
@@ -435,6 +483,18 @@ def estimate_priors(
             lowest = max(50.0, rejected.get("higher_peak", 0.0) if rejected else 0.0)
             cand = [d for d in dips if d["T"] >= lowest]
             knee = min(cand, key=lambda d: d["T"]) if cand else None
+            if knee is not None and not (rejected and "dispersion" in rejected):
+                # The gap can lie under the empty partitions instead of under the cells, when the tail below them is too
+                # broad to be read as a plateau. Then most barcodes above the gap form one narrow peak that looks cell-free,
+                # with fewer barcodes above it than in it and a second gap over it: that peak is the plateau.
+                above = _plateau_above(N, [knee["T"]])
+                # only below another gap: with no cells beyond doubt above it, the peak is the cells themselves
+                if above is not None and any(d["T"] > above["P"] * 10.0 ** (2.0 * above["sd0"]) for d in dips):
+                    disp = peak_dispersion(X, N, above["P"] * 10.0 ** (-above["sd0"]), above["P"] * 10.0 ** above["sd0"], seed=seed)
+                    if np.isfinite(disp) and disp <= 2.0:
+                        above["dispersion"] = disp
+                        rejected = {**(rejected or {}), "gap": float(knee["T"]), "higher_peak": float(above["P"])}
+                        mix, knee = above, None
     if mix is not None:
         T, P, hi = mix["T"], mix["P"], mix["hi"]
         n_cells = int((N >= T).sum())

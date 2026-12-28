@@ -4,7 +4,7 @@ Platform-general ambient RNA removal for single-cell and single-nucleus RNA-seq,
 
 The name comes from the glymphatic system, which flushes extracellular waste out of the brain. Glymph does the same for RNA that came from outside the cell.
 
-**Status: version 0.5.0rc2, a release candidate (2026-12-27).** Confirmed once, with frozen code, on 53 public libraries beside CellBender 0.4.0, and on 61 synthetic libraries with a known truth beside CellBender, SoupX, DecontX and scAR. The record is `runs/20261227-0020_glymph-050rc2-bench/RUN.md`. Earlier versions: `docs/version_history.md`.
+**Status: version 0.5.0rc3, a release candidate (2026-12-28).** It is 0.5.0rc2 with one change in the cell call: a tall tail of low-count barcodes is no longer taken for the empty wells, so nuclei in wells need no `--low-count` floor. The thresholds of all 200 benchmark libraries are equal to 0.5.0rc2, and the numbers below are those of 0.5.0rc2. 0.5.0rc2 was confirmed once, with frozen code, on 53 public libraries beside CellBender 0.4.0, and on 61 synthetic libraries with a known truth beside CellBender, SoupX, DecontX and scAR. The record is `runs/20261227-0020_glymph-050rc2-bench/RUN.md`. Earlier versions: `docs/version_history.md`.
 
 ## How it compares with CellBender
 
