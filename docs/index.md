@@ -12,14 +12,13 @@ hide:
 
 [Quickstart](quickstart.md){ .md-button .md-button--primary }
 [The benchmark](benchmark.md){ .md-button }
-[Slides (version 0.3.2)](https://github.com/swaruplab/glymph/blob/main/reports/Glymph_overview_dark.pdf){ .md-button }
 [Code on GitHub](https://github.com/swaruplab/glymph){ .md-button }
 
-**Version 0.4.0rc2** is a release candidate. Read the [known limits](faq.md) before you use it on your own data: on brain nuclei it removes too much.
+**Version 0.5.0rc3** (2026-12-28). Tested on 53 public libraries of cell lines, tissue cells and tissue nuclei from three platforms, and on 61 synthetic libraries with a known truth.
 
 <div class="gl-stats">
-<div class="gl-stat"><b>21×</b><span>faster per library than CellBender, on the same GPU</span></div>
-<div class="gl-stat"><b>30 of 32</b><span>libraries with truth where Glymph is more accurate per cell</span></div>
+<div class="gl-stat"><b>20×</b><span>faster per library than CellBender, on the same GPU</span></div>
+<div class="gl-stat"><b>31 of 32</b><span>libraries with truth where Glymph is more accurate per cell</span></div>
 <div class="gl-stat"><b>3</b><span>platforms: 10x Chromium, BD Rhapsody, Parse Evercode</span></div>
 <div class="gl-stat"><b>0</b><span>counts added: the output is whole numbers, never above the raw count</span></div>
 </div>
@@ -35,8 +34,10 @@ autoencoder separate expression from background.
 
 <div class="gl-cards">
 <div class="gl-card"><h3>Measured, not inferred</h3><p>The amount of background comes from silent genes, checked against species and genotype truth.</p></div>
-<div class="gl-card"><h3>Fast</h3><p>A median of 98 s per library on one GPU, against 36 min for CellBender 0.4.0.</p></div>
+<div class="gl-card"><h3>Fast</h3><p>A median of 109 s per library on one GPU, against 36 min for CellBender 0.4.0.</p></div>
+<div class="gl-card"><h3>Cells, nuclei and tissue</h3><p>Cell lines, kidney, skin, brain, blood and bone marrow. Whole cells and nuclei, with the same defaults.</p></div>
 <div class="gl-card"><h3>Three platforms</h3><p>Droplets, microwells and split-pool barcoding, with no vendor cell calls needed.</p></div>
+<div class="gl-card"><h3>Any GPU</h3><p>NVIDIA or Apple silicon. A desktop Mac with an M5 Max runs as fast as a data-centre A30.</p></div>
 <div class="gl-card"><h3>Whole counts</h3><p>Integers in, integers out. No entry is ever higher than it was.</p></div>
 </div>
 
@@ -57,7 +58,6 @@ pip install -e .
 glymph run --input raw_feature_bc_matrix.h5 --output sample.h5ad
 ```
 
-Glymph needs PyTorch and runs on one CUDA GPU; it also runs on CPU. See the [quickstart](quickstart.md).
+Glymph needs PyTorch. It runs on a CUDA GPU, on the GPU of an Apple silicon Mac, and on CPU. See the [quickstart](quickstart.md).
 
 <p class="gl-take"><b>TAKE-HOME</b>Measure the background. Do not infer it.</p>
-

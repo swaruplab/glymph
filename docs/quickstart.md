@@ -8,9 +8,9 @@ cd glymph
 pip install -e .
 ```
 
-Requirements: Python 3.10 or newer, PyTorch 2.2 or newer, numpy, scipy, pandas, h5py, anndata. One CUDA GPU is recommended;
-a typical library takes one to four minutes there. Glymph also runs on CPU. This is version 0.4.0rc2, a release candidate:
-read the [known limits](faq.md) first.
+Requirements: Python 3.10 or newer, PyTorch 2.2 or newer, numpy, scipy, pandas, h5py, anndata. A GPU is recommended: one CUDA GPU or the GPU of an
+Apple silicon Mac (add `pip install mlx` there). A typical library takes one to four minutes. Glymph also runs on CPU.
+This page describes version 0.5.0rc3.
 
 ## Run one library
 
@@ -23,8 +23,8 @@ The input must be the **raw** matrix with every barcode, not the filtered one: G
 Inputs it reads: 10x `.h5`, MEX folders (Cell Ranger, STARsolo, BD Rhapsody), BD Rhapsody tables, Parse split-pipe folders,
 and `.h5ad`.
 
-After a run, look at the rank plot and at the cell count in `sample.report.json`. If the threshold is wrong, run again with
-`--expected-cells`.
+After a run, look at the rank plot and at the cell count in `sample.report.json`. `--expected-cells` sets the threshold from
+the number of cells you expect, if you want to set it yourself.
 
 ## Run many libraries on several GPUs
 
@@ -60,7 +60,7 @@ glymph run --input parse_sublibrary.h5ad --output clean.h5ad --unit-key unit --p
 | Option | Default | Meaning |
 |---|---|---|
 | `--fpr` | 0.003 | False-positive budget: trades removal against counts kept |
-| `--expected-cells` | none | The number of cells you expect; sets the cell threshold where the automatic one fails |
+| `--expected-cells` | none | The number of cells you expect; sets the cell threshold yourself |
 | `--cell-calls` | none | A file with the vendor's called barcodes, used as weak labels |
 | `--doublet-match` | 0.5 | A cell with a large excess on its cluster's silent genes is left alone when those counts match the background profile less than this |
 | `--doublet-share-max` | 0.2 | ... or when they are more than this share of the cell |
@@ -68,4 +68,4 @@ glymph run --input parse_sublibrary.h5ad --output clean.h5ad --unit-key unit --p
 | `--no-silent-broad` | | Use only genes abundant enough to test one by one |
 | `--calib-seeds` | 3 | Clusterings tried for the measurement; the middle estimate is kept |
 | `--splice` | off | Nuclei: use `layers["unspliced"]` of an `.h5ad` input as a second negative control |
-| `--device` | auto | `cuda:0`, `cpu`, ... |
+| `--device` | auto | `cuda:0`, `mps`, `cpu`, ... |

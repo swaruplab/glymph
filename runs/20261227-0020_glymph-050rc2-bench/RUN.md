@@ -77,7 +77,7 @@ Where Glymph is weak on these libraries:
 
 ## Public nuclei kept out of development
 Run once with 0.5.0rc2. Unchanged against 0.4.1rc3.
-GSE303083 `MUX_01-1`: CellBender (run by the authors) is ahead on most scores, see the README under known limits. ARS 0.560 against 0.691, ERS 0.962 against 0.936, foreign counts removed 72.9% against 80.9%, own counts kept 95.7% against 97.8%, per-cell error 0.038 against 0.047.
+GSE303083 `MUX_01-1`: CellBender (run by the authors) is ahead on most scores. ARS 0.560 against 0.691, ERS 0.962 against 0.936, foreign counts removed 72.9% against 80.9%, own counts kept 95.7% against 97.8%, per-cell error 0.038 against 0.047.
 GSE243678, against SoupX (run by the authors): foreign Xist removed 47% against 19% and 64% against 36%, Y genes 33% against 14% and 33% against 7%.
 
 ## Wild-type mouse brain nuclei (own data, not public yet)

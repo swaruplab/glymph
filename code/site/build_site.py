@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Write the website's pages (docs/*.md) from the benchmark tables, so the site cannot drift from them.
+"""NOTE: since 0.5.0 the pages in docs/ are edited by hand. This script built the 0.4.0rc2 pages; do not run it on the current docs.
+
+Write the website's pages (docs/*.md) from the benchmark tables, so the site cannot drift from them.
 
     python3 code/deck/make_deck_figures.py dark  runs/<run> reports/site_figures
     python3 code/deck/make_deck_figures.py light runs/<run> reports/site_figures
