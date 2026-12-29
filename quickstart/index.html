@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../stylesheets/glymph.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -328,7 +328,26 @@
   
     
   
-  Limits and FAQ
+  FAQ
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../version_history/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Version history
 
       </a>
     </li>
@@ -642,7 +661,34 @@
   <span class="md-ellipsis">
     
   
-    Limits and FAQ
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../version_history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version history
   
 
     
@@ -773,17 +819,17 @@
 <span class="nb">cd</span><span class="w"> </span>glymph
 pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
 </code></pre></div>
-<p>Requirements: Python 3.10 or newer, PyTorch 2.2 or newer, numpy, scipy, pandas, h5py, anndata. One CUDA GPU is recommended;
-a typical library takes one to four minutes there. Glymph also runs on CPU. This is version 0.4.0rc2, a release candidate:
-read the <a href="../faq/">known limits</a> first.</p>
+<p>Requirements: Python 3.10 or newer, PyTorch 2.2 or newer, numpy, scipy, pandas, h5py, anndata. A GPU is recommended: one CUDA GPU or the GPU of an
+Apple silicon Mac (add <code>pip install mlx</code> there). A typical library takes one to four minutes. Glymph also runs on CPU.
+This page describes version 0.5.0rc3.</p>
 <h2 id="run-one-library">Run one library<a class="headerlink" href="#run-one-library" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glymph<span class="w"> </span>run<span class="w"> </span>--input<span class="w"> </span>raw_feature_bc_matrix.h5<span class="w"> </span>--output<span class="w"> </span>sample.h5ad<span class="w"> </span>--plot<span class="w"> </span>sample.rank.png
 </code></pre></div>
 <p>The input must be the <strong>raw</strong> matrix with every barcode, not the filtered one: Glymph needs the empty partitions.</p>
 <p>Inputs it reads: 10x <code>.h5</code>, MEX folders (Cell Ranger, STARsolo, BD Rhapsody), BD Rhapsody tables, Parse split-pipe folders,
 and <code>.h5ad</code>.</p>
-<p>After a run, look at the rank plot and at the cell count in <code>sample.report.json</code>. If the threshold is wrong, run again with
-<code>--expected-cells</code>.</p>
+<p>After a run, look at the rank plot and at the cell count in <code>sample.report.json</code>. <code>--expected-cells</code> sets the threshold from
+the number of cells you expect, if you want to set it yourself.</p>
 <h2 id="run-many-libraries-on-several-gpus">Run many libraries on several GPUs<a class="headerlink" href="#run-many-libraries-on-several-gpus" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glymph<span class="w"> </span>batch<span class="w"> </span>--manifest<span class="w"> </span>libs.tsv<span class="w"> </span>--outdir<span class="w"> </span>out<span class="w"> </span>--devices<span class="w"> </span>cuda:0,cuda:1,cuda:2,cuda:3
 </code></pre></div>
@@ -853,7 +899,7 @@ and <code>.h5ad</code>.</p>
 <tr>
 <td><code>--expected-cells</code></td>
 <td>none</td>
-<td>The number of cells you expect; sets the cell threshold where the automatic one fails</td>
+<td>The number of cells you expect; sets the cell threshold yourself</td>
 </tr>
 <tr>
 <td><code>--cell-calls</code></td>
@@ -893,7 +939,7 @@ and <code>.h5ad</code>.</p>
 <tr>
 <td><code>--device</code></td>
 <td>auto</td>
-<td><code>cuda:0</code>, <code>cpu</code>, ...</td>
+<td><code>cuda:0</code>, <code>mps</code>, <code>cpu</code>, ...</td>
 </tr>
 </tbody>
 </table>
@@ -949,13 +995,13 @@ and <code>.h5ad</code>.</p>
         
         
           
-          <a href="../faq/" class="md-footer__link md-footer__link--next" aria-label="Next: Limits and FAQ">
+          <a href="../faq/" class="md-footer__link md-footer__link--next" aria-label="Next: FAQ">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Limits and FAQ
+                FAQ
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -996,10 +1042,10 @@ and <code>.h5ad</code>.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.top", "navigation.footer", "content.code.copy", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.top", "navigation.footer", "content.code.copy", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
