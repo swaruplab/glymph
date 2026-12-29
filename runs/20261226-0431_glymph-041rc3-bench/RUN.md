@@ -30,7 +30,7 @@ So most of the ARS lead at default settings comes from the more cautious default
 Scores are with the data, outside this repository.
 
 ## Public nuclei kept out of development
-GSE303083 `MUX_01-1`: CellBender (run by the authors) is ahead on most scores, see the README under known limits.
+GSE303083 `MUX_01-1`: CellBender (run by the authors) is ahead on most scores.
 GSE243678, against SoupX (run by the authors): foreign Xist removed 53% against 19% and 60% against 36%, Y genes 44% against 14% and 34% against 7%.
 These were scored once with rc1 (0.47, 0.64, 0.30, 0.35) and once here.
 

@@ -45,7 +45,8 @@ nav:
   - Architecture: architecture.md
   - Benchmark: benchmark.md
   - Quickstart: quickstart.md
-  - Limits and FAQ: faq.md
+  - FAQ: faq.md
+  - Version history: version_history.md
 
 markdown_extensions:
   - admonition

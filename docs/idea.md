@@ -36,9 +36,9 @@ than background alone explains, and uses the counts on those genes as the measur
 | Swapped reads | Proportional to depth, with the average profile of the pool |
 
 In mouse kidney nuclei pooled from three strains, genotypes give the true background of every nucleus. In one library it is a
-constant of 0.55 empty-partition levels plus 0.47 per unit of depth. Glymph 0.4.0rc2 measures 0.69 plus
+constant of 0.55 empty-partition levels plus 0.47 per unit of depth. Glymph measures 0.69 plus
 0.33 there from silent genes alone: the same shape. Over the five kidney libraries the total it removes is
-1.05 times the true background on average.
+1.02 times the true background on average.
 
 ## Then every cell gets its own amount
 

@@ -45,8 +45,7 @@ Platform structure enters as two labels per barcode.
 | BD Rhapsody | the cartridge | the cartridge | the knee of the depth distribution, or a plateau of empty wells where the data show one |
 | Parse Evercode | the first-round well | the sublibrary | the knee, per sublibrary |
 
-Without vendor cell calls, Glymph's cell count on a BD Rhapsody spleen library is 8,061; the vendor pipeline calls 8,061. The
-automatic threshold can also fail: see the [known limits](faq.md).
+Without vendor cell calls, Glymph's cell count on a BD Rhapsody spleen library is 8,061; the vendor pipeline calls 8,061.
 
 <p class="gl-take"><b>TAKE-HOME</b>A small model is enough once the amount of background is no longer its job.</p>
 
